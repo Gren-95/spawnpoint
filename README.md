@@ -4,19 +4,19 @@
 
 A web dashboard for running Minecraft servers at home. Each server gets its own Docker container.
 
-![The dashboard](screenshots/dashboard.png)
+![The dashboard](https://raw.githubusercontent.com/Gren-95/spawnpoint/main/screenshots/dashboard.png)
 
 It runs Vanilla, Paper, Spigot, Purpur, Fabric, Forge, NeoForge, Quilt, BungeeCord and Velocity, using the [itzg/minecraft-server](https://github.com/itzg/docker-minecraft-server) image. [Horizon](https://github.com/horizon-rust/horizon), a server written in Rust, also works.
 
 You can install mods, plugins and whole modpacks from Modrinth and CurseForge. CurseForge needs a free API key. If you already play a pack in Prism Launcher, export it and upload the zip.
 
-![Browsing mods](screenshots/mods.png)
+![Browsing mods](https://raw.githubusercontent.com/Gren-95/spawnpoint/main/screenshots/mods.png)
 
 The console is live, and files can be edited in the browser.
 
-![The console](screenshots/console.png)
+![The console](https://raw.githubusercontent.com/Gren-95/spawnpoint/main/screenshots/console.png)
 
-![The file manager](screenshots/files.png)
+![The file manager](https://raw.githubusercontent.com/Gren-95/spawnpoint/main/screenshots/files.png)
 
 Spawnpoint can also make backups at night, start and stop servers on a schedule, and restart a server that crashed. Empty servers are paused after 5 minutes to save CPU. Connect a Discord channel if you want to hear about crashes and failed backups.
 
