@@ -3,6 +3,7 @@ import { Router, Request, Response, NextFunction } from 'express';
 import { listMessages, getMessage, createMessage, updateMessage, deleteMessage } from '../models/Message';
 import { getServer } from '../models/Server';
 import { getServerRuntime } from '../services/DockerManager';
+import { checkMessageInput } from '../utils/checkTimerInput';
 import { startScheduler } from '../services/MessageScheduler';
 
 const router = Router({ mergeParams: true });
@@ -22,9 +23,8 @@ router.post('/', (req: Request, res: Response, next: NextFunction) => {
     const { type, content, intervalMinutes } = req.body as {
       type: 'join' | 'timed'; content: string; intervalMinutes?: number;
     };
-    if (!type || !content?.trim()) {
-      return next(new ApiError('type and content are required', 400));
-    }
+    if (!type || !content) return next(new ApiError('type and content are required', 400));
+    checkMessageInput(req.body);
     const msg = createMessage(server.id, { type, content: content.trim(), intervalMinutes });
     const rt = getServerRuntime(server.id);
     if (rt.status === 'running') startScheduler(server);
@@ -36,8 +36,9 @@ router.patch('/:msgId', (req: Request, res: Response, next: NextFunction) => {
   try {
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
+    if (getMessage(req.params.msgId)?.serverId !== server.id) return next(new ApiError('Message not found', 404));
+    checkMessageInput(req.body);
     const msg = updateMessage(req.params.msgId, req.body);
-    if (!msg) return next(new ApiError('Message not found', 404));
     const rt = getServerRuntime(server.id);
     if (rt.status === 'running') startScheduler(server);
     res.json({ success: true, data: msg });
@@ -48,8 +49,7 @@ router.delete('/:msgId', (req: Request, res: Response, next: NextFunction) => {
   try {
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
-    const msg = getMessage(req.params.msgId);
-    if (!msg) return next(new ApiError('Message not found', 404));
+    if (getMessage(req.params.msgId)?.serverId !== server.id) return next(new ApiError('Message not found', 404));
     deleteMessage(req.params.msgId);
     const rt = getServerRuntime(server.id);
     if (rt.status === 'running') startScheduler(server);

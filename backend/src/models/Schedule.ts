@@ -3,7 +3,7 @@ import { getDb } from '../db/database';
 export interface ServerSchedule {
   id: string;
   serverId: string;
-  action: 'start' | 'stop';
+  action: 'start' | 'stop' | 'restart';
   hour: number;
   minute: number;
   days: number[]; // 0=Sun, 1=Mon, ..., 6=Sat
@@ -26,7 +26,7 @@ function rowToSchedule(row: ScheduleRow): ServerSchedule {
   return {
     id: row.id,
     serverId: row.server_id,
-    action: row.action as 'start' | 'stop',
+    action: row.action as 'start' | 'stop' | 'restart',
     hour: row.hour,
     minute: row.minute,
     days: JSON.parse(row.days ?? '[0,1,2,3,4,5,6]'),

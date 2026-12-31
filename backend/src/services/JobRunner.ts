@@ -7,7 +7,7 @@ import path from 'path';
 import fs from 'fs';
 import os from 'os';
 import { nanoid } from 'nanoid';
-import { createJob, updateJob, getJob, type JobRecord } from '../models/Job';
+import { createJob, updateJob, getJob } from '../models/Job';
 import { broadcastAll } from '../ws/wsServer';
 import { importMrpack } from './MrpackImporter';
 import { importCurseForgeModpack } from './CurseForgeModpackImporter';
@@ -23,7 +23,7 @@ import { DISCORD_COLORS } from './discord';
 import { notify } from './notify';
 import { getModsDir } from '../utils/getModsDir';
 import { withServerLock } from '../utils/serverLock';
-import type { JobType } from '../types';
+import type { JobRecord, JobType, ServerConfig } from '../types';
 
 type Progress = (progress: number, step: string) => void;
 
@@ -72,6 +72,19 @@ async function run(jobId: string, fn: (progress: Progress) => Promise<unknown>):
   }
 }
 
+/** Leaves no half-filled folder behind when the import fails. */
+async function importIntoNewServer<T>(importPack: (packPath: string, serverDir: string) => Promise<T>, packPath: string, serverDir: string): Promise<T> {
+  fs.mkdirSync(serverDir, { recursive: true });
+  try {
+    return await importPack(packPath, serverDir);
+  } catch (err) {
+    fs.rmSync(serverDir, { recursive: true, force: true });
+    throw err;
+  } finally {
+    fs.rmSync(packPath, { force: true });
+  }
+}
+
 export function enqueueInstallModrinth(params: {
   packUrl: string;
   name?: string;
@@ -95,14 +108,7 @@ export function enqueueInstallModrinth(params: {
     const id = nanoid(10);
     const serverLocalDir = path.join(SERVERS_DIR, id);
     const hostDirectory = path.join(await getHostDataDir(), 'servers', id);
-    fs.mkdirSync(serverLocalDir, { recursive: true });
-
-    let result;
-    try {
-      result = await importMrpack(tmpPath, serverLocalDir);
-    } finally {
-      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
-    }
+    const result = await importIntoNewServer(importMrpack, tmpPath, serverLocalDir);
 
     progress(90, 'Creating server…');
     const serverName = params.name || result.name;
@@ -165,14 +171,7 @@ export function enqueueInstallCurseForge(params: {
     const id = nanoid(10);
     const serverLocalDir = path.join(SERVERS_DIR, id);
     const hostDirectory = path.join(await getHostDataDir(), 'servers', id);
-    fs.mkdirSync(serverLocalDir, { recursive: true });
-
-    let result;
-    try {
-      result = await importCurseForgeModpack(tmpPath, serverLocalDir);
-    } finally {
-      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
-    }
+    const result = await importIntoNewServer(importCurseForgeModpack, tmpPath, serverLocalDir);
 
     progress(90, 'Creating server…');
     const serverName = params.name || result.name;
@@ -215,109 +214,94 @@ export function enqueueUpdateModpack(params: {
 
   const job = createJob({ type: 'update_modpack' as JobType, label, serverId: params.serverId });
 
-  run(job.id, (progress) => withServerLock(params.serverId, 'update', async () => {
-    const sv = getServer(params.serverId);
-    if (!sv) throw new Error('Server not found');
-    if (!sv.modpackSource || !sv.modpackProjectId) throw new Error('No tracked modpack source');
-
-    progress(5, 'Stopping server…');
-    const rt = getServerRuntime(sv.id);
-    const wasRunning = rt.status === 'running' || rt.status === 'starting';
-    if (wasRunning) await stopServer(sv.id);
-
-    progress(15, 'Creating backup…');
-    const serverDir = path.join(SERVERS_DIR, sv.id);
-    const backupId = nanoid(10);
-    const ts = new Date().toISOString().replace(/[:.]/g, '-').replace('T', '_').slice(0, 19);
-    const safeName = sv.name.replace(/[^a-zA-Z0-9_-]/g, '_');
-    const backupPath = path.join(BACKUPS_DIR, `${safeName}_pre-update_${ts}.tar.gz`);
-    let backupSizeBytes = 0;
-    try {
-      backupSizeBytes = await createBackupArchive(serverDir, backupPath);
-      createBackup({
-        id: backupId,
-        serverId: sv.id,
-        label: `Pre-update backup (${sv.modpackSlug ?? sv.modpackSource})`,
-        filePath: backupPath,
-        sizeBytes: backupSizeBytes,
-        type: 'full',
-      });
-    } catch (backupErr) {
-      console.error('[job-runner] Backup failed (continuing):', backupErr);
-    }
-
-    progress(30, 'Clearing mods…');
-    const modsDir = getModsDir(serverDir, sv.type);
-    if (fs.existsSync(modsDir)) {
-      for (const f of fs.readdirSync(modsDir)) {
-        const fp = path.join(modsDir, f);
-        try { if (fs.statSync(fp).isFile()) fs.unlinkSync(fp); } catch { /* ignore */ }
-      }
-    }
-
-    progress(40, 'Downloading new version…');
-    const tmpBase = path.join(os.tmpdir(), `modpack-update-${nanoid(10)}`);
-    let importResult: { mcVersion: string; serverType: string; loaderVersion?: string; modsDownloaded: number; modsSkipped: number };
-
-    if (sv.modpackSource === 'modrinth') {
-      const vResp = await fetch(`https://api.modrinth.com/v2/version/${params.versionId}`, {
-        headers: { 'User-Agent': 'Spawnpoint/1.0 (self-hosted MC manager)' },
-      });
-      if (!vResp.ok) throw new Error(`Modrinth version fetch failed: ${vResp.status}`);
-      const vData = await vResp.json() as { files: { url: string; primary: boolean }[] };
-      const file = vData.files.find(f => f.primary) ?? vData.files[0];
-      if (!file) throw new Error('No downloadable file found for this version');
-
-      const tmpPath = `${tmpBase}.mrpack`;
-      const dlResp = await fetch(file.url, { headers: { 'User-Agent': 'Spawnpoint/1.0' } });
-      if (!dlResp.ok) throw new Error(`Download failed: ${dlResp.status}`);
-      fs.writeFileSync(tmpPath, Buffer.from(await dlResp.arrayBuffer()));
-
-      progress(60, 'Installing mods…');
-      try {
-        importResult = await importMrpack(tmpPath, serverDir);
-      } finally {
-        if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
-      }
-    } else {
-      const fileResp = await cfGet<{ data: { downloadUrl: string | null } }>(
-        `/mods/${sv.modpackProjectId}/files/${params.versionId}`
-      );
-      if (!fileResp.data.downloadUrl) throw new Error('CurseForge: file not available for direct download');
-
-      const tmpPath = `${tmpBase}.zip`;
-      const dlResp = await fetch(fileResp.data.downloadUrl, { headers: { 'User-Agent': 'Spawnpoint/1.0' } });
-      if (!dlResp.ok) throw new Error(`Download failed: ${dlResp.status}`);
-      fs.writeFileSync(tmpPath, Buffer.from(await dlResp.arrayBuffer()));
-
-      progress(60, 'Installing mods…');
-      try {
-        importResult = await importCurseForgeModpack(tmpPath, serverDir);
-      } finally {
-        if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
-      }
-    }
-
-    progress(90, 'Saving changes…');
-    const updated = updateServer(sv.id, {
-      modpackVersionId: params.versionId,
-      loaderVersion: importResult.loaderVersion ?? null,
-      ...(importResult.mcVersion !== sv.mcVersion && { mcVersion: importResult.mcVersion }),
-      ...(importResult.serverType !== sv.type && { type: importResult.serverType as never }),
-    });
-
-    if (wasRunning && updated) {
-      progress(95, 'Restarting server…');
-      await startServer(updated);
-    }
-
-    return {
-      serverId: sv.id,
-      backupCreated: backupSizeBytes > 0,
-      backupId: backupSizeBytes > 0 ? backupId : null,
-      modsDownloaded: importResult.modsDownloaded,
-    };
-  }));
+  run(job.id, (progress) => updateModpack(params.serverId, params.versionId, progress));
 
   return getJob(job.id)!;
+}
+
+async function findPackAddress({ modpackSource, modpackProjectId }: ServerConfig, versionId: string): Promise<string> {
+  if (modpackSource === 'modrinth') {
+    const res = await fetch(`https://api.modrinth.com/v2/version/${encodeURIComponent(versionId)}`, {
+      headers: { 'User-Agent': 'Spawnpoint/1.0 (self-hosted MC manager)' },
+    });
+    if (!res.ok) throw new Error(`Modrinth version fetch failed: ${res.status}`);
+    const { files } = await res.json() as { files: { url: string; primary: boolean }[] };
+    const file = files.find(({ primary }) => primary) ?? files[0];
+    if (!file) throw new Error('No downloadable file found for this version');
+    return file.url;
+  }
+  const { data } = await cfGet<{ data: { downloadUrl: string | null } }>(`/mods/${modpackProjectId}/files/${encodeURIComponent(versionId)}`);
+  if (!data.downloadUrl) throw new Error('CurseForge: file not available for direct download');
+  return data.downloadUrl;
+}
+
+async function downloadPack(server: ServerConfig, versionId: string): Promise<string> {
+  const res = await fetch(await findPackAddress(server, versionId), { headers: { 'User-Agent': 'Spawnpoint/1.0' } });
+  if (!res.ok) throw new Error(`Download failed: ${res.status}`);
+  const packPath = path.join(os.tmpdir(), `modpack-update-${nanoid(10)}`);
+  await fs.promises.writeFile(packPath, Buffer.from(await res.arrayBuffer()));
+  return packPath;
+}
+
+async function backUpBeforeUpdate(server: ServerConfig, serverDir: string): Promise<string> {
+  const id = nanoid(10);
+  const timestamp = new Date().toISOString().replace(/[:.]/g, '-').replace('T', '_').slice(0, 19);
+  const safeName = server.name.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const filePath = path.join(BACKUPS_DIR, `${safeName}_pre-update_${timestamp}_${id}.tar.gz`);
+  const sizeBytes = await createBackupArchive(serverDir, filePath);
+  createBackup({ id, serverId: server.id, label: `Pre-update backup (${server.modpackSlug ?? server.modpackSource})`, filePath, sizeBytes, type: 'full' });
+  return id;
+}
+
+function removeMods(modsDir: string): void {
+  if (!fs.existsSync(modsDir)) return;
+  for (const entry of fs.readdirSync(modsDir, { withFileTypes: true })) {
+    if (entry.isFile()) fs.rmSync(path.join(modsDir, entry.name));
+  }
+}
+
+/** Nothing is removed until the new pack has arrived and a backup is made. */
+async function updateModpack(serverId: string, versionId: string, progress: Progress) {
+  const server = getServer(serverId);
+  if (!server) throw new Error('Server not found');
+  if (!server.modpackSource || !server.modpackProjectId) throw new Error('No tracked modpack source');
+  const serverDir = path.join(SERVERS_DIR, serverId);
+  let wasRunning = false;
+  let hasChanged = false;
+
+  try {
+    const result = await withServerLock(serverId, 'update', async () => {
+      progress(5, 'Downloading new version…');
+      const packPath = await downloadPack(server, versionId);
+      try {
+        const { status } = getServerRuntime(serverId);
+        wasRunning = status === 'running' || status === 'starting';
+        if (wasRunning) {
+          progress(20, 'Stopping server…');
+          await stopServer(serverId);
+        }
+        progress(30, 'Creating backup…');
+        const backupId = await backUpBeforeUpdate(server, serverDir);
+
+        progress(60, 'Installing mods…');
+        hasChanged = true;
+        removeMods(getModsDir(serverDir, server.type));
+        const importPack = server.modpackSource === 'modrinth' ? importMrpack : importCurseForgeModpack;
+        const { mcVersion, serverType, loaderVersion, modsDownloaded } = await importPack(packPath, serverDir);
+        updateServer(serverId, { modpackVersionId: versionId, loaderVersion: loaderVersion ?? null, mcVersion, type: serverType });
+        return { serverId, backupCreated: true, backupId, modsDownloaded };
+      } finally {
+        fs.rmSync(packPath, { force: true });
+      }
+    });
+    if (wasRunning) {
+      progress(95, 'Restarting server…');
+      await startServer(getServer(serverId)!);
+    }
+    return result;
+  } catch (err) {
+    if (hasChanged) throw new Error(`${(err as Error).message}. The server is off. Restore the pre-update backup to go back.`);
+    if (wasRunning && getServerRuntime(serverId).status === 'stopped') await startServer(server);
+    throw err;
+  }
 }

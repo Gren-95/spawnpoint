@@ -11,13 +11,15 @@ import { SERVER_TYPES, CrashIssue } from '../types';
 import { SERVERS_DIR, BACKUPS_DIR } from '../config';
 import { getDefaultFlags, getDefaultOptions, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
 import { getHostDataDir } from '../services/hostDataDir';
-import { safePath, dirSizeSync, readFile, writeFile, parseProperties, stringifyProperties } from '../services/FileService';
+import { safePath, readFile, writeFile, parseProperties, stringifyProperties } from '../services/FileService';
 import { HORIZON_MC_VERSION } from '../services/horizon';
 import { listBackups } from '../models/Backup';
 import { removeBackup } from '../services/removeBackup';
 import { assertNoRunningConflict, assertPortsFree } from '../services/portUse';
 import { isSamePort, parseExtraPorts } from '../utils/serverPorts';
-import { assertNotBusy } from '../utils/serverLock';
+import { checkServerInput } from '../utils/checkServerInput';
+import { getFolderBytes } from '../utils/getFolderBytes';
+import { assertNotBusy, withServerLock } from '../utils/serverLock';
 import { ApiError } from '../errors';
 
 const router = Router();
@@ -53,9 +55,7 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
     if (!name || !type || !mcVersion) {
       return next(new ApiError('name, type, mcVersion required', 400));
     }
-    if (!SERVER_TYPES.includes(type as typeof SERVER_TYPES[number])) {
-      return next(new ApiError(`Invalid server type: ${type}`, 400));
-    }
+    checkServerInput(req.body);
 
     if (type === 'horizon' && mcVersion !== HORIZON_MC_VERSION) {
       return next(new ApiError(`Horizon only runs Minecraft ${HORIZON_MC_VERSION}`, 400));
@@ -95,11 +95,7 @@ router.patch('/:id', async (req: Request, res: Response, next: NextFunction) => 
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
 
-    for (const field of ['pauseWhenEmpty', 'restartOnCrash']) {
-      if (req.body[field] !== undefined && typeof req.body[field] !== 'boolean') {
-        return next(new ApiError(`${field} must be true or false`, 400));
-      }
-    }
+    checkServerInput(req.body);
 
     const extraPorts = req.body.extraPorts === undefined ? server.extraPorts : parseExtraPorts(req.body.extraPorts);
     const gamePort = req.body.port ?? server.port;
@@ -158,8 +154,6 @@ router.post('/:id/duplicate', async (req: Request, res: Response, next: NextFunc
   try {
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
-    assertNotBusy(server.id);
-
     const rt = getServerRuntime(server.id);
     if (rt.status !== 'stopped' && rt.status !== 'crashed') {
       return next(new ApiError('Server must be stopped before duplicating', 409));
@@ -171,7 +165,14 @@ router.post('/:id/duplicate', async (req: Request, res: Response, next: NextFunc
     const destDir = path.join(SERVERS_DIR, newId);
     const hostDirectory = path.join(await getHostDataDir(), 'servers', newId);
 
-    fs.cpSync(srcDir, destDir, { recursive: true });
+    await withServerLock(server.id, 'copy', async () => {
+      try {
+        await fs.promises.cp(srcDir, destDir, { recursive: true });
+      } catch (err) {
+        fs.rmSync(destDir, { recursive: true, force: true });
+        throw err;
+      }
+    });
 
     const copy = createServer({
       ...server,
@@ -186,12 +187,11 @@ router.post('/:id/duplicate', async (req: Request, res: Response, next: NextFunc
 });
 
 // Disk usage
-router.get('/:id/disk-usage', (req: Request, res: Response, next: NextFunction) => {
+router.get('/:id/disk-usage', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
-    const serverFiles = dirSizeSync(path.join(SERVERS_DIR, server.id));
-    const backups = dirSizeSync(path.join(BACKUPS_DIR, server.id));
+    const [serverFiles, backups] = await Promise.all([SERVERS_DIR, BACKUPS_DIR].map((dir) => getFolderBytes(path.join(dir, server.id))));
     res.json({ success: true, data: { serverFiles, backups, total: serverFiles + backups } });
   } catch (err) { next(err); }
 });

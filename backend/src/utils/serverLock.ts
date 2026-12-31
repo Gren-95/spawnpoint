@@ -1,11 +1,12 @@
 import { ApiError } from '../errors';
 
-type Work = 'backup' | 'restore' | 'update';
+type Work = 'backup' | 'restore' | 'update' | 'copy';
 
 const DESCRIPTIONS: Record<Work, string> = {
   backup: 'A backup of this server is being made',
   restore: 'A backup of this server is being restored',
   update: 'The modpack of this server is being updated',
+  copy: 'This server is being copied',
 };
 const working = new Map<string, Work>();
 
@@ -18,9 +19,10 @@ export function assertNotBusy(serverId: string): void {
   if (work) refuse(work);
 }
 
-/** A server that starts on half-restored files can damage its world. */
+/** A server that starts while its files are being replaced or copied can damage its world. Backups are made while it runs. */
 export function assertCanStart(serverId: string): void {
-  if (working.get(serverId) === 'restore') refuse('restore');
+  const work = working.get(serverId);
+  if (work && work !== 'backup') refuse(work);
 }
 
 /** Only one thing at a time may read or replace all files of a server. */

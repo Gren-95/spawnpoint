@@ -4,7 +4,6 @@ import path from 'path';
 import fs from 'fs';
 import os from 'os';
 import { nanoid } from 'nanoid';
-import yauzl from 'yauzl';
 import { importPrismExport } from '../services/PrismImporter';
 import { importMrpack } from '../services/MrpackImporter';
 import { cfEnabled } from '../services/CurseForgeClient';
@@ -14,6 +13,7 @@ import { SERVERS_DIR } from '../config';
 import { getDefaultFlags, getDefaultOptions, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
 import { getHostDataDir } from '../services/hostDataDir';
 import { attachUploads } from '../middleware/attachUploads';
+import { readZipEntry } from '../utils/readZip';
 import { removeUploadsAfter } from '../utils/removeUploadsAfter';
 import { ApiError } from '../errors';
 
@@ -183,30 +183,6 @@ router.get('/modpacks/versions/:projectId', async (req: Request, res: Response, 
 });
 
 // Estimate memory by counting mods in the mrpack manifest
-function readZipEntry(zipPath: string, entryName: string): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    yauzl.open(zipPath, { lazyEntries: true }, (err, zf) => {
-      if (err) return reject(err);
-      zf.readEntry();
-      zf.on('entry', (entry) => {
-        if (entry.fileName === entryName) {
-          zf.openReadStream(entry, (e, stream) => {
-            if (e || !stream) return reject(e ?? new Error('No stream'));
-            const chunks: Buffer[] = [];
-            stream.on('data', (c: Buffer) => chunks.push(c));
-            stream.on('end', () => { zf.close(); resolve(Buffer.concat(chunks)); });
-            stream.on('error', reject);
-          });
-        } else {
-          zf.readEntry();
-        }
-      });
-      zf.on('end', () => reject(new Error(`Entry "${entryName}" not found in zip`)));
-      zf.on('error', reject);
-    });
-  });
-}
-
 function suggestMemoryMb(modCount: number): number {
   if (modCount < 30)  return 2048;
   if (modCount < 80)  return 3072;
@@ -217,7 +193,8 @@ function suggestMemoryMb(modCount: number): number {
 
 // MC version → minimum Java version required
 export function javaForMcVersion(mcVersion: string): string {
-  const [, minor, patch] = mcVersion.split('.').map(Number);
+  const [major, minor, patch] = mcVersion.split('.').map(Number);
+  if (major > 1) return '25'; // Versions are named after the year from 26.1 on.
   if (minor >= 21) return '21';
   if (minor === 20 && (patch ?? 0) >= 5) return '21';
   if (minor >= 18) return '17';

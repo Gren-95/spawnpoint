@@ -2,7 +2,6 @@ import { Router, Request, Response, NextFunction } from 'express';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
-import yauzl from 'yauzl';
 import { getServer } from '../models/Server';
 import { listDir, readFile, writeFile, deleteEntry, renameEntry, makeDir, parseProperties, stringifyProperties, safePath } from '../services/FileService';
 import { SERVERS_DIR } from '../config';
@@ -10,34 +9,13 @@ import { ApiError } from '../errors';
 import { getModsDir } from '../utils/getModsDir';
 import { moveFile } from '../utils/moveFile';
 import { attachUploads } from '../middleware/attachUploads';
+import { forEachZipEntry } from '../utils/readZip';
 import { removeUploadsAfter } from '../utils/removeUploadsAfter';
 
-function extractJarsFromZip(zipPath: string, destDir: string): Promise<string[]> {
-  return new Promise((resolve, reject) => {
-    const extracted: string[] = [];
-    yauzl.open(zipPath, { lazyEntries: true, autoClose: true }, (err, zip) => {
-      if (err || !zip) return reject(err ?? new Error('Failed to open zip'));
-      zip.readEntry();
-      zip.on('entry', (entry: yauzl.Entry) => {
-        // Only extract top-level .jar files (ignore nested directories)
-        const name: string = entry.fileName;
-        if (/\/$/.test(name) || !name.toLowerCase().endsWith('.jar') || name.includes('/')) {
-          zip.readEntry();
-          return;
-        }
-        const dest = safePath(destDir, path.basename(name));
-        zip.openReadStream(entry, (e, stream) => {
-          if (e || !stream) { zip.readEntry(); return; }
-          const out = fs.createWriteStream(dest);
-          stream.pipe(out);
-          out.on('finish', () => { extracted.push(path.basename(name)); zip.readEntry(); });
-          out.on('error', () => zip.readEntry());
-          stream.on('error', () => zip.readEntry());
-        });
-      });
-      zip.on('end', () => resolve(extracted));
-      zip.on('error', reject);
-    });
+async function extractJarsFromZip(zipPath: string, destDir: string): Promise<void> {
+  await forEachZipEntry(zipPath, async ({ name, writeTo }) => {
+    const isTopLevelJar = name.toLowerCase().endsWith('.jar') && !name.includes('/');
+    if (isTopLevelJar) await writeTo(safePath(destDir, name));
   });
 }
 
@@ -130,8 +108,7 @@ router.get('/download', async (req: Request, res: Response, next: NextFunction) 
 
     // Stream a zip of the directory
     const folderName = path.basename(target);
-    res.setHeader('Content-Type', 'application/zip');
-    res.setHeader('Content-Disposition', `attachment; filename="${folderName}.zip"`);
+    res.attachment(`${folderName}.zip`);
 
     // Walk directory and pipe each file into a zip stream
     const { ZipArchive } = await import('archiver');
@@ -187,33 +164,10 @@ router.post('/unzip', async (req: Request, res: Response, next: NextFunction) =>
 
     const destDir = path.dirname(absZip);
 
-    await new Promise<void>((resolve, reject) => {
-      yauzl.open(absZip, { lazyEntries: true, autoClose: true }, (err, zip) => {
-        if (err || !zip) return reject(err ?? new Error('Failed to open zip'));
-        zip.readEntry();
-        zip.on('entry', (entry: yauzl.Entry) => {
-          const name: string = entry.fileName;
-          // Prevent path traversal
-          const dest = safePath(destDir, name);
-          if (/\/$/.test(name)) {
-            // Directory entry
-            fs.mkdirSync(dest, { recursive: true });
-            zip.readEntry();
-          } else {
-            fs.mkdirSync(path.dirname(dest), { recursive: true });
-            zip.openReadStream(entry, (e, stream) => {
-              if (e || !stream) { zip.readEntry(); return; }
-              const out = fs.createWriteStream(dest);
-              stream.pipe(out);
-              out.on('finish', () => zip.readEntry());
-              out.on('error', () => zip.readEntry());
-              stream.on('error', () => zip.readEntry());
-            });
-          }
-        });
-        zip.on('end', () => resolve());
-        zip.on('error', reject);
-      });
+    await forEachZipEntry(absZip, async ({ name, writeTo }) => {
+      const dest = safePath(destDir, name);
+      if (name.endsWith('/')) fs.mkdirSync(dest, { recursive: true });
+      else await writeTo(dest);
     });
 
     res.json({ success: true });

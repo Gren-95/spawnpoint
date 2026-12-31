@@ -40,7 +40,7 @@ export async function getHostDataDir(): Promise<string> {
         const info = await docker.getContainer(me.Id).inspect();
         const dataDir = path.resolve(DATA_DIR);
         const mount = (info.Mounts as Array<{ Destination: string; Type: string; Source: string }>)
-          .find((m) => m.Destination === dataDir && m.Type === 'bind');
+          .find((m) => m.Destination === dataDir && ['bind', 'volume'].includes(m.Type));
         if (mount?.Source && path.isAbsolute(mount.Source)) {
           console.log(`[config] Host data dir (Docker inspect): ${mount.Source}`);
           cached = mount.Source;
@@ -48,6 +48,7 @@ export async function getHostDataDir(): Promise<string> {
         }
       }
     } catch { /* Docker socket unavailable or inspection failed */ }
+    console.warn("[config] Couldn't find the data folder on the host. Set HOST_DATA_DIR if servers start without their files.");
   }
 
   // 3. Running directly on the host, DATA_DIR is already the correct path

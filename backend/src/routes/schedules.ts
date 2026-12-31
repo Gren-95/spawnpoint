@@ -1,6 +1,7 @@
 import { ApiError } from '../errors';
 import { Router, Request, Response, NextFunction } from 'express';
 import { nanoid } from 'nanoid';
+import { checkScheduleInput } from '../utils/checkTimerInput';
 import { getServer } from '../models/Server';
 import { listSchedules, getSchedule, createSchedule, updateSchedule, deleteSchedule } from '../models/Schedule';
 
@@ -23,12 +24,8 @@ router.post('/', (req: Request, res: Response, next: NextFunction) => {
       action: string; hour: number; minute?: number; days?: number[]; enabled?: boolean;
     };
 
-    if (!['start', 'stop', 'restart'].includes(action)) {
-      return next(new ApiError('action must be "start", "stop", or "restart"', 400));
-    }
-    if (typeof hour !== 'number' || hour < 0 || hour > 23) {
-      return next(new ApiError('hour must be 0 to 23', 400));
-    }
+    if (action === undefined || hour === undefined) return next(new ApiError('action and hour are required', 400));
+    checkScheduleInput(req.body);
 
     const schedule = createSchedule({
       id: nanoid(10),
@@ -51,6 +48,7 @@ router.patch('/:scheduleId', (req: Request, res: Response, next: NextFunction) =
       return next(new ApiError('Schedule not found', 404));
     }
 
+    checkScheduleInput(req.body);
     const updated = updateSchedule(schedule.id, req.body);
     res.json({ success: true, data: updated });
   } catch (err) { next(err); }
