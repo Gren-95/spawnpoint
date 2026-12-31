@@ -1,10 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { Send, Copy, Check, Trash2, Star, X, Download, Search, ChevronRight, BookOpen } from 'lucide-react';
 import { useConsole } from '../../hooks/useServerSocket';
-import { useServersStore } from '../../stores/serversStore';
+import { ConnectionBanner } from '../../components/ConnectionBanner';
+import { MAX_CONSOLE_LINES, mergeConsoleHistory, type ConsoleLine } from '../../utils/mergeConsoleHistory';
 import { api } from '../../api/client';
-
-interface Line { text: string; ts: number; sent?: boolean; }
 
 interface McCommand {
   cmd: string;
@@ -224,7 +223,7 @@ function colorize(line: string): string {
 }
 
 export default function ConsoleTab({ serverId }: { serverId: string }) {
-  const [lines, setLines] = useState<Line[]>(() => {
+  const [lines, setLines] = useState<ConsoleLine[]>(() => {
     try {
       return JSON.parse(localStorage.getItem(`console_buf_${serverId}`) ?? '[]');
     } catch { return []; }
@@ -244,7 +243,6 @@ export default function ConsoleTab({ serverId }: { serverId: string }) {
   const [cmdRefOpen, setCmdRefOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const status = useServersStore((s) => s.servers.find((sv) => sv.id === serverId)?.runtime.status);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -255,23 +253,10 @@ export default function ConsoleTab({ serverId }: { serverId: string }) {
     return () => clearTimeout(t);
   }, [lines, serverId]);
 
-  useEffect(() => {
-    if (status === 'starting') setLines([]);
-  }, [status]);
-
-  useEffect(() => {
-    api.get<string[]>(`/servers/${serverId}/console/history?lines=500`).then((data) => {
-      // Don't overwrite a fresh start with stale history
-      if (useServersStore.getState().servers.find((sv) => sv.id === serverId)?.runtime.status === 'starting') return;
-      setLines(data.map((text) => ({ text, ts: Date.now() })));
-    }).catch(console.error);
-  }, [serverId]);
-
-  useConsole(serverId, (line, ts) => {
-    setLines((prev) => {
-      const next = [...prev, { text: line, ts }];
-      return next.length > 1000 ? next.slice(-1000) : next;
-    });
+  useConsole(serverId, {
+    onLine: (text, ts) => setLines((prev) => [...prev, { text, ts }].slice(-MAX_CONSOLE_LINES)),
+    onHistory: (history) => setLines((prev) => mergeConsoleHistory(prev, history, Date.now())),
+    onStart: () => setLines([]),
   });
 
   useEffect(() => {
@@ -350,6 +335,7 @@ export default function ConsoleTab({ serverId }: { serverId: string }) {
 
   return (
     <div className="flex flex-col h-full bg-mc-dark">
+      <ConnectionBanner />
       {/* Search bar */}
       {searchOpen && (
         <div className="flex items-center gap-2 border-b border-mc-border px-3 py-2 bg-mc-panel/80 backdrop-blur-sm">

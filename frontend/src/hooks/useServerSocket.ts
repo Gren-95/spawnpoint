@@ -1,44 +1,90 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { api } from '../api/client';
 import { useServersStore } from '../stores/serversStore';
 import { useJobStore } from '../stores/jobStore';
 
 type MsgHandler = (msg: Record<string, unknown>) => void;
 
+const RECONNECT_MS = 3000;
+const CHECK_MS = 5000;
+const SILENCE_LIMIT_MS = 40_000; // The backend sends a heartbeat every 15 seconds.
+
 let ws: WebSocket | null = null;
-let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+let lastHeardAt = 0;
+let isLost = false;
 const handlers = new Set<MsgHandler>();
 const connectCallbacks = new Set<() => void>();
+const lostListeners = new Set<() => void>();
 
 function getWsUrl(): string {
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   return `${proto}://${location.host}/ws`;
 }
 
+function setIsLost(value: boolean): void {
+  isLost = value;
+  lostListeners.forEach((listener) => listener());
+}
+
 function connect(): void {
-  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+  if (ws) return;
+  clearTimeout(reconnectTimer);
+  const socket = new WebSocket(getWsUrl());
+  ws = socket;
+  lastHeardAt = Date.now();
+  let hasOpened = false;
 
-  ws = new WebSocket(getWsUrl());
+  socket.onopen = () => {
+    hasOpened = true;
+    setIsLost(false);
+    connectCallbacks.forEach((cb) => cb());
+  };
 
-  ws.onopen = () => connectCallbacks.forEach((cb) => cb());
-
-  ws.onmessage = (e) => {
+  socket.onmessage = (e) => {
+    lastHeardAt = Date.now();
     try {
       const msg = JSON.parse(e.data);
       handlers.forEach((h) => h(msg));
     } catch { /* ignore */ }
   };
 
-  ws.onclose = () => {
-    ws = null;
-    reconnectTimer = setTimeout(connect, 3000);
+  socket.onclose = () => {
+    // A refused socket does not say why. This request goes to the login page if the session has ended.
+    if (!hasOpened) api.get('/servers').catch(() => undefined);
+    drop();
   };
+}
 
-  ws.onerror = () => ws?.close();
+/** Does not wait for the close to be confirmed, because over a dead connection that can take minutes. */
+function drop(): void {
+  if (!ws) return;
+  ws.onopen = ws.onmessage = ws.onclose = null;
+  ws.close();
+  ws = null;
+  setIsLost(true);
+  reconnectTimer = setTimeout(connect, RECONNECT_MS);
+}
+
+function dropIfSilent(): void {
+  if (ws && Date.now() - lastHeardAt > SILENCE_LIMIT_MS) drop();
+}
+
+function reconnectNow(): void {
+  dropIfSilent();
+  connect();
+}
+
+export function useIsConnectionLost(): boolean {
+  return useSyncExternalStore((listener) => {
+    lostListeners.add(listener);
+    return () => { lostListeners.delete(listener); };
+  }, () => isLost);
 }
 
 export function onWsConnect(cb: () => void): () => void {
   connectCallbacks.add(cb);
-  return () => connectCallbacks.delete(cb);
+  return () => { connectCallbacks.delete(cb); };
 }
 
 export function sendWs(msg: unknown): void {
@@ -73,31 +119,46 @@ function registerStoreHandler(): void {
   });
 }
 
+let isStarted = false;
 export function initWs(): void {
   registerStoreHandler();
   connect();
+  if (isStarted) return;
+  isStarted = true;
+  setInterval(dropIfSilent, CHECK_MS);
+  window.addEventListener('online', reconnectNow);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) reconnectNow(); });
 }
 
-// Hook for components that need console lines
-export function useConsole(serverId: string, onLine: (line: string, ts: number) => void): void {
-  const onLineRef = useRef(onLine);
-  onLineRef.current = onLine;
+interface ConsoleHandlers {
+  onLine: (line: string, ts: number) => void;
+  onHistory: (lines: string[]) => void; // After every connect, also the first one.
+  onStart: () => void; // The server started again, with an empty console.
+}
+
+export function useConsole(serverId: string, consoleHandlers: ConsoleHandlers): void {
+  const latest = useRef(consoleHandlers);
+  latest.current = consoleHandlers;
 
   useEffect(() => {
-    if (!serverId) return;
-
     const handler: MsgHandler = (msg) => {
-      if (msg.type === 'console_line' && msg.serverId === serverId) {
-        onLineRef.current(msg.line as string, msg.timestamp as number);
-      }
+      if (msg.serverId !== serverId) return;
+      if (msg.type === 'console_line') latest.current.onLine(msg.line as string, msg.timestamp as number);
+      if (msg.type === 'console_history') latest.current.onHistory(msg.lines as string[]);
+      if (msg.type === 'status_change' && msg.status === 'starting') latest.current.onStart();
+    };
+    const subscribe = () => {
+      sendWs({ type: 'subscribe_console', serverId });
+      sendWs({ type: 'subscribe_metrics', serverId });
     };
 
     handlers.add(handler);
-    sendWs({ type: 'subscribe_console', serverId });
-    sendWs({ type: 'subscribe_metrics', serverId });
+    const stopResubscribing = onWsConnect(subscribe); // The backend forgets subscriptions when a connection drops.
+    subscribe();
 
     return () => {
       handlers.delete(handler);
+      stopResubscribing();
       sendWs({ type: 'unsubscribe_console', serverId });
       sendWs({ type: 'unsubscribe_metrics', serverId });
     };

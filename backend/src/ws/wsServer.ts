@@ -5,6 +5,8 @@ import { getConsoleBuf, sendCommand } from '../services/DockerManager';
 import { getServer } from '../models/Server';
 import { isSignedIn } from '../middleware/auth';
 
+const HEARTBEAT_MS = 15_000;
+
 const consoleSubs = new Map<string, Set<WebSocket>>();
 const metricsSubs = new Map<string, Set<WebSocket>>();
 const allClients = new Set<WebSocket>();
@@ -49,6 +51,8 @@ export function broadcastToServer(serverId: string, msg: WsOutbound): void {
 
 export function createWsServer(server: http.Server): WebSocketServer {
   const wss = new WebSocketServer({ noServer: true });
+  // Lets the page notice a dead connection, for example after the computer slept.
+  setInterval(() => broadcastAll({ type: 'heartbeat' }), HEARTBEAT_MS);
 
   server.on('upgrade', (req, socket, head) => {
     if (req.url !== '/ws') { socket.destroy(); return; }
@@ -74,11 +78,7 @@ export function createWsServer(server: http.Server): WebSocketServer {
       switch (msg.type) {
         case 'subscribe_console': {
           sub(consoleSubs, msg.serverId, ws);
-          // Send history on subscribe
-          const buf = getConsoleBuf(msg.serverId);
-          for (const line of buf) {
-            send(ws, { type: 'console_line', serverId: msg.serverId, line, timestamp: Date.now() });
-          }
+          send(ws, { type: 'console_history', serverId: msg.serverId, lines: getConsoleBuf(msg.serverId) });
           break;
         }
         case 'unsubscribe_console':

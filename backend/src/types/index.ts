@@ -105,6 +105,8 @@ export type WsInbound =
   | { type: 'console_command'; serverId: string; command: string };
 
 export type WsOutbound =
+  | { type: 'heartbeat' }
+  | { type: 'console_history'; serverId: string; lines: string[] }
   | { type: 'console_line'; serverId: string; line: string; timestamp: number }
   | { type: 'status_change'; serverId: string; status: ServerStatus; startedAt?: number; stoppedAt?: number }
   | { type: 'metrics_tick'; serverId: string; metrics: ServerMetrics; timestamp: number }

@@ -120,3 +120,13 @@ test('should report the free disk space', async () => {
   expect(data.freeBytes).toBeGreaterThan(0);
   expect(data.usedPercent).toBeWithin(0, 100.01);
 });
+
+test('should send the console history in one message on subscribing', async () => {
+  const { id } = await addServer({ name: 'Console' });
+  const socket = new WebSocket(`${base.replace('http', 'ws')}/ws`);
+  const message = new Promise((resolve) => { socket.onmessage = (event) => resolve(JSON.parse(event.data)); });
+  await new Promise((resolve) => { socket.onopen = resolve; });
+  socket.send(JSON.stringify({ type: 'subscribe_console', serverId: id }));
+  expect(await message).toEqual({ type: 'console_history', serverId: id, lines: [] });
+  socket.close();
+});
