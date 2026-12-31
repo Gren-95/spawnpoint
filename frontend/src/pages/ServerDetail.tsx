@@ -77,19 +77,19 @@ export default function ServerDetail() {
       {/* Server header */}
       <div className="border-b border-mc-border bg-mc-panel px-4 md:px-6 py-3 md:py-4">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="hidden md:block"><StatusBadge status={status} /></div>
-            <div className="min-w-0">
+          <div className="min-w-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="hidden md:block shrink-0"><StatusBadge status={status} /></div>
               <h1 className="font-bold text-base md:text-lg text-gray-100 truncate">{server.name}</h1>
-              <div className="text-xs text-mc-muted flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
-                <span className="md:hidden"><StatusBadge status={status} /></span>
-                <span>{server.type} · {server.mcVersion} · :{server.port}</span>
-                {status === 'running' && (
-                  <span className="text-gray-300">
-                    {server.runtime.metrics.ramMb} MB · {server.runtime.metrics.cpuPercent.toFixed(1)}% CPU<span className="hidden md:inline"> · {server.runtime.metrics.playersOnline} players</span>
-                  </span>
-                )}
-              </div>
+            </div>
+            <div className="text-xs text-mc-muted flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
+              <span className="md:hidden"><StatusBadge status={status} /></span>
+              <span>{server.type} · {server.mcVersion} · :{server.port}</span>
+              {status === 'running' && (
+                <span className="text-gray-300">
+                  {server.runtime.metrics.ramMb} MB · {server.runtime.metrics.cpuPercent.toFixed(1)}% CPU<span className="hidden md:inline"> · {server.runtime.metrics.playersOnline} players</span>
+                </span>
+              )}
             </div>
           </div>
 
