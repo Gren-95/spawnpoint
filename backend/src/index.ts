@@ -33,6 +33,7 @@ import modpackUpdateRouter from './routes/modpackUpdate';
 import jobsRouter from './routes/jobs';
 import diskSpaceRouter from './routes/diskSpace';
 import settingsRouter from './routes/settings';
+import uploadsRouter from './routes/uploads';
 import { removePartialFiles } from './utils/removePartialFiles';
 import { resetStaleJobs } from './models/Job';
 
@@ -93,6 +94,7 @@ async function main(): Promise<void> {
   app.use('/api/jobs', jobsRouter);
   app.use('/api/settings', settingsRouter);
   app.use('/api/disk-space', diskSpaceRouter);
+  app.use('/api/uploads', uploadsRouter);
 
   // Serve frontend (no auth, the SPA handles the login UI)
   if (fs.existsSync(PUBLIC_DIR)) {

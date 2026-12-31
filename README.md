@@ -77,10 +77,6 @@ Emails only work if the provider sends `email_verified`. If it doesn't, use grou
 
 People stay signed in for 7 days, even after you remove them at the provider. Restarting Spawnpoint signs everyone out. If the provider is down and you are locked out, remove the `OIDC_` lines and run `docker compose up -d`.
 
-### Large uploads behind a proxy
-
-Spawnpoint doesn't limit upload size, but a proxy in front of it might. In nginx the setting is `client_max_body_size`. Cloudflare's free plan stops at 100 MB. For very big files it is easier to copy them into `servers/<id>` in the data folder.
-
 ## Horizon
 
 Horizon uses far less memory than a normal server. It only runs Minecraft 26.4.1 on x86-64 and can't load mods.

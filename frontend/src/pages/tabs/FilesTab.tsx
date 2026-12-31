@@ -204,11 +204,10 @@ export default function FilesTab({ serverId }: { serverId: string }) {
   }
 
   async function onUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+    const selected = Array.from(e.target.files ?? []); // A copy, because Chrome empties the list with the field.
+    if (selected.length === 0) return;
     e.target.value = '';
 
-    const selected = Array.from(files);
     const existingNames = new Set(entries.map((en) => en.name));
     const conflicts = selected.filter((f) => existingNames.has(f.name)).map((f) => f.name);
 
@@ -252,10 +251,9 @@ export default function FilesTab({ serverId }: { serverId: string }) {
   }
 
   async function onFolderUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+    const fileArr = Array.from(e.target.files ?? []);
+    if (fileArr.length === 0) return;
     e.target.value = '';
-    const fileArr = Array.from(files);
     const relativePaths = fileArr.map((f) => (f as File & { webkitRelativePath: string }).webkitRelativePath || f.name);
     setUploading(true);
     try {
