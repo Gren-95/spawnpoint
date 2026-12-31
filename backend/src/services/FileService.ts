@@ -8,7 +8,31 @@ export function safePath(serverDir: string, requestedPath: string): string {
   if (resolved !== base && !resolved.startsWith(base + path.sep)) {
     throw new ApiError('Path traversal detected', 403);
   }
+  const [realBase, realTarget] = [followLinks(base), followLinks(resolved)];
+  if (realTarget !== realBase && !realTarget.startsWith(realBase + path.sep)) {
+    throw new ApiError('This link leads outside the server folder', 403);
+  }
   return resolved;
+}
+
+/** Where a path really ends up. Parts that don't exist yet are kept as they are. */
+function followLinks(target: string): string {
+  if (fs.lstatSync(target, { throwIfNoEntry: false })) {
+    try {
+      return fs.realpathSync(target);
+    } catch {
+      throw new ApiError("This link doesn't lead anywhere", 404);
+    }
+  }
+  const parent = path.dirname(target);
+  return parent === target ? target : path.join(followLinks(parent), path.basename(target));
+}
+
+/** For deleting and moving, which work on a link itself and not on what it leads to. */
+function safeEntry(serverDir: string, requestedPath: string): string {
+  const target = path.resolve(serverDir, requestedPath.replace(/^\/+/, ''));
+  if (target === path.resolve(serverDir)) throw new ApiError("The server folder itself can't be changed", 400);
+  return path.join(safePath(serverDir, path.relative(path.resolve(serverDir), path.dirname(target))), path.basename(target));
 }
 
 export interface FileEntry {
@@ -25,7 +49,7 @@ export function listDir(serverDir: string, relativePath: string): FileEntry[] {
 
   return fs.readdirSync(target).map((name) => {
     const full = path.join(target, name);
-    const stat = fs.statSync(full);
+    const stat = fs.statSync(full, { throwIfNoEntry: false }) ?? fs.lstatSync(full); // A link can lead nowhere.
     return {
       name,
       path: path.join(relativePath, name).replace(/\\/g, '/'),
@@ -51,18 +75,12 @@ export function writeFile(serverDir: string, relativePath: string, content: stri
 }
 
 export function deleteEntry(serverDir: string, relativePath: string): void {
-  const target = safePath(serverDir, relativePath);
-  const stat = fs.statSync(target);
-  if (stat.isDirectory()) {
-    fs.rmSync(target, { recursive: true });
-  } else {
-    fs.unlinkSync(target);
-  }
+  fs.rmSync(safeEntry(serverDir, relativePath), { recursive: true });
 }
 
 export function renameEntry(serverDir: string, fromPath: string, toPath: string): void {
-  const src = safePath(serverDir, fromPath);
-  const dst = safePath(serverDir, toPath);
+  const src = safeEntry(serverDir, fromPath);
+  const dst = safeEntry(serverDir, toPath);
   if (!fs.existsSync(src)) throw new ApiError('Source not found', 404);
   if (fs.existsSync(dst)) throw new ApiError('Destination already exists', 409);
   fs.mkdirSync(path.dirname(dst), { recursive: true });
@@ -74,19 +92,8 @@ export function makeDir(serverDir: string, relativePath: string): void {
   fs.mkdirSync(target, { recursive: true });
 }
 
-export function dirSizeSync(dirPath: string): number {
-  if (!fs.existsSync(dirPath)) return 0;
-  let total = 0;
-  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
-    const full = path.join(dirPath, entry.name);
-    if (entry.isDirectory()) {
-      total += dirSizeSync(full);
-    } else {
-      try { total += fs.statSync(full).size; } catch { /* skip */ }
-    }
-  }
-  return total;
-}
+/** Minecraft writes "minecraft\\:normal", but reads it without the backslash too. Line breaks and \\u codes stay as they are. */
+const unescapeValue = (value: string) => value.replace(/\\(.)/g, (escaped, char: string) => (':=#!'.includes(char) ? char : escaped));
 
 export function parseProperties(content: string): Record<string, string> {
   const result: Record<string, string> = {};
@@ -95,7 +102,7 @@ export function parseProperties(content: string): Record<string, string> {
     if (!trimmed || trimmed.startsWith('#')) continue;
     const idx = trimmed.indexOf('=');
     if (idx === -1) continue;
-    result[trimmed.slice(0, idx)] = trimmed.slice(idx + 1);
+    result[trimmed.slice(0, idx)] = unescapeValue(trimmed.slice(idx + 1));
   }
   return result;
 }

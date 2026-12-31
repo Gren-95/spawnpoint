@@ -62,6 +62,7 @@ export default function ServerDetail() {
     setError('');
     try {
       await api.post(`/servers/${id}/${name}`);
+      setServers(await api.get<typeof servers>('/servers'));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : `${name} failed`);
     } finally {
@@ -178,7 +179,7 @@ export default function ServerDetail() {
       <div className="flex-1 overflow-hidden">
         <PageErrorBoundary path={pathname}>
         <Suspense fallback={<div className="p-6 text-mc-muted text-sm">Loading…</div>}>
-          <Routes>
+          <Routes key={id}>
             <Route index element={<ConsoleTab serverId={id!} />} />
             <Route path="players" element={<PlayersTab serverId={id!} serverStatus={status} />} />
             <Route path="files" element={<FilesTab serverId={id!} />} />

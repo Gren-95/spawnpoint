@@ -5,6 +5,7 @@ import { api } from '../../api/client';
 import { useServersStore, type Server } from '../../stores/serversStore';
 import { useJobStore, type JobRecord } from '../../stores/jobStore';
 import { JAVA_VERSIONS } from '../forms/shared';
+import { suggestJava } from '../../utils/suggestJava';
 import { parseDbTime } from '../../utils/parseDbTime';
 import { ModpackChangelog } from './ModpackChangelog';
 import { DeleteServer } from './DeleteServer';
@@ -22,16 +23,6 @@ function fmtBytes(b: number): string {
   if (b < 1024 ** 2) return `${(b / 1024).toFixed(1)} KB`;
   if (b < 1024 ** 3) return `${(b / 1024 ** 2).toFixed(1)} MB`;
   return `${(b / 1024 ** 3).toFixed(2)} GB`;
-}
-
-function suggestJava(mcVersion: string): string | null {
-  const parts = mcVersion.split('.').map(Number);
-  const minor = parts[1] ?? 0;
-  const patch = parts[2] ?? 0;
-  if (minor >= 21 || (minor === 20 && patch >= 5)) return '21';
-  if (minor >= 17) return '17';
-  if (minor >= 12) return '11';
-  return '8';
 }
 
 interface ModpackVersion {
@@ -104,6 +95,7 @@ function ModpackVersions({ server }: { server: Server }) {
   const [fetchError, setFetchError] = useState('');
   const [updateJobId, setUpdateJobId] = useState<string | null>(null);
   const [updateError, setUpdateError] = useState('');
+  const [confirmVersionId, setConfirmVersionId] = useState<string | null>(null);
   const [shownVersionId, setShownVersionId] = useState<string | null>(null);
 
   const updateJob: JobRecord | null = updateJobId ? (jobs.find(j => j.id === updateJobId) ?? null) : null;
@@ -133,6 +125,7 @@ function ModpackVersions({ server }: { server: Server }) {
   }
 
   async function applyUpdate(versionId: string) {
+    setConfirmVersionId(null);
     setUpdateError('');
     setUpdateJobId(null);
     try {
@@ -218,10 +211,17 @@ function ModpackVersions({ server }: { server: Server }) {
                 </button>
                 {!v.isCurrent && (
                   v.downloadAvailable
-                    ? <button type="button" className={`btn-ghost text-xs px-2.5 py-1 flex-shrink-0 ${isNewer ? 'text-mc-green hover:bg-mc-green/10' : 'hover:bg-white/5'}`} onClick={() => applyUpdate(v.id)} disabled={updating}>{isNewer ? 'Update' : 'Downgrade'}</button>
+                    ? <button type="button" className={`btn-ghost text-xs px-2.5 py-1 flex-shrink-0 ${isNewer ? 'text-mc-green hover:bg-mc-green/10' : 'hover:bg-white/5'}`} onClick={() => setConfirmVersionId(v.id)} disabled={updating}>{isNewer ? 'Update' : 'Downgrade'}</button>
                     : <span className="text-mc-muted text-xs flex-shrink-0 italic">unavailable</span>
                 )}
               </div>
+              {confirmVersionId === v.id && (
+                <div className="flex flex-wrap items-center justify-end gap-2 px-3 pb-3">
+                  <span className="mr-auto text-yellow-400">Stops the server and removes mods you added. A backup is made first.</span>
+                  <button type="button" className="btn-ghost px-2.5 py-1 text-xs" onClick={() => setConfirmVersionId(null)}>Cancel</button>
+                  <button type="button" autoFocus className="btn-primary px-2.5 py-1 text-xs" onClick={() => applyUpdate(v.id)}>{isNewer ? 'Update' : 'Downgrade'}</button>
+                </div>
+              )}
               {shownVersionId === v.id && <div className="px-3 pb-3"><ModpackChangelog serverId={server.id} versionId={v.id} /></div>}
               </div>
             );

@@ -2,13 +2,14 @@ import { Router, Request, Response, NextFunction } from 'express';
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
-import yauzl from 'yauzl';
 import { nanoid } from 'nanoid';
 import { getServer } from '../models/Server';
 import { javaForMcVersion } from './prism';
 import { SERVERS_DIR } from '../config';
 import { ApiError } from '../errors';
 import { getModsDir } from '../utils/getModsDir';
+import { readZipEntry } from '../utils/readZip';
+import { safePath } from '../services/FileService';
 import {
   cfEnabled, cfGet, cfPost, cfFingerprint,
   LOADER_TYPE, GAME_ID, CLASS_MOD, CLASS_MODPACK,
@@ -46,30 +47,6 @@ globalRouter.get('/modpacks/versions/:projectId', async (req: Request, res: Resp
   } catch (err) { next(err); }
 });
 
-function readCfZipEntry(zipPath: string, entryName: string): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    yauzl.open(zipPath, { lazyEntries: true }, (err, zf) => {
-      if (err) return reject(err);
-      zf.readEntry();
-      zf.on('entry', (entry) => {
-        if (entry.fileName === entryName) {
-          zf.openReadStream(entry, (e, stream) => {
-            if (e || !stream) return reject(e ?? new Error('No stream'));
-            const chunks: Buffer[] = [];
-            stream.on('data', (c: Buffer) => chunks.push(c));
-            stream.on('end', () => { zf.close(); resolve(Buffer.concat(chunks)); });
-            stream.on('error', reject);
-          });
-        } else {
-          zf.readEntry();
-        }
-      });
-      zf.on('end', () => reject(new Error(`Entry "${entryName}" not found in zip`)));
-      zf.on('error', reject);
-    });
-  });
-}
-
 function suggestMemoryMb(modCount: number): number {
   if (modCount < 30)  return 2048;
   if (modCount < 80)  return 3072;
@@ -94,7 +71,7 @@ globalRouter.get('/modpacks/:projectId/files/:fileId/estimate-memory', async (re
       if (!resp.ok) throw new Error(`Download failed: ${resp.status}`);
       fs.writeFileSync(tmpPath, Buffer.from(await resp.arrayBuffer()));
 
-      const raw = await readCfZipEntry(tmpPath, 'manifest.json');
+      const raw = await readZipEntry(tmpPath, 'manifest.json');
       const manifest = JSON.parse(raw.toString('utf8')) as {
         files?: unknown[];
         minecraft?: { version?: string };
@@ -174,7 +151,7 @@ serverRouter.post('/install', async (req: Request, res: Response, next: NextFunc
 
     const resp = await fetch(fileUrl, { headers: { 'User-Agent': 'Spawnpoint/1.0' } });
     if (!resp.ok) throw new Error(`Download failed: ${resp.status}`);
-    fs.writeFileSync(path.join(modsDir, fileName), Buffer.from(await resp.arrayBuffer()));
+    fs.writeFileSync(safePath(modsDir, path.basename(fileName)), Buffer.from(await resp.arrayBuffer()));
 
     res.json({ success: true });
   } catch (err) { next(err); }

@@ -13,7 +13,7 @@ interface Entry { name: string; path: string; isDir: boolean; size: number; mtim
 const TEXT_EXTENSIONS = new Set([
   'txt','log','md','json','yaml','yml','toml','properties','cfg','conf',
   'ini','xml','html','css','js','ts','sh','bat','cmd','py','java','kt',
-  'gradle','xml','nbt','snbt','mcfunction','mcmeta','lang',
+  'gradle','xml','snbt','mcfunction','mcmeta','lang',
 ]);
 
 function isTextFile(filename: string): boolean {
@@ -63,6 +63,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
 
   // Upload conflict modal
   const [conflictModal, setConflictModal] = useState<{ conflicts: string[]; pending: File[] } | null>(null);
+  const [folderConflict, setFolderConflict] = useState<{ name: string; pending: File[] } | null>(null);
 
   // Upload feedback
   const [uploading, setUploading] = useState(false);
@@ -254,6 +255,12 @@ export default function FilesTab({ serverId }: { serverId: string }) {
     const fileArr = Array.from(e.target.files ?? []);
     if (fileArr.length === 0) return;
     e.target.value = '';
+    const name = fileArr[0].webkitRelativePath.split('/')[0];
+    if (entries.some((entry) => entry.name === name)) setFolderConflict({ name, pending: fileArr });
+    else await uploadFolder(fileArr);
+  }
+
+  async function uploadFolder(fileArr: File[]) {
     const relativePaths = fileArr.map((f) => (f as File & { webkitRelativePath: string }).webkitRelativePath || f.name);
     setUploading(true);
     try {
@@ -270,6 +277,12 @@ export default function FilesTab({ serverId }: { serverId: string }) {
   async function submitCreate() {
     const name = createName.trim();
     if (!name) { setCreating(null); return; }
+    if (entries.some((entry) => entry.name === name)) {
+      setDirError(`"${name}" already exists`);
+      setCreating(null);
+      setCreateName('');
+      return;
+    }
     const fullPath = dirPath ? `${dirPath}/${name}` : name;
     try {
       if (creating === 'folder') {
@@ -411,6 +424,20 @@ export default function FilesTab({ serverId }: { serverId: string }) {
               <button className="btn-ghost w-full text-xs" onClick={() => { const p = conflictModal.pending; setConflictModal(null); doUpload(p, 'rename'); }}>Keep both (auto-rename)</button>
               <button className="btn-ghost w-full text-xs" onClick={() => { const p = conflictModal.pending; setConflictModal(null); doUpload(p, 'skip'); }}>Skip conflicting files</button>
               <button className="text-mc-muted hover:text-gray-300 text-xs py-1" onClick={() => setConflictModal(null)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {folderConflict && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div role="dialog" aria-modal="true" aria-labelledby="folder-conflict" className="bg-mc-panel border border-mc-border rounded-lg shadow-xl w-full max-w-sm mx-4 p-5 space-y-4">
+            <p id="folder-conflict" className="text-sm text-gray-200">
+              Files in <span className="font-mono">{folderConflict.name}</span> with the same name will be replaced.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button type="button" autoFocus className="btn-ghost text-xs" onClick={() => setFolderConflict(null)}>Cancel</button>
+              <button type="button" className="btn-primary text-xs" onClick={() => { setFolderConflict(null); void uploadFolder(folderConflict.pending); }}>Upload</button>
             </div>
           </div>
         </div>

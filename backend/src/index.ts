@@ -13,8 +13,9 @@ import { startBackupScheduler } from './services/BackupScheduler';
 import { startDiskSpaceMonitor } from './services/diskSpace';
 import { broadcastToServer, createWsServer } from './ws/wsServer';
 import { errorHandler } from './middleware/errorHandler';
+import { refuseForeignRequests } from './middleware/refuseForeignRequests';
 import { authMiddleware } from './middleware/auth';
-import { PORT, PUBLIC_DIR, BACKUPS_DIR, HOST_DATA_DIR, CORS_ORIGIN, APP_VERSION } from './config';
+import { PORT, PUBLIC_DIR, BACKUPS_DIR, CORS_ORIGIN, CORS_ORIGINS, APP_VERSION } from './config';
 
 import authRouter from './routes/auth';
 import serversRouter from './routes/servers';
@@ -38,12 +39,6 @@ import { removePartialFiles } from './utils/removePartialFiles';
 import { resetStaleJobs } from './models/Job';
 
 async function main(): Promise<void> {
-  if (!path.isAbsolute(HOST_DATA_DIR)) {
-    console.warn(`[warn] HOST_DATA_DIR="${HOST_DATA_DIR}" isn't absolute. Server containers may fail to start.`);
-  } else {
-    console.log(`[config] Host data dir: ${HOST_DATA_DIR}`);
-  }
-
   initDb();
   resetStaleJobs();
   removePartialFiles(BACKUPS_DIR);
@@ -51,15 +46,13 @@ async function main(): Promise<void> {
   const app = express();
   if (CORS_ORIGIN) {
     const isWildcard = CORS_ORIGIN === '*';
-    const allowed = isWildcard
-      ? '*'
-      : CORS_ORIGIN.split(',').map(o => o.trim()).filter(Boolean);
     app.use(cors({
-      origin: allowed,
+      origin: isWildcard ? '*' : CORS_ORIGINS,
       // credentials + wildcard is rejected by browsers and is a misconfiguration
       credentials: !isWildcard,
     }));
   }
+  app.use('/api', refuseForeignRequests);
   app.use(express.json({ limit: '50mb' }));
 
   // Image proxy (public, browser loads images without session cookies)

@@ -10,10 +10,11 @@
  * have downloadUrl === null and are skipped.
  */
 
-import yauzl from 'yauzl';
 import fs from 'fs';
 import path from 'path';
-import { cfPost, cfGet } from './CurseForgeClient';
+import { cfPost } from './CurseForgeClient';
+import { safePath } from './FileService';
+import { forEachZipEntry } from '../utils/readZip';
 import { splitLoaderId } from '../utils/splitLoaderId';
 
 export interface MissingMod {
@@ -58,25 +59,6 @@ const SKIP_OVERRIDE_PREFIXES = [
   'resourcepacks/', 'shaderpacks/', 'replay_recordings/',
 ];
 
-function streamToBuffer(stream: NodeJS.ReadableStream): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    stream.on('data', (c: Buffer) => chunks.push(c));
-    stream.on('end', () => resolve(Buffer.concat(chunks)));
-    stream.on('error', reject);
-  });
-}
-
-function streamToFile(stream: NodeJS.ReadableStream, dest: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const out = fs.createWriteStream(dest);
-    stream.pipe(out);
-    out.on('finish', resolve);
-    out.on('error', reject);
-    stream.on('error', reject);
-  });
-}
-
 export async function importCurseForgeModpack(
   zipPath: string,
   targetDir: string,
@@ -84,53 +66,21 @@ export async function importCurseForgeModpack(
   let manifestBuf: Buffer | null = null;
   const overridePrefix = 'overrides/';
 
-  // Extract manifest + overrides in one pass
-  await new Promise<void>((resolve, reject) => {
-    yauzl.open(zipPath, { lazyEntries: true, autoClose: true }, (err, zip) => {
-      if (err || !zip) return reject(err ?? new Error('Failed to open zip'));
-      zip.readEntry();
-
-      zip.on('entry', (entry: yauzl.Entry) => {
-        const name: string = entry.fileName;
-        if (/\/$/.test(name)) { zip.readEntry(); return; }
-
-        if (name === 'manifest.json') {
-          zip.openReadStream(entry, (e, stream) => {
-            if (e || !stream) { zip.readEntry(); return; }
-            streamToBuffer(stream)
-              .then((b) => { manifestBuf = b; zip.readEntry(); })
-              .catch(() => zip.readEntry());
-          });
-          return;
-        }
-
-        if (name.startsWith(overridePrefix)) {
-          const relative = name.slice(overridePrefix.length);
-          if (!relative || SKIP_OVERRIDE_PREFIXES.some((p) => relative.startsWith(p))) {
-            zip.readEntry(); return;
-          }
-          const dest = path.join(targetDir, relative);
-          fs.mkdirSync(path.dirname(dest), { recursive: true });
-          zip.openReadStream(entry, (e, stream) => {
-            if (e || !stream) { zip.readEntry(); return; }
-            streamToFile(stream, dest)
-              .then(() => zip.readEntry())
-              .catch(() => zip.readEntry());
-          });
-          return;
-        }
-
-        zip.readEntry();
-      });
-
-      zip.on('end', resolve);
-      zip.on('error', reject);
-    });
+  await forEachZipEntry(zipPath, async ({ name, read, writeTo }) => {
+    if (name.endsWith('/')) return;
+    if (name === 'manifest.json') {
+      manifestBuf = await read();
+      return;
+    }
+    if (!name.startsWith(overridePrefix)) return;
+    const relative = name.slice(overridePrefix.length);
+    if (SKIP_OVERRIDE_PREFIXES.some((p) => relative.startsWith(p))) return;
+    await writeTo(safePath(targetDir, relative));
   });
 
   if (!manifestBuf) throw new Error('manifest.json not found in modpack zip');
 
-  const manifest: CfManifest = JSON.parse(manifestBuf.toString('utf8'));
+  const manifest: CfManifest = JSON.parse((manifestBuf as Buffer).toString('utf8'));
   const mcVersion = manifest.minecraft?.version ?? '1.21';
   const primaryLoader = manifest.minecraft?.modLoaders?.find((l) => l.primary) ?? manifest.minecraft?.modLoaders?.[0];
 
@@ -155,10 +105,8 @@ export async function importCurseForgeModpack(
   const BATCH = 50;
   for (let i = 0; i < allFileIds.length; i += BATCH) {
     const batch = allFileIds.slice(i, i + BATCH);
-    try {
-      const resp = await cfPost<{ data: CfFileObject[] }>('/mods/files', { fileIds: batch });
-      resolvedFiles.push(...resp.data);
-    } catch { /* skip batch on error */ }
+    const resp = await cfPost<{ data: CfFileObject[] }>('/mods/files', { fileIds: batch });
+    resolvedFiles.push(...resp.data);
   }
 
   // Download server-side mods; track those with no download URL for the missing list
@@ -177,7 +125,7 @@ export async function importCurseForgeModpack(
 
     if (!projectId) { modsSkipped++; continue; }
 
-    const dest = path.join(targetDir, 'mods', file.fileName);
+    const dest = safePath(path.join(targetDir, 'mods'), path.basename(file.fileName));
     fs.mkdirSync(path.dirname(dest), { recursive: true });
 
     try {
@@ -186,6 +134,7 @@ export async function importCurseForgeModpack(
       fs.writeFileSync(dest, Buffer.from(await res.arrayBuffer()));
       modsDownloaded++;
     } catch {
+      skippedProjectIds.set(projectId, file.id); // Listed as missing, so it can be added by hand.
       modsSkipped++;
     }
   }

@@ -48,16 +48,31 @@ interface CacheEntry {
 const cache = new Map<string, CacheEntry>();
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const MAX_CACHE_ENTRIES = 1000;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_CACHE_BYTES = 100 * 1024 * 1024;
+let cacheBytes = 0;
 
-function evictExpired() {
-  const now = Date.now();
-  for (const [key, entry] of cache) {
-    if (now - entry.cachedAt > CACHE_TTL_MS) cache.delete(key);
+function forget(url: string): void {
+  cacheBytes -= cache.get(url)?.data.length ?? 0;
+  cache.delete(url);
+}
+
+/** Oldest first, until the new image fits. */
+function remember(url: string, entry: CacheEntry): void {
+  forget(url);
+  for (const oldest of cache.keys()) {
+    if (cache.size < MAX_CACHE_ENTRIES && cacheBytes + entry.data.length <= MAX_CACHE_BYTES) break;
+    forget(oldest);
   }
+  cache.set(url, entry);
+  cacheBytes += entry.data.length;
 }
 
 router.get('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
+    // An SVG opened on its own could otherwise run a script as if it were Spawnpoint.
+    res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     const url = (req.query.url as string) ?? '';
     if (!url) return next(new ApiError('url parameter required', 400));
 
@@ -93,16 +108,11 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
       return next(new ApiError('Not an image', 400));
     }
 
+    if (Number(resp.headers.get('content-length')) > MAX_IMAGE_BYTES) return next(new ApiError('Image is too large', 413));
     const data = Buffer.from(await resp.arrayBuffer());
+    if (data.length > MAX_IMAGE_BYTES) return next(new ApiError('Image is too large', 413));
 
-    // Evict if cache is full
-    if (cache.size >= MAX_CACHE_ENTRIES) evictExpired();
-    if (cache.size >= MAX_CACHE_ENTRIES) {
-      // Delete oldest entry
-      const oldest = cache.keys().next().value;
-      if (oldest) cache.delete(oldest);
-    }
-    cache.set(url, { data, contentType, cachedAt: Date.now() });
+    remember(url, { data, contentType, cachedAt: Date.now() });
 
     res.setHeader('Content-Type', contentType);
     res.setHeader('Cache-Control', 'public, max-age=86400');

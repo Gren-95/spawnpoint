@@ -23,6 +23,12 @@ const INTERVAL_OPTIONS = [
   { label: '6 hours', value: 360 },
 ];
 
+const describeError = (err: unknown) => (err instanceof Error ? err.message : "Couldn't save the change");
+
+function ErrorLine({ text }: { text: string }) {
+  return text ? <p role="alert" className="mt-2 text-xs text-red-400">{text}</p> : null;
+}
+
 function AddForm({ type, serverId, onAdded }: {
   type: 'join' | 'timed';
   serverId: string;
@@ -32,10 +38,12 @@ function AddForm({ type, serverId, onAdded }: {
   const [content, setContent] = useState('');
   const [intervalMinutes, setIntervalMinutes] = useState(30);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   async function submit() {
     if (!content.trim()) return;
     setSaving(true);
+    setError('');
     try {
       await api.post(`/servers/${serverId}/messages`, {
         type,
@@ -45,7 +53,9 @@ function AddForm({ type, serverId, onAdded }: {
       setContent('');
       setOpen(false);
       onAdded();
-    } catch { /* ignore */ }
+    } catch (err: unknown) {
+      setError(describeError(err));
+    }
     setSaving(false);
   }
 
@@ -84,6 +94,7 @@ function AddForm({ type, serverId, onAdded }: {
           Cancel
         </button>
       </div>
+      <ErrorLine text={error} />
     </div>
   );
 }
@@ -99,9 +110,11 @@ function MessageCard({ msg, serverId, onUpdated, onDeleted }: {
   const [intervalMinutes, setIntervalMinutes] = useState(msg.intervalMinutes ?? 30);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [error, setError] = useState('');
 
   async function save() {
     setSaving(true);
+    setError('');
     try {
       await api.patch(`/servers/${serverId}/messages/${msg.id}`, {
         content,
@@ -109,19 +122,21 @@ function MessageCard({ msg, serverId, onUpdated, onDeleted }: {
       });
       setEditing(false);
       onUpdated();
-    } catch { /* ignore */ }
+    } catch (err: unknown) {
+      setError(describeError(err));
+    }
     setSaving(false);
   }
 
   async function toggle() {
-    await api.patch(`/servers/${serverId}/messages/${msg.id}`, { enabled: !msg.enabled }).catch(() => {});
-    onUpdated();
+    setError('');
+    await api.patch(`/servers/${serverId}/messages/${msg.id}`, { enabled: !msg.enabled }).then(onUpdated, (err) => setError(describeError(err)));
   }
 
   async function remove() {
     if (!confirmDelete) { setConfirmDelete(true); return; }
-    await api.delete(`/servers/${serverId}/messages/${msg.id}`).catch(() => {});
-    onDeleted();
+    setError('');
+    await api.delete(`/servers/${serverId}/messages/${msg.id}`).then(onDeleted, (err) => setError(describeError(err)));
   }
 
   return (
@@ -182,6 +197,7 @@ function MessageCard({ msg, serverId, onUpdated, onDeleted }: {
         </div>
       </div>
 
+      <ErrorLine text={error} />
       {editing && (
         <div className="flex gap-2 mt-3 pt-2 border-t border-mc-border/40">
           <button onClick={save} className="btn-primary text-xs" disabled={saving}>

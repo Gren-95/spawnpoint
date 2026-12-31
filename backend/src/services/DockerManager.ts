@@ -2,6 +2,7 @@ import Dockerode from 'dockerode';
 import path from 'path';
 import fs from 'fs';
 import { execFileSync } from 'child_process';
+import { ApiError } from '../errors';
 import { CrashIssue, ServerConfig, ServerRuntime, ServerMetrics, ServerStatus, WsOutbound } from '../types';
 import { MC_IMAGE, CONSOLE_BUFFER_SIZE, SERVERS_DIR } from '../config';
 import { getHostDataDir } from './hostDataDir';
@@ -11,8 +12,12 @@ import { buildServerEnv, containerMemoryBytes } from './launchOptions';
 import { getServer } from '../models/Server';
 import { startScheduler, stopScheduler, onPlayerJoin } from './MessageScheduler';
 import { assertCanStart } from '../utils/serverLock';
+import { createLogReader } from '../utils/createLogReader';
+import { readConsoleLine, type ConsoleEvent } from '../utils/readConsoleLine';
 import { buildPortBindings, explainPortError } from '../utils/serverPorts';
 
+const LOG_HISTORY_LINES = 1000;
+const ALREADY_STOPPED = [304, 404, 409]; // Docker's answers for a container that is off or gone.
 const STOP_TIMEOUT_SECONDS = 180; // Killing a server that is still saving can damage its world.
 
 const docker = new Dockerode({ socketPath: '/var/run/docker.sock' });
@@ -20,6 +25,7 @@ const docker = new Dockerode({ socketPath: '/var/run/docker.sock' });
 const runtimes = new Map<string, ServerRuntime>();
 const metricsIntervals = new Map<string, NodeJS.Timeout>();
 const logStreams = new Map<string, NodeJS.ReadableStream>();
+const lastLogTimes = new Map<string, string>();
 const inProgress = new Set<string>(); // servers with a lifecycle operation in flight
 
 type BroadcastFn = (serverId: string, msg: WsOutbound) => void;
@@ -71,54 +77,40 @@ export function setBackingUp(serverId: string, value: boolean): void {
   broadcast(serverId, { type: 'backup_status', serverId, backingUp: value });
 }
 
-function pushLine(serverId: string, line: string, skipStatusInference = false): void {
+function pushLine(serverId: string, line: string, isHistory = false): void {
   const rt = getRuntime(serverId);
   rt.consoleBuf.push(line);
   if (rt.consoleBuf.length > CONSOLE_BUFFER_SIZE) rt.consoleBuf.shift();
   broadcast(serverId, { type: 'console_line', serverId, line, timestamp: Date.now() });
 
-  // Detect status from console output, skipped when replaying historical log lines during sync
-  if (!skipStatusInference) {
-    if (/Done \([\d.]+s\)! For help/.test(line)) {
-      setStatus(serverId, 'running');
-      const config = getServer(serverId);
-      if (config) startScheduler(config);
-    }
-    if (/Stopping the server/.test(line)) setStatus(serverId, 'stopping');
-  }
-
   // Parse TPS from Paper/Spigot `/tps` response
   const tpsMatch = line.match(/TPS from last 1m, 5m, 15m: ([\d.]+)/);
-  if (tpsMatch) {
-    getRuntime(serverId).metrics.tps = parseFloat(tpsMatch[1]);
-  }
+  if (tpsMatch) rt.metrics.tps = parseFloat(tpsMatch[1]);
 
-  // Parse player join/leave, NeoForge format: "[0] PlayerName joined the game"
-  // Vanilla/Paper format: "PlayerName joined the game"
-  if (line.includes('[Server thread/INFO]')) {
-    const joinMatch = line.match(/(\w{3,16})\s+joined the game/);
-    if (joinMatch) {
-      const rt = getRuntime(serverId);
-      const name = joinMatch[1];
-      if (!rt.playersOnline.includes(name)) rt.playersOnline.push(name);
-      rt.metrics.playersOnline = rt.playersOnline.length;
-      const config = getServer(serverId);
-      if (config) onPlayerJoin(config, name);
-    }
-    const leaveMatch = line.match(/(\w{3,16})\s+left the game/);
-    if (leaveMatch) {
-      const rt = getRuntime(serverId);
-      rt.playersOnline = rt.playersOnline.filter((p) => p !== leaveMatch[1]);
-      rt.metrics.playersOnline = rt.playersOnline.length;
-    }
+  const event = readConsoleLine(line);
+  if (event) handleConsoleEvent(serverId, event, isHistory);
+}
+
+/** Old lines tell who is online, but must not change the status or greet players again. */
+function handleConsoleEvent(serverId: string, event: ConsoleEvent, isHistory: boolean): void {
+  const rt = getRuntime(serverId);
+  if (event.type === 'players') {
+    rt.metrics.playersOnline = event.online;
+    rt.metrics.playersMax = event.max;
+  } else if (event.type === 'joined' || event.type === 'left') {
+    rt.playersOnline = rt.playersOnline.filter((name) => name !== event.player);
+    if (event.type === 'joined') rt.playersOnline.push(event.player);
+    rt.metrics.playersOnline = rt.playersOnline.length;
   }
-  // Parse max players from "There are X of a max of Y players"
-  const playersMatch = line.match(/There are (\d+) of a max of (\d+) players/);
-  if (playersMatch) {
-    const rt = getRuntime(serverId);
-    rt.metrics.playersOnline = parseInt(playersMatch[1]);
-    rt.metrics.playersMax = parseInt(playersMatch[2]);
-  }
+  if (isHistory) return;
+
+  if (event.type === 'stopping') setStatus(serverId, 'stopping');
+  if (event.type !== 'ready' && event.type !== 'joined') return;
+  const config = getServer(serverId);
+  if (event.type === 'ready') {
+    setStatus(serverId, 'running');
+    if (config) startScheduler(config);
+  } else if (config) void onPlayerJoin(config, event.player);
 }
 
 /** Docker can close the log a moment before it marks the container as stopped, so look more than once. */
@@ -139,7 +131,7 @@ async function handleLogsClosed(serverId: string, container: Dockerode.Container
   if (!isStopping()) {
     try {
       if (await isStillRunning(container)) {
-        await attachLogs(serverId, container, true); // Only the connection to Docker broke, not the server.
+        await attachLogs(serverId, container); // Only the connection to Docker broke, not the server.
         return;
       }
     } catch {
@@ -160,36 +152,29 @@ async function handleLogsClosed(serverId: string, container: Dockerode.Container
   if (hasStopped) onCrash(serverId, uptimeMs, rt.crashDiagnosis);
 }
 
-async function attachLogs(serverId: string, container: Dockerode.Container, skipStatusInference = false): Promise<void> {
+/** Lines from before liveFrom are history. Lines already shown, before the connection to Docker broke, are left out. */
+async function attachLogs(serverId: string, container: Dockerode.Container, liveFrom = ''): Promise<void> {
   if (logStreams.has(serverId)) return;
 
   const stream = await container.logs({
     follow: true,
     stdout: true,
     stderr: true,
-    tail: 100,
+    timestamps: true,
+    tail: LOG_HISTORY_LINES,
   }) as NodeJS.ReadableStream;
 
   logStreams.set(serverId, stream);
 
-  let buf = '';
-  stream.on('data', (chunk: Buffer) => {
-    // Docker multiplexed stream: 8-byte header per frame
-    let offset = 0;
-    while (offset < chunk.length) {
-      if (chunk.length - offset < 8) break;
-      const frameSize = chunk.readUInt32BE(offset + 4);
-      offset += 8;
-      if (offset + frameSize > chunk.length) break;
-      buf += chunk.slice(offset, offset + frameSize).toString('utf8');
-      offset += frameSize;
-    }
-    const lines = buf.split('\n');
-    buf = lines.pop() ?? '';
-    for (const line of lines) {
-      if (line.trim()) pushLine(serverId, line, skipStatusInference);
-    }
-  });
+  const shownUntil = lastLogTimes.get(serverId) ?? '';
+  stream.on('data', createLogReader((entry) => {
+    const separator = entry.indexOf(' ');
+    const time = entry.slice(0, separator); // Always the same length in UTC, so they compare as text.
+    const line = entry.slice(separator + 1);
+    if (time <= shownUntil) return;
+    lastLogTimes.set(serverId, time);
+    if (line.trim()) pushLine(serverId, line, time < liveFrom);
+  }));
 
   const onClosed = () => {
     if (logStreams.get(serverId) !== stream) return; // An error is followed by an end.
@@ -216,7 +201,8 @@ function startMetrics(serverId: string, container: Dockerode.Container): void {
       const sysDelta = (stats.cpu_stats.system_cpu_usage ?? 0) - (stats.precpu_stats.system_cpu_usage ?? 0);
       const numCpus = stats.cpu_stats.online_cpus ?? 1;
       const cpuPercent = sysDelta > 0 ? (cpuDelta / sysDelta) * numCpus * 100 : 0;
-      const ramMb = (stats.memory_stats.usage ?? 0) / (1024 * 1024);
+      // Files Linux keeps in memory for speed are freed when needed, so they don't count.
+      const ramMb = ((stats.memory_stats.usage ?? 0) - (stats.memory_stats.stats?.inactive_file ?? 0)) / (1024 * 1024);
 
       const rt = getRuntime(serverId);
       rt.metrics.cpuPercent = Math.round(cpuPercent * 10) / 10;
@@ -252,7 +238,7 @@ export async function syncContainerStates(servers: ServerConfig[]): Promise<void
       if (info.State.Running) {
         getRuntime(server.id).containerId = info.Id;
         setStatus(server.id, 'running');
-        await attachLogs(server.id, container, true); // skipStatusInference: don't let stale log lines override the inspect()-confirmed state
+        await attachLogs(server.id, container, new Date().toISOString());
         startMetrics(server.id, container);
         const config = getServer(server.id);
         if (config) startScheduler(config); // restart scheduler for servers that were running before backend restarted
@@ -278,19 +264,27 @@ interface Launch {
   memoryBytes: number;
 }
 
+/** Gets the newest version. Without internet, the one already here will do. */
+async function pullImage(image: string): Promise<void> {
+  try {
+    const stream = await docker.pull(image);
+    await new Promise<void>((resolve, reject) => {
+      docker.modem.followProgress(stream, (err: Error | null) => (err ? reject(err) : resolve()));
+    });
+  } catch (err) {
+    const local = await docker.listImages({ filters: { reference: [image] } });
+    if (local.length === 0) throw err;
+    console.warn(`[startServer] Couldn't update ${image}, using the one on this computer:`, (err as Error).message);
+  }
+}
+
 async function prepareMinecraft(config: ServerConfig): Promise<Launch> {
   // Select the Java-specific image tag to guarantee the correct JVM version.
   // itzg/minecraft-server tags: java8, java11, java17, java21, java21-graalvm, java25
   const javaTag = config.javaVersion === '21-graal' ? 'java21-graalvm' : `java${config.javaVersion}`;
   const image = `${MC_IMAGE}:${javaTag}`;
 
-  // Pull image if not present locally
-  await new Promise<void>((resolve, reject) => {
-    docker.pull(image, (err: Error | null, stream: NodeJS.ReadableStream) => {
-      if (err) return reject(err);
-      docker.modem.followProgress(stream, (err: Error | null) => err ? reject(err) : resolve());
-    });
-  });
+  await pullImage(image);
 
   return { image, env: buildServerEnv(config), binds: [], memoryBytes: containerMemoryBytes(config.memoryMb) };
 }
@@ -307,10 +301,10 @@ async function prepareHorizon(config: ServerConfig, hostDataDir: string): Promis
 
 export async function startServer(config: ServerConfig): Promise<void> {
   assertCanStart(config.id);
-  if (inProgress.has(config.id)) throw new Error('Operation already in progress for this server');
+  if (inProgress.has(config.id)) throw new ApiError('Operation already in progress for this server', 409);
   const rt = getRuntime(config.id);
   if (rt.status === 'running' || rt.status === 'starting') {
-    throw new Error('Server is already running');
+    throw new ApiError('Server is already running', 409);
   }
 
   if (config.type === 'horizon') assertGameFiles();
@@ -321,7 +315,28 @@ export async function startServer(config: ServerConfig): Promise<void> {
   rt.metrics.playersOnline = 0;
   rt.playersOnline = [];
   rt.crashDiagnosis = undefined;
+  lastLogTimes.delete(config.id);
 
+  try {
+    const container = await createContainer(config);
+    try {
+      await container.start();
+    } catch (err) {
+      throw explainPortError(err);
+    }
+    rt.containerId = container.id;
+    // It runs from here on, so a problem with following it must not show it as stopped.
+    startMetrics(config.id, container);
+    attachLogs(config.id, container).catch((err) => console.error(`[startServer] Couldn't follow the log of ${config.id}:`, err));
+  } catch (err) {
+    setStatus(config.id, 'stopped');
+    throw err;
+  } finally {
+    inProgress.delete(config.id);
+  }
+}
+
+async function createContainer(config: ServerConfig): Promise<Dockerode.Container> {
   const name = containerName(config.id);
 
   // Resolve host directory for bind mount, must be an absolute HOST path
@@ -373,43 +388,22 @@ export async function startServer(config: ServerConfig): Promise<void> {
     console.warn(`[startServer] chown failed: ${e}`);
   }
 
-  let container: Dockerode.Container;
-  try {
-    const launch = config.type === 'horizon'
-      ? await prepareHorizon(config, hostDataDir)
-      : await prepareMinecraft(config);
-    const portBindings = buildPortBindings(config);
-    container = await docker.createContainer({
-      name,
-      Image: launch.image,
-      Env: launch.env,
-      HostConfig: {
-        PortBindings: portBindings,
-        Binds: [`${hostDir}:/data`, ...launch.binds],
-        RestartPolicy: { Name: 'no' },
-        Memory: launch.memoryBytes,
-      },
-      ExposedPorts: Object.fromEntries(Object.keys(portBindings).map((port) => [port, {}])),
-    });
-  } catch (err) {
-    inProgress.delete(config.id);
-    setStatus(config.id, 'stopped');
-    throw err;
-  }
-
-  try {
-    try {
-      await container.start();
-    } catch (err) {
-      setStatus(config.id, 'stopped');
-      throw explainPortError(err);
-    }
-    getRuntime(config.id).containerId = container.id;
-    await attachLogs(config.id, container);
-    startMetrics(config.id, container);
-  } finally {
-    inProgress.delete(config.id);
-  }
+  const launch = config.type === 'horizon'
+    ? await prepareHorizon(config, hostDataDir)
+    : await prepareMinecraft(config);
+  const portBindings = buildPortBindings(config);
+  return docker.createContainer({
+    name,
+    Image: launch.image,
+    Env: launch.env,
+    HostConfig: {
+      PortBindings: portBindings,
+      Binds: [`${hostDir}:/data`, ...launch.binds],
+      RestartPolicy: { Name: 'no' },
+      Memory: launch.memoryBytes,
+    },
+    ExposedPorts: Object.fromEntries(Object.keys(portBindings).map((port) => [port, {}])),
+  });
 }
 
 function pausedMarker(serverId: string): string {
@@ -429,10 +423,11 @@ async function wakeServer(serverId: string, container: Dockerode.Container): Pro
 }
 
 export async function stopServer(serverId: string): Promise<void> {
-  if (inProgress.has(serverId)) throw new Error('Operation already in progress for this server');
+  if (inProgress.has(serverId)) throw new ApiError('Operation already in progress for this server', 409);
   const rt = getRuntime(serverId);
   if (rt.status === 'stopped') return;
 
+  const statusBefore = rt.status;
   inProgress.add(serverId);
   setStatus(serverId, 'stopping');
 
@@ -440,9 +435,11 @@ export async function stopServer(serverId: string): Promise<void> {
     const container = docker.getContainer(containerName(serverId));
     await wakeServer(serverId, container);
     await container.stop({ t: STOP_TIMEOUT_SECONDS });
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    if (!msg.includes('not running')) throw err;
+  } catch (err) {
+    if (!isAlreadyStopped(err)) {
+      setStatus(serverId, statusBefore);
+      throw err;
+    }
   } finally {
     inProgress.delete(serverId);
   }
@@ -451,6 +448,8 @@ export async function stopServer(serverId: string): Promise<void> {
   stopMetrics(serverId);
   setStatus(serverId, 'stopped');
 }
+
+const isAlreadyStopped = (err: unknown) => ALREADY_STOPPED.includes((err as { statusCode?: number }).statusCode ?? 0);
 
 /** A log that closes late must not be read as a crash of the server that starts next. */
 function releaseLogs(serverId: string): void {
@@ -464,11 +463,16 @@ export async function restartServer(config: ServerConfig): Promise<void> {
 }
 
 export async function killServer(serverId: string): Promise<void> {
+  const statusBefore = getRuntime(serverId).status;
   setStatus(serverId, 'stopping'); // Otherwise the sudden end looks like a crash.
   try {
-    const container = docker.getContainer(containerName(serverId));
-    await container.kill();
-  } catch { /* ignore */ }
+    await docker.getContainer(containerName(serverId)).kill();
+  } catch (err) {
+    if (!isAlreadyStopped(err)) {
+      setStatus(serverId, statusBefore);
+      throw err;
+    }
+  }
   releaseLogs(serverId);
   stopMetrics(serverId);
   setStatus(serverId, 'stopped');
@@ -482,11 +486,12 @@ export async function removeContainer(serverId: string): Promise<void> {
     if ((err as { statusCode?: number }).statusCode !== 404) throw err;
   }
   runtimes.delete(serverId);
+  lastLogTimes.delete(serverId);
 }
 
 export async function sendCommand(config: ServerConfig, command: string): Promise<void> {
   const rt = getRuntime(config.id);
-  if (rt.status !== 'running') throw new Error("Server isn't running");
+  if (rt.status !== 'running') throw new ApiError("Server isn't running", 409);
 
   const container = docker.getContainer(containerName(config.id));
   const exec = await container.exec({

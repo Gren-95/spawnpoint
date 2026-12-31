@@ -4,8 +4,8 @@
  */
 import path from 'path';
 import Dockerode from 'dockerode';
-import { HOST_DATA_DIR } from '../config';
 import { buildHorizonImage, hasGameFiles, HORIZON_MC_VERSION } from '../services/horizon';
+import { getHostDataDir } from '../services/hostDataDir';
 import { findLauncher } from '../services/horizonLauncher';
 
 const SETUP_IMAGE = 'spawnpoint-horizon-setup';
@@ -17,7 +17,7 @@ async function prepareGameFiles(): Promise<void> {
     Image: SETUP_IMAGE,
     Tty: true,
     Env: [`MC_VERSION=${HORIZON_MC_VERSION}`],
-    HostConfig: { Binds: [`${path.join(HOST_DATA_DIR, 'horizon')}:/output`] },
+    HostConfig: { Binds: [`${path.join(await getHostDataDir(), 'horizon')}:/output`] },
   });
   const remove = () => container.remove({ force: true });
   let isCancelled = false;

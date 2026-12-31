@@ -42,7 +42,7 @@ services:
     environment:
       - DASHBOARD_USER=admin
       - DASHBOARD_PASSWORD=yourpassword
-      # On Docker Desktop, or if the data folder is on another drive:
+      # On Docker Desktop:
       # - HOST_DATA_DIR=/your/data/path
 ```
 

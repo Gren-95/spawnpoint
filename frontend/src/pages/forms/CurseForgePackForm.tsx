@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { NewServerDefaults } from '../../api/settings';
 import { Search, Package, Download, ExternalLink, ChevronLeft, ChevronRight, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { api, imgProxy } from '../../api/client';
@@ -96,7 +96,10 @@ export function CurseForgePackForm({ defaults, onBack, onDone }: { defaults: New
 
   useEffect(() => { search('', 0); }, []);
 
+  const latestPackId = useRef<number>();
+
   async function selectPack(hit: CfPackHit) {
+    latestPackId.current = hit.id;
     setSelectedPack(hit);
     setName(hit.name);
     setFilesLoading(true);
@@ -104,12 +107,19 @@ export function CurseForgePackForm({ defaults, onBack, onDone }: { defaults: New
     setSelectedFileId(null);
     try {
       const data = await api.get<CfPackFile[]>(`/curseforge/modpacks/versions/${hit.id}`);
+      if (latestPackId.current !== hit.id) return; // Another pack was picked meanwhile.
       // Only release files by default, fall back to all
       const releases = data.filter(f => f.releaseType === 1);
       const list = releases.length ? releases : data;
       setFiles(list);
       if (list.length) setSelectedFileId(list[0].id);
-    } catch { /* ignore */ }
+    } catch (err: unknown) {
+      if (latestPackId.current !== hit.id) return;
+      setSearchError(err instanceof Error ? err.message : "Couldn't load the versions");
+      setSelectedPack(null);
+      setFilesLoading(false);
+      return;
+    }
     setFilesLoading(false);
     setStep('configure');
   }

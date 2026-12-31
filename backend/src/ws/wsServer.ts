@@ -1,5 +1,7 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import http from 'http';
+import { CORS_ORIGINS } from '../config';
+import { isForeignRequest } from '../utils/isForeignRequest';
 import { WsInbound, WsOutbound } from '../types';
 import { getConsoleBuf, sendCommand } from '../services/DockerManager';
 import { getServer } from '../models/Server';
@@ -35,18 +37,11 @@ export function broadcastAll(msg: WsOutbound): void {
   for (const ws of allClients) send(ws, msg);
 }
 
+/** Every page shows the status, so it goes to all of them. The rest is only for who asked. */
 export function broadcastToServer(serverId: string, msg: WsOutbound): void {
-  const set = (msg.type === 'console_line' || msg.type === 'status_change')
-    ? consoleSubs.get(serverId)
-    : metricsSubs.get(serverId);
-
-  if (!set) return;
-  for (const ws of set) send(ws, msg);
-
-  // status_change also goes to metrics subscribers
-  if (msg.type === 'status_change') {
-    metricsSubs.get(serverId)?.forEach(ws => send(ws, msg));
-  }
+  if (msg.type === 'status_change') return broadcastAll(msg);
+  const subscribers = (msg.type === 'console_line' ? consoleSubs : metricsSubs).get(serverId);
+  subscribers?.forEach((ws) => send(ws, msg));
 }
 
 export function createWsServer(server: http.Server): WebSocketServer {
@@ -56,6 +51,12 @@ export function createWsServer(server: http.Server): WebSocketServer {
 
   server.on('upgrade', (req, socket, head) => {
     if (req.url !== '/ws') { socket.destroy(); return; }
+
+    if (isForeignRequest(req.headers, CORS_ORIGINS)) {
+      socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+      socket.destroy();
+      return;
+    }
 
     if (!isSignedIn(req)) {
       socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
@@ -75,7 +76,7 @@ export function createWsServer(server: http.Server): WebSocketServer {
       let msg: WsInbound;
       try { msg = JSON.parse(raw.toString()); } catch { return; }
 
-      switch (msg.type) {
+      switch (msg?.type) {
         case 'subscribe_console': {
           sub(consoleSubs, msg.serverId, ws);
           send(ws, { type: 'console_history', serverId: msg.serverId, lines: getConsoleBuf(msg.serverId) });

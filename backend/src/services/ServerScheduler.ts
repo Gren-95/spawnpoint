@@ -19,13 +19,12 @@ export function startServerScheduler(): void {
 async function tick(): Promise<void> {
   const { dayOfWeek, hour, minute, stamp } = getWallClock(new Date(), getTimeZone());
 
-  const schedules = getAllEnabledSchedules();
-  for (const schedule of schedules) {
-    if (schedule.hour !== hour || schedule.minute !== minute) continue;
-    if (!schedule.days.includes(dayOfWeek)) continue;
-    if (fired.get(schedule.id) === stamp) continue;
+  // Chosen up front, because a restart can take minutes and the next check must not skip or repeat one.
+  const due = getAllEnabledSchedules().filter((schedule) => schedule.hour === hour && schedule.minute === minute
+    && schedule.days.includes(dayOfWeek) && fired.get(schedule.id) !== stamp);
+  due.forEach(({ id }) => fired.set(id, stamp));
 
-    fired.set(schedule.id, stamp);
+  for (const schedule of due) {
     const server = getServer(schedule.serverId);
     if (!server) continue;
 

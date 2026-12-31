@@ -77,6 +77,7 @@ function DayDots({ days, action, onChange }: {
 function ScheduleCard({ schedule, serverId, onChanged, timeZone }: {
   schedule: Schedule; serverId: string; onChanged: () => void; timeZone: string }) {
   const [toggling, setToggling] = useState(false);
+  const [error, setError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const cfg = ACTION_CONFIG[schedule.action];
   const Icon = cfg.Icon;
@@ -84,17 +85,25 @@ function ScheduleCard({ schedule, serverId, onChanged, timeZone }: {
 
   async function toggle() {
     setToggling(true);
+    setError('');
     try {
       await api.patch(`/servers/${serverId}/schedules/${schedule.id}`, { enabled: !schedule.enabled });
       onChanged();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Couldn't change the schedule");
     } finally {
       setToggling(false);
     }
   }
 
   async function remove() {
-    await api.delete(`/servers/${serverId}/schedules/${schedule.id}`);
-    onChanged();
+    setError('');
+    try {
+      await api.delete(`/servers/${serverId}/schedules/${schedule.id}`);
+      onChanged();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Couldn't delete the schedule");
+    }
   }
 
   return (
@@ -155,6 +164,7 @@ function ScheduleCard({ schedule, serverId, onChanged, timeZone }: {
 
       {/* Days */}
       <DayDots days={schedule.days} action={schedule.action} />
+      {error && <p role="alert" className="mt-2 text-xs text-red-400">{error}</p>}
     </div>
   );
 }

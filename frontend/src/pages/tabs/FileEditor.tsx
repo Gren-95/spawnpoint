@@ -9,6 +9,7 @@ import { properties } from '@codemirror/legacy-modes/mode/properties';
 import { toml } from '@codemirror/legacy-modes/mode/toml';
 import { keymap } from '@codemirror/view';
 import { api } from '../../api/client';
+import { useUnsavedWarning } from '../../hooks/useUnsavedWarning';
 
 function getExtensions(filename: string) {
   const ext = filename.split('.').pop()?.toLowerCase() ?? '';
@@ -35,15 +36,17 @@ export default function FileEditor({
   const [saveError, setSaveError] = useState('');
   const [confirmClose, setConfirmClose] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const isDirty = content !== savedContent;
+  useUnsavedWarning(isDirty);
   const filename = editPath.split('/').pop() ?? editPath;
 
   useEffect(() => {
     setLoading(true);
     api.get<string>(`/servers/${serverId}/files/content?path=${encodeURIComponent(editPath)}`)
       .then((c) => { setContent(c); setSavedContent(c); })
-      .catch(() => setSaveError('Failed to load file'))
+      .catch((e: unknown) => setLoadError(e instanceof Error ? e.message : "Couldn't open the file"))
       .finally(() => setLoading(false));
   }, [serverId, editPath]);
 
@@ -68,6 +71,15 @@ export default function FileEditor({
   const saveKeymap = keymap.of([{ key: 'Mod-s', run: () => { save(); return true; } }]);
 
   if (loading) return <div className="p-6 text-mc-muted text-sm">Loading…</div>;
+  // An empty editor would replace the file when saved.
+  if (loadError) {
+    return (
+      <div className="flex flex-col items-start gap-4 p-6">
+        <p role="alert" className="text-sm text-red-400">{loadError}</p>
+        <button type="button" onClick={onClose} className="btn-ghost text-xs"><ArrowLeft size={13} /> Files</button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-full">

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { NewServerDefaults } from '../../api/settings';
 import { Search, Package, Download, ExternalLink, ChevronLeft, ChevronRight, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { api, imgProxy } from '../../api/client';
@@ -104,7 +104,10 @@ export function ModrinthPackForm({ defaults, onBack, onDone }: { defaults: NewSe
 
   useEffect(() => { search('', 0); }, []);
 
+  const latestPackId = useRef<string>();
+
   async function selectPack(hit: ModrinthHit) {
+    latestPackId.current = hit.project_id;
     setSelectedPack(hit);
     setName(hit.title);
     setVersionsLoading(true);
@@ -112,9 +115,16 @@ export function ModrinthPackForm({ defaults, onBack, onDone }: { defaults: NewSe
     setSelectedVersionId('');
     try {
       const vers = await api.get<ModrinthVersion[]>(`/prism/modpacks/versions/${hit.project_id}`);
+      if (latestPackId.current !== hit.project_id) return; // Another pack was picked meanwhile.
       setVersions(vers);
       if (vers.length) setSelectedVersionId(vers[0].id);
-    } catch { /* ignore */ }
+    } catch (err: unknown) {
+      if (latestPackId.current !== hit.project_id) return;
+      setSearchError(err instanceof Error ? err.message : "Couldn't load the versions");
+      setSelectedPack(null);
+      setVersionsLoading(false);
+      return;
+    }
     setVersionsLoading(false);
     setStep('configure');
   }

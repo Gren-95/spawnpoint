@@ -10,9 +10,11 @@
  * We only download mods where env.server !== "unsupported".
  */
 
-import yauzl from 'yauzl';
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { forEachZipEntry } from '../utils/readZip';
+import { safePath } from './FileService';
 
 export interface MrpackImportResult {
   name: string;
@@ -28,7 +30,7 @@ interface MrpackFile {
   path: string;
   downloads: string[];
   env?: { client?: string; server?: string };
-  fileSize?: number;
+  hashes?: { sha512?: string };
 }
 
 interface MrpackIndex {
@@ -48,87 +50,48 @@ const SKIP_OVERRIDE_PREFIXES = [
   'replay_recordings/',
 ];
 
-function streamToBuffer(stream: NodeJS.ReadableStream): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    stream.on('data', (c: Buffer) => chunks.push(c));
-    stream.on('end', () => resolve(Buffer.concat(chunks)));
-    stream.on('error', reject);
-  });
+// The only places the .mrpack format allows. Anything else could point into the home network.
+const DOWNLOAD_HOSTS: ReadonlySet<string> = new Set(['cdn.modrinth.com', 'github.com', 'raw.githubusercontent.com', 'gitlab.com']);
+
+function isAllowedDownload(address: string): boolean {
+  if (!URL.canParse(address)) return false;
+  const { protocol, hostname } = new URL(address);
+  return protocol === 'https:' && DOWNLOAD_HOSTS.has(hostname);
 }
 
-function streamToFile(stream: NodeJS.ReadableStream, dest: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const out = fs.createWriteStream(dest);
-    stream.pipe(out);
-    out.on('finish', resolve);
-    out.on('error', reject);
-    stream.on('error', reject);
-  });
-}
-
-async function downloadFile(url: string, dest: string): Promise<void> {
+async function downloadFile({ downloads, hashes }: MrpackFile, dest: string): Promise<void> {
+  const url = downloads.find(isAllowedDownload);
+  if (!url) throw new Error('its download address is not allowed');
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`Failed to download ${url}: ${res.status}`);
-  const buf = await res.arrayBuffer();
-  fs.writeFileSync(dest, Buffer.from(buf));
+  if (!res.ok) throw new Error(`the download answered ${res.status}`);
+  const content = Buffer.from(await res.arrayBuffer());
+  if (hashes?.sha512 && createHash('sha512').update(content).digest('hex') !== hashes.sha512) throw new Error('it is not the file the pack asks for');
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.writeFileSync(dest, content);
 }
 
 export async function importMrpack(mrpackPath: string, targetDir: string): Promise<MrpackImportResult> {
   let indexBuf: Buffer | null = null;
+  const serverOverrides = new Set<string>();
 
-  // First pass: extract overrides and capture the index
-  await new Promise<void>((resolve, reject) => {
-    yauzl.open(mrpackPath, { lazyEntries: true, autoClose: true }, (err, zipfile) => {
-      if (err || !zipfile) return reject(err ?? new Error('Failed to open .mrpack'));
-
-      zipfile.readEntry();
-
-      zipfile.on('entry', (entry: yauzl.Entry) => {
-        const filePath: string = entry.fileName;
-
-        if (/\/$/.test(filePath)) { zipfile.readEntry(); return; }
-
-        if (filePath === 'modrinth.index.json') {
-          zipfile.openReadStream(entry, (err, stream) => {
-            if (err || !stream) { zipfile.readEntry(); return; }
-            streamToBuffer(stream)
-              .then((buf) => { indexBuf = buf; zipfile.readEntry(); })
-              .catch(() => zipfile.readEntry());
-          });
-          return;
-        }
-
-        // Extract overrides/ and server-overrides/ to target dir
-        const overridePrefixes = ['overrides/', 'server-overrides/'];
-        const matchedPrefix = overridePrefixes.find((p) => filePath.startsWith(p));
-        if (matchedPrefix) {
-          const relative = filePath.slice(matchedPrefix.length);
-          if (!relative || SKIP_OVERRIDE_PREFIXES.some((p) => relative.startsWith(p))) {
-            zipfile.readEntry(); return;
-          }
-          const dest = path.join(targetDir, relative);
-          fs.mkdirSync(path.dirname(dest), { recursive: true });
-          zipfile.openReadStream(entry, (err, stream) => {
-            if (err || !stream) { zipfile.readEntry(); return; }
-            streamToFile(stream, dest)
-              .then(() => zipfile.readEntry())
-              .catch(() => zipfile.readEntry());
-          });
-          return;
-        }
-
-        zipfile.readEntry();
-      });
-
-      zipfile.on('end', resolve);
-      zipfile.on('error', reject);
-    });
+  await forEachZipEntry(mrpackPath, async ({ name, read, writeTo }) => {
+    if (name.endsWith('/')) return;
+    if (name === 'modrinth.index.json') {
+      indexBuf = await read();
+      return;
+    }
+    const prefix = ['overrides/', 'server-overrides/'].find((p) => name.startsWith(p));
+    const relative = prefix && name.slice(prefix.length);
+    if (!relative || SKIP_OVERRIDE_PREFIXES.some((p) => relative.startsWith(p))) return;
+    // The files made for servers win, in whatever order they are packed.
+    if (prefix === 'server-overrides/') serverOverrides.add(relative);
+    else if (serverOverrides.has(relative)) return;
+    await writeTo(safePath(targetDir, relative));
   });
 
   if (!indexBuf) throw new Error('modrinth.index.json not found in .mrpack');
 
-  const index: MrpackIndex = JSON.parse(indexBuf.toString('utf8'));
+  const index: MrpackIndex = JSON.parse((indexBuf as Buffer).toString('utf8'));
 
   // Detect server type from dependencies
   const deps = index.dependencies ?? {};
@@ -151,13 +114,12 @@ export async function importMrpack(mrpackPath: string, targetDir: string): Promi
     if (serverEnv === 'unsupported') { modsSkipped++; continue; }
     if (!file.downloads?.length) continue;
 
-    const dest = path.join(targetDir, file.path);
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-
+    const dest = safePath(targetDir, file.path);
     try {
-      await downloadFile(file.downloads[0], dest);
+      await downloadFile(file, dest);
       modsDownloaded++;
-    } catch {
+    } catch (err) {
+      console.warn(`[mrpack] Skipped ${JSON.stringify(file.path)}: ${(err as Error).message}`);
       modsSkipped++;
     }
   }

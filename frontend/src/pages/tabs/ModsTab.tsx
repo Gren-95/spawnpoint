@@ -164,7 +164,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
 
   const server = useServersStore((s) => s.servers.find((sv) => sv.id === serverId));
   const notice = server && view !== 'installed' ? getModBrowserNotice(view === 'curseforge' ? view : 'modrinth', server.type) : null;
-  const modsDir = ['paper', 'spigot', 'purpur'].includes(server?.type ?? '') ? 'plugins' : 'mods';
+  const modsDir = ['paper', 'spigot', 'purpur', 'bungeecord', 'velocity'].includes(server?.type ?? '') ? 'plugins' : 'mods';
 
   useEffect(() => {
     loadInstalled();
@@ -195,7 +195,12 @@ export default function ModsTab({ serverId }: { serverId: string }) {
   async function remove(entry: Entry) {
     if (confirmRemovePath !== entry.path) { setConfirmRemovePath(entry.path); return; }
     setConfirmRemovePath(null);
-    await api.delete(`/servers/${serverId}/files`, { path: entry.path });
+    setUploadError('');
+    try {
+      await api.delete(`/servers/${serverId}/files`, { path: entry.path });
+    } catch (err: unknown) {
+      setUploadError(err instanceof Error ? err.message : "Couldn't remove the mod");
+    }
     loadInstalled();
   }
 

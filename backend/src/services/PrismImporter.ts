@@ -12,9 +12,9 @@
  * We use yauzl for streaming extraction, handles ZIP64 and large archives.
  */
 
-import yauzl from 'yauzl';
-import fs from 'fs';
 import path from 'path';
+import { forEachZipEntry } from '../utils/readZip';
+import { safePath } from './FileService';
 
 export interface PrismImportResult {
   name: string;
@@ -85,90 +85,23 @@ const SKIP_PREFIXES = [
   'replay_recordings/',
 ];
 
-function streamToBuffer(stream: NodeJS.ReadableStream): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    stream.on('data', (c: Buffer) => chunks.push(c));
-    stream.on('end', () => resolve(Buffer.concat(chunks)));
-    stream.on('error', reject);
-  });
-}
-
-function streamToFile(stream: NodeJS.ReadableStream, dest: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const out = fs.createWriteStream(dest);
-    stream.pipe(out);
-    out.on('finish', resolve);
-    out.on('error', reject);
-    stream.on('error', reject);
-  });
-}
-
 export async function importPrismExport(zipPath: string, targetDir: string): Promise<PrismImportResult> {
   const metaFiles = new Map<string, Buffer>(); // instance.cfg, mmc-pack.json
   const detectedMods: string[] = [];
 
-  await new Promise<void>((resolve, reject) => {
-    // decodeStrings: false allows yauzl to handle non-UTF8 filenames gracefully
-    yauzl.open(zipPath, { lazyEntries: true, autoClose: true }, (err, zipfile) => {
-      if (err || !zipfile) return reject(err ?? new Error('Failed to open ZIP archive'));
+  await forEachZipEntry(zipPath, async ({ name, read, writeTo }) => {
+    if (name.endsWith('/')) return;
+    if (name === 'instance.cfg' || name === 'mmc-pack.json') {
+      metaFiles.set(name, await read());
+      return;
+    }
+    // Prism exports as 'minecraft/' or '.minecraft/' depending on version.
+    const prefix = ['.minecraft/', 'minecraft/'].find((p) => name.startsWith(p));
+    const relative = prefix && name.slice(prefix.length);
+    if (!relative || SKIP_PREFIXES.some((p) => relative.startsWith(p))) return;
 
-      zipfile.readEntry();
-
-      zipfile.on('entry', (entry: yauzl.Entry) => {
-        const filePath: string = entry.fileName;
-
-        // Skip directory entries
-        if (/\/$/.test(filePath)) {
-          zipfile.readEntry();
-          return;
-        }
-
-        // Capture metadata files
-        if (filePath === 'instance.cfg' || filePath === 'mmc-pack.json') {
-          zipfile.openReadStream(entry, (err, stream) => {
-            if (err || !stream) { zipfile.readEntry(); return; }
-            streamToBuffer(stream)
-              .then((buf) => { metaFiles.set(filePath, buf); zipfile.readEntry(); })
-              .catch(() => zipfile.readEntry());
-          });
-          return;
-        }
-
-        // Extract game directory subtree.
-        // Prism exports as 'minecraft/' or '.minecraft/' depending on version.
-        const mcPrefixes = ['.minecraft/', 'minecraft/'];
-        const matchedPrefix = mcPrefixes.find((p) => filePath.startsWith(p));
-        if (matchedPrefix) {
-          const relative = filePath.slice(matchedPrefix.length);
-          if (!relative || SKIP_PREFIXES.some((p) => relative.startsWith(p))) {
-            zipfile.readEntry();
-            return;
-          }
-
-          // Track mod names as we extract them
-          if (relative.startsWith('mods/') && relative.endsWith('.jar')) {
-            detectedMods.push(path.basename(relative));
-          }
-
-          const dest = path.join(targetDir, relative);
-          fs.mkdirSync(path.dirname(dest), { recursive: true });
-
-          zipfile.openReadStream(entry, (err, stream) => {
-            if (err || !stream) { zipfile.readEntry(); return; }
-            streamToFile(stream, dest)
-              .then(() => zipfile.readEntry())
-              .catch(() => zipfile.readEntry());
-          });
-          return;
-        }
-
-        zipfile.readEntry();
-      });
-
-      zipfile.on('end', resolve);
-      zipfile.on('error', reject);
-    });
+    if (relative.startsWith('mods/') && relative.endsWith('.jar')) detectedMods.push(path.basename(relative));
+    await writeTo(safePath(targetDir, relative));
   });
 
   // Parse metadata
