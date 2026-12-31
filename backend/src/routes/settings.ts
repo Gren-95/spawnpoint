@@ -10,6 +10,7 @@ import {
 import { DISCORD_COLORS, isDiscordWebhook, sendDiscordMessage } from '../services/discord';
 import { getTotalBackupBytes } from '../models/Backup';
 import { getBackupRules, isBackupRules, setBackupRules } from '../models/BackupRules';
+import { createMcpKey, hasMcpKey, removeMcpKey } from '../models/McpKey';
 import { ApiError } from '../errors';
 import { isTimeZone } from '../utils/getWallClock';
 import { cfEnabled, checkCfKey } from '../services/CurseForgeClient';
@@ -34,6 +35,7 @@ router.get('/', (_req: Request, res: Response) => {
       backup_total_bytes: getTotalBackupBytes(),
       discord_webhook_set: getDiscordWebhook() !== null,
       discord_events: getDiscordEvents(),
+      mcp_key_set: hasMcpKey(),
     },
   });
 });
@@ -92,6 +94,18 @@ router.put('/discord_events', (req: Request, res: Response, next: NextFunction) 
   const { value } = req.body;
   if (!isDiscordEvents(value)) return next(new ApiError("Those events aren't valid", 400));
   setDiscordEvents(value);
+  res.json({ success: true });
+});
+
+router.post('/mcp_key', (_req: Request, res: Response) => {
+  const key = createMcpKey();
+  console.log(`[mcp] ${new Date().toISOString()} New key made`);
+  res.set('Cache-Control', 'no-store').status(201).json({ success: true, data: { key } });
+});
+
+router.delete('/mcp_key', (_req: Request, res: Response) => {
+  removeMcpKey();
+  console.log(`[mcp] ${new Date().toISOString()} Key removed`);
   res.json({ success: true });
 });
 

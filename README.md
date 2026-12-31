@@ -77,6 +77,12 @@ Emails only work if the provider sends `email_verified`. If it doesn't, use grou
 
 People stay signed in for 7 days, even after you remove them at the provider. Restarting Spawnpoint signs everyone out. If the provider is down and you are locked out, remove the `OIDC_` lines and run `docker compose up -d`.
 
+## AI assistants
+
+Spawnpoint has an MCP server, so an assistant like Claude can check on your servers, start and stop them, make backups and run console commands. It has no tools to delete servers, edit files or restore backups, but console commands have full operator rights.
+
+Turn it on in Settings. You get a key and a command that adds it to Claude Code. Any other assistant works too if it lets you set an `Authorization` header. Use https if you reach Spawnpoint over the internet.
+
 ## Horizon
 
 Horizon uses far less memory than a normal server. It only runs Minecraft 26.4.1 on x86-64 and can't load mods.

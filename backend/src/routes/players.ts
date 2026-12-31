@@ -1,42 +1,18 @@
 import { ApiError } from '../errors';
 import { Router, Response, NextFunction } from 'express';
 import type { Request } from '../types/Request';
-import fs from 'fs';
-import path from 'path';
 import { getServer } from '../models/Server';
 import { getServerRuntime, sendCommand } from '../services/DockerManager';
-import { SERVERS_DIR } from '../config';
+import { readPlayerFiles } from '../services/playerFiles';
 
 const router = Router({ mergeParams: true });
-
-interface OpsEntry { uuid: string; name: string; level: number; bypassesPlayerLimit: boolean; }
-interface WhitelistEntry { uuid: string; name: string; }
-interface BannedEntry { uuid: string; name: string; source: string; expires: string; reason: string; created: string; }
-
-function readJson<T>(filePath: string): T[] {
-  if (!fs.existsSync(filePath)) return [];
-  try { return JSON.parse(fs.readFileSync(filePath, 'utf8')) as T[]; } catch { return []; }
-}
 
 router.get('/', (req: Request, res: Response, next: NextFunction) => {
   try {
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
 
-    const serverDir = path.join(SERVERS_DIR, server.id);
-    const rt = getServerRuntime(server.id);
-
-    interface UsercacheEntry { uuid: string; name: string; expiresOn: string; }
-    res.json({
-      success: true,
-      data: {
-        online: rt.playersOnline,
-        ops: readJson<OpsEntry>(path.join(serverDir, 'ops.json')),
-        whitelist: readJson<WhitelistEntry>(path.join(serverDir, 'whitelist.json')),
-        banned: readJson<BannedEntry>(path.join(serverDir, 'banned-players.json')),
-        usercache: readJson<UsercacheEntry>(path.join(serverDir, 'usercache.json')),
-      },
-    });
+    res.json({ success: true, data: { online: getServerRuntime(server.id).playersOnline, ...readPlayerFiles(server.id) } });
   } catch (err) { next(err); }
 });
 

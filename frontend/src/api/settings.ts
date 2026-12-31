@@ -36,6 +36,7 @@ export interface DashboardSettings {
   backup_total_bytes: number;
   discord_webhook_set: boolean;
   discord_events: DiscordEvents;
+  mcp_key_set: boolean;
 }
 
 export const fetchSettings = () => api.get<DashboardSettings>('/settings');
@@ -47,3 +48,5 @@ export const saveDiscordWebhook = (value: string) => api.put('/settings/discord_
 export const removeDiscordWebhook = () => api.delete('/settings/discord_webhook');
 export const testDiscordWebhook = () => api.post('/settings/discord_webhook/test');
 export const saveDiscordEvents = (value: DiscordEvents) => api.put('/settings/discord_events', { value });
+export const createMcpKey = () => api.post<{ key: string }>('/settings/mcp_key');
+export const removeMcpKey = () => api.delete('/settings/mcp_key');
