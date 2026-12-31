@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { Package, Upload, Trash2, X, Search, Download, ExternalLink, ChevronLeft, ChevronRight, Loader2, Lock, AlertTriangle, RefreshCw } from 'lucide-react';
-import { api, uploadFiles, imgProxy } from '../../api/client';
+import { Package, Upload, Trash2, X, Search, Download, ExternalLink, Loader2, Lock, AlertTriangle, RefreshCw, Sparkles } from 'lucide-react';
+import { api, uploadFiles } from '../../api/client';
 import { ScrollableTabs } from '../../components/ScrollableTabs';
+import { ModResults } from './mods/ModResults';
+import { SuggestedMods } from './mods/SuggestedMods';
 import { useServersStore } from '../../stores/serversStore';
 import { getModBrowserNotice } from '../../utils/getModBrowserNotice';
 
@@ -18,13 +20,7 @@ interface ModrinthHit {
   latest_version?: string;
   versions: string[];
   categories: string[];
-}
-
-interface ModrinthVersion {
-  id: string;
-  name: string;
-  version_number: string;
-  files: { url: string; filename: string; primary: boolean; size: number }[];
+  client_side: string;
 }
 
 interface CfHit {
@@ -95,15 +91,9 @@ function parseVersion(name: string): string {
   return '';
 }
 
-function fmtDownloads(n: number) {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
-  return String(n);
-}
-
 const PAGE_SIZE = 20;
 
-type View = 'installed' | 'modrinth' | 'curseforge';
+type View = 'installed' | 'suggested' | 'modrinth' | 'curseforge';
 
 /** Returns true if an installed jar filename looks like it matches a CurseForge slug.
  *  Handles cases where the slug has extra suffix words (e.g. "more-overlays-updated"
@@ -146,6 +136,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
   const [mrPage, setMrPage] = useState(0);
   const [mrLoading, setMrLoading] = useState(false);
   const [mrError, setMrError] = useState('');
+  const [installNote, setInstallNote] = useState('');
   const [installing, setInstalling] = useState<string | null>(null);
   const [installedMrIds, setInstalledMrIds] = useState<Set<string>>(new Set());
   const [mrIdsLoaded, setMrIdsLoaded] = useState(false);
@@ -170,7 +161,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
   const [dropActive, setDropActive] = useState(false);
 
   const server = useServersStore((s) => s.servers.find((sv) => sv.id === serverId));
-  const notice = server && view !== 'installed' ? getModBrowserNotice(view, server.type) : null;
+  const notice = server && view !== 'installed' ? getModBrowserNotice(view === 'curseforge' ? view : 'modrinth', server.type) : null;
   const modsDir = ['paper', 'spigot', 'purpur'].includes(server?.type ?? '') ? 'plugins' : 'mods';
 
   useEffect(() => {
@@ -253,27 +244,36 @@ export default function ModsTab({ serverId }: { serverId: string }) {
     setMrLoading(false);
   }
 
-  async function installModrinth(hit: ModrinthHit) {
-    setInstalling(hit.project_id);
+  function loadInstalledMrIds() {
+    api.get<Record<string, string>>(`/servers/${serverId}/modrinth/installed-ids`)
+      .then((ids) => setInstalledMrIds(new Set(Object.keys(ids))))
+      .catch(() => {});
+  }
+
+  async function installModrinth({ project_id, title }: { project_id: string; title: string }) {
+    setInstalling(project_id);
     setMrError('');
+    setInstallNote('');
     try {
-      const versions = await api.get<ModrinthVersion[]>(
-        `/servers/${serverId}/modrinth/versions/${hit.project_id}`
-      );
-      if (!versions.length) throw new Error('No compatible version found for your MC version and loader');
-      const latest = versions[0];
-      const file = latest.files.find((f) => f.primary) ?? latest.files[0];
-      if (!file) throw new Error('No downloadable file found');
-      await api.post(`/servers/${serverId}/modrinth/install`, { fileUrl: file.url, fileName: file.filename });
-      setInstalledMrIds((prev) => new Set(prev).add(hit.project_id));
+      const { alsoInstalled } = await api.post<{ alsoInstalled: string[] }>(`/servers/${serverId}/modrinth/projects/${project_id}/install`);
+      setInstallNote(`${title} is installed${alsoInstalled.length > 0 ? `, along with ${alsoInstalled.join(' and ')}, which it needs` : ''}. Restart the server to use it.`);
+      setInstalledMrIds((prev) => new Set(prev).add(project_id));
       loadInstalled();
-      api.get<Record<string, string>>(`/servers/${serverId}/modrinth/installed-ids`)
-        .then((data) => setInstalledMrIds(new Set(Object.keys(data))))
-        .catch(() => {});
+      loadInstalledMrIds();
     } catch (err: unknown) {
       setMrError(err instanceof Error ? err.message : 'Install failed');
     }
     setInstalling(null);
+  }
+
+  function openModrinth(next: 'suggested' | 'modrinth') {
+    setView(next);
+    setMrError('');
+    setInstallNote('');
+    if (next === 'modrinth' && !mrResults.length) searchModrinth('', 0);
+    if (mrIdsLoaded) return;
+    setMrIdsLoaded(true);
+    loadInstalledMrIds();
   }
 
   async function searchCurseForge(query: string, page: number) {
@@ -362,16 +362,18 @@ export default function ModsTab({ serverId }: { serverId: string }) {
         </button>
 
         <button
-          onClick={async () => {
-            setView('modrinth');
-            if (!mrResults.length) searchModrinth('', 0);
-            if (!mrIdsLoaded) {
-              setMrIdsLoaded(true);
-              api.get<Record<string, string>>(`/servers/${serverId}/modrinth/installed-ids`)
-                .then((d) => setInstalledMrIds(new Set(Object.keys(d))))
-                .catch(() => {});
-            }
-          }}
+          onClick={() => openModrinth('suggested')}
+          aria-current={view === 'suggested' || undefined}
+          className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
+            view === 'suggested' ? 'border-mc-green text-mc-green bg-mc-green/5' : 'border-transparent text-mc-muted hover:text-gray-300'
+          }`}
+        >
+          <Sparkles size={12} />
+          Suggested
+        </button>
+
+        <button
+          onClick={() => openModrinth('modrinth')}
           aria-current={view === 'modrinth' || undefined}
           className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
             view === 'modrinth' ? 'border-mc-green text-mc-green bg-mc-green/5' : 'border-transparent text-mc-muted hover:text-gray-300'
@@ -653,6 +655,17 @@ export default function ModsTab({ serverId }: { serverId: string }) {
           </div>
         )}
 
+        {installNote && (view === 'suggested' || view === 'modrinth') && (
+          <p role="status" className="rounded-lg border border-mc-green/30 bg-mc-green/10 px-3 py-2 text-sm text-gray-200">{installNote}</p>
+        )}
+
+        {view === 'suggested' && !notice && (
+          <>
+            {mrError && <p role="alert" className="bg-red-900/30 border border-red-700/50 text-red-400 rounded-lg px-3 py-2 text-sm">{mrError}</p>}
+            <SuggestedMods serverId={serverId} installedIds={installedMrIds} installing={installing} onInstall={installModrinth} />
+          </>
+        )}
+
         {view === 'modrinth' && !notice && (
           <>
             <form onSubmit={(e) => { e.preventDefault(); searchModrinth(mrQuery, 0); }} className="flex gap-2">
@@ -682,6 +695,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
               getDownloads={(h) => (h as ModrinthHit).downloads}
               getLinkHref={(h) => `https://modrinth.com/mod/${(h as ModrinthHit).slug}`}
               getDownloadAvailable={() => true}
+              getNeedsPlayers={(h) => modsDir === 'mods' && (h as ModrinthHit).client_side === 'required'}
               total={mrTotal}
               page={mrPage}
               totalPages={mrTotalPages}
@@ -731,129 +745,5 @@ export default function ModsTab({ serverId }: { serverId: string }) {
         )}
       </div>
     </div>
-  );
-}
-
-interface ModResultsProps {
-  results: unknown[];
-  loading: boolean;
-  installedIds: Set<string | number>;
-  installing: string | null;
-  onInstall: (hit: unknown) => void;
-  getId: (h: unknown) => string;
-  getSlug: (h: unknown) => string;
-  getTitle: (h: unknown) => string;
-  getDesc: (h: unknown) => string;
-  getIcon: (h: unknown) => string | undefined;
-  getDownloads: (h: unknown) => number;
-  getLinkHref: (h: unknown) => string;
-  getDownloadAvailable: (h: unknown) => boolean;
-  total: number;
-  page: number;
-  totalPages: number;
-  onPage: (p: number) => void;
-  hasFailed: boolean;
-}
-
-function ModResults({
-  results, loading, installedIds, installing,
-  onInstall, getId, getTitle, getDesc, getIcon, getDownloads, getLinkHref, getDownloadAvailable,
-  total, page, totalPages, onPage, hasFailed,
-}: ModResultsProps) {
-  if (loading && !results.length) {
-    return (
-      <div className="flex flex-col items-center justify-center py-16 gap-2 text-mc-muted">
-        <Loader2 size={24} className="animate-spin" />
-        <span className="text-sm">Searching…</span>
-      </div>
-    );
-  }
-  if (!results.length && !loading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <Search size={36} className="text-mc-muted opacity-30 mb-3" />
-        <p className="text-sm text-gray-400">{hasFailed ? 'The search did not work. Try again.' : 'Nothing found for this Minecraft version and server type'}</p>
-      </div>
-    );
-  }
-  return (
-    <>
-      {total > 0 && (
-        <div className="text-xs text-mc-muted px-1">
-          {total.toLocaleString()} results
-        </div>
-      )}
-      <div className="space-y-2">
-        {results.map((hit) => {
-          const id = getId(hit);
-          const isInstalled = installedIds.has(id) || installedIds.has(Number(id));
-          const isInstalling = installing === id;
-          const canDownload = getDownloadAvailable(hit);
-          return (
-            <div key={id} className={`card p-3.5 flex flex-wrap items-start gap-3 transition-colors md:flex-nowrap ${isInstalled ? 'border-mc-green/30 bg-mc-green/5' : 'hover:bg-mc-panel/40'}`}>
-              {getIcon(hit) ? (
-                <img src={imgProxy(getIcon(hit))} alt="" className="w-10 h-10 rounded-lg flex-shrink-0 object-cover" />
-              ) : (
-                <div className="w-10 h-10 rounded-lg bg-mc-dark border border-mc-border flex items-center justify-center flex-shrink-0">
-                  <Package size={18} className="text-mc-muted" />
-                </div>
-              )}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-medium text-sm text-gray-200">{getTitle(hit)}</span>
-                  {isInstalled && (
-                    <span className="text-xs bg-mc-green/20 text-mc-green border border-mc-green/30 px-1.5 py-0.5 rounded">
-                      ✓ Installed
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-mc-muted mt-0.5 line-clamp-2">{getDesc(hit)}</p>
-                <div className="flex items-center gap-3 mt-1.5">
-                  <span className="text-xs text-mc-muted flex items-center gap-1">
-                    <Download size={10} className="text-mc-muted/60" />
-                    {fmtDownloads(getDownloads(hit))}
-                  </span>
-                </div>
-              </div>
-              <div className="flex flex-shrink-0 items-center justify-end gap-1.5 max-md:w-full">
-                <a href={getLinkHref(hit)} target="_blank" rel="noreferrer" className="btn-ghost p-1.5 text-xs" title="View page">
-                  <ExternalLink size={13} />
-                </a>
-                {canDownload ? (
-                  <button
-                    className={`text-xs px-3 py-1.5 rounded flex items-center gap-1.5 transition-colors ${
-                      isInstalled
-                        ? 'bg-mc-green/20 text-mc-green border border-mc-green/30 cursor-default'
-                        : 'btn-primary'
-                    }`}
-                    disabled={!!installing || isInstalled}
-                    onClick={() => !isInstalled && onInstall(hit)}
-                  >
-                    {isInstalling ? <><Loader2 size={12} className="animate-spin" /> Installing…</>
-                      : isInstalled ? <>✓ Installed</>
-                      : <><Download size={12} /> Install</>}
-                  </button>
-                ) : (
-                  <a href={getLinkHref(hit)} target="_blank" rel="noreferrer" className="text-xs px-3 py-1.5 rounded btn-ghost flex items-center gap-1.5" title="Third-party download disabled by author">
-                    <ExternalLink size={12} /> CurseForge
-                  </a>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-3 pt-2">
-          <button className="btn-ghost p-1.5" disabled={page === 0 || loading} onClick={() => onPage(page - 1)} aria-label="Previous page">
-            <ChevronLeft size={14} />
-          </button>
-          <span className="text-xs text-mc-muted">Page {page + 1} of {totalPages}</span>
-          <button className="btn-ghost p-1.5" disabled={page >= totalPages - 1 || loading} onClick={() => onPage(page + 1)} aria-label="Next page">
-            <ChevronRight size={14} />
-          </button>
-        </div>
-      )}
-    </>
   );
 }

@@ -11,3 +11,12 @@ test('should prefer the file made for the closest platform', () => {
 test('should keep the newest first when they match equally well', () => {
   expect(names(version('2.0', 'paper'), version('1.0', 'spigot', 'paper'))).toEqual(['2.0', '1.0']);
 });
+
+test('should prefer a finished release over a newer beta', () => {
+  const versions = [
+    { id: 'beta', version_type: 'beta', loaders: ['paper'] },
+    { id: 'release', version_type: 'release', loaders: ['paper'] },
+    { id: 'older', version_type: 'release', loaders: ['paper'] },
+  ];
+  expect(sortByLoader(versions, ['paper']).map(({ id }) => id)).toEqual(['release', 'older', 'beta']);
+});

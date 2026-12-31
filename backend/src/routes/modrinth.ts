@@ -1,10 +1,12 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import path from 'path';
 import fs from 'fs';
-import crypto from 'crypto';
 import { getServer } from '../models/Server';
 import { SERVERS_DIR } from '../config';
 import { ApiError } from '../errors';
+import { getInstalledProjects } from '../services/getInstalledProjects';
+import { installModrinthProject } from '../services/installModrinthProject';
+import { getModSuggestions } from '../services/serverModSuggestions';
 import { getModsDir } from '../utils/getModsDir';
 import { SERVER_LOADER_MAP, sortByLoader } from '../utils/modrinthLoaders';
 
@@ -70,47 +72,31 @@ router.get('/versions/:projectId', async (req: Request, res: Response, next: Nex
   } catch (err) { next(err); }
 });
 
-// Identify which installed mods are from Modrinth via SHA1 hash lookup
+// Identify which installed mods are from Modrinth
 router.get('/installed-ids', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
+    res.json({ success: true, data: await getInstalledProjects(server) });
+  } catch (err) { next(err); }
+});
 
-    const modsDir = getModsDir(path.join(SERVERS_DIR, server.id), server.type);
+// Server mods worth having, checked against this server's type and version
+router.get('/suggestions', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const server = getServer(req.params.id);
+    if (!server) return next(new ApiError('Server not found', 404));
+    res.json({ success: true, data: await getModSuggestions(server.type, server.mcVersion) });
+  } catch (err) { next(err); }
+});
 
-    if (!fs.existsSync(modsDir)) return res.json({ success: true, data: {} });
-
-    const files = fs.readdirSync(modsDir).filter((f) => f.endsWith('.jar'));
-    if (files.length === 0) return res.json({ success: true, data: {} });
-
-    // Compute SHA1 of each jar
-    const hashes: Record<string, string> = {}; // hash → filename
-    for (const file of files) {
-      const buf = fs.readFileSync(path.join(modsDir, file));
-      const hash = crypto.createHash('sha1').update(buf).digest('hex');
-      hashes[hash] = file;
-    }
-
-    // Look up project IDs via Modrinth's version_files API
-    const resp = await fetch('https://api.modrinth.com/v2/version_files', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'User-Agent': 'Spawnpoint/1.0 (self-hosted MC manager)',
-      },
-      body: JSON.stringify({ hashes: Object.keys(hashes), algorithm: 'sha1' }),
-    });
-    if (!resp.ok) return res.json({ success: true, data: {} });
-
-    const result = await resp.json() as Record<string, { project_id: string }>;
-
-    // Map hash → project_id
-    const projectIds: Record<string, string> = {}; // project_id → filename
-    for (const [hash, version] of Object.entries(result)) {
-      projectIds[version.project_id] = hashes[hash];
-    }
-
-    res.json({ success: true, data: projectIds });
+// Install a project together with everything it needs
+router.post('/projects/:projectId/install', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const server = getServer(req.params.id);
+    if (!server) return next(new ApiError('Server not found', 404));
+    const installedIds = new Set(Object.keys(await getInstalledProjects(server)));
+    res.json({ success: true, data: { alsoInstalled: await installModrinthProject(req.params.projectId, server, installedIds) } });
   } catch (err) { next(err); }
 });
 

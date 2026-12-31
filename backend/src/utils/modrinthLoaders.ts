@@ -15,8 +15,12 @@ export const SERVER_LOADER_MAP: Record<string, ModrinthSource> = {
   velocity:    { loaders: ['velocity'],    projectType: 'plugin' },
 };
 
-/** Some plugins have a separate file per platform. Versions that match equally well keep their order, newest first. */
-export function sortByLoader<T extends { loaders: string[] }>(versions: T[], loaders: string[]): T[] {
+/**
+ * Some plugins have a separate file per platform, so the best matching one goes first, and finished releases go before betas.
+ * Versions that match equally well keep their order, newest first.
+ */
+export function sortByLoader<T extends { loaders: string[]; version_type?: string }>(versions: T[], loaders: string[]): T[] {
   const rank = (version: T) => loaders.findIndex((loader) => version.loaders.includes(loader));
-  return [...versions].sort((a, b) => rank(a) - rank(b));
+  const isUnfinished = ({ version_type }: T) => Number(version_type === 'beta' || version_type === 'alpha');
+  return [...versions].sort((a, b) => rank(a) - rank(b) || isUnfinished(a) - isUnfinished(b));
 }
