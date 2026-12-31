@@ -18,22 +18,17 @@ import { removeBackup } from '../services/removeBackup';
 import { assertNoRunningConflict, assertPortsFree } from '../services/portUse';
 import { isSamePort, parseExtraPorts } from '../utils/serverPorts';
 import { checkServerInput } from '../utils/checkServerInput';
+import { hideSecrets } from '../utils/hideSecrets';
+import { withSavedWorld } from '../services/worldSaving';
 import { getFolderBytes } from '../utils/getFolderBytes';
 import { assertNotBusy, withServerLock } from '../utils/serverLock';
 import { ApiError } from '../errors';
 
 const router = Router();
 
-function stripSensitive(s: ReturnType<typeof getServer>) {
-  if (!s) return s;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { rconPassword: _, ...safe } = s;
-  return safe;
-}
-
 router.get('/', (_req, res) => {
   const servers = listServers().map(s => ({
-    ...stripSensitive(s),
+    ...hideSecrets(s),
     runtime: getServerRuntime(s.id),
   }));
   res.json({ success: true, data: servers });
@@ -42,7 +37,7 @@ router.get('/', (_req, res) => {
 router.get('/:id', (req, res, next) => {
   const server = getServer(req.params.id);
   if (!server) return next(new ApiError('Server not found', 404));
-  res.json({ success: true, data: { ...stripSensitive(server), runtime: getServerRuntime(server.id) } });
+  res.json({ success: true, data: { ...hideSecrets(server), runtime: getServerRuntime(server.id) } });
 });
 
 router.post('/', async (req: Request, res: Response, next: NextFunction) => {
@@ -86,7 +81,7 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
       modpackSlug: null,
     });
 
-    res.status(201).json({ success: true, data: server });
+    res.status(201).json({ success: true, data: hideSecrets(server) });
   } catch (err) { next(err); }
 });
 
@@ -117,7 +112,7 @@ router.patch('/:id', async (req: Request, res: Response, next: NextFunction) => 
       } catch { /* file may not exist yet, that's fine, it'll be created on first start */ }
     }
 
-    res.json({ success: true, data: updated });
+    res.json({ success: true, data: updated && hideSecrets(updated) });
   } catch (err) { next(err); }
 });
 
@@ -167,7 +162,7 @@ router.post('/:id/duplicate', async (req: Request, res: Response, next: NextFunc
 
     await withServerLock(server.id, 'copy', async () => {
       try {
-        await fs.promises.cp(srcDir, destDir, { recursive: true });
+        await withSavedWorld(server, () => fs.promises.cp(srcDir, destDir, { recursive: true }));
       } catch (err) {
         fs.rmSync(destDir, { recursive: true, force: true });
         throw err;
@@ -182,7 +177,7 @@ router.post('/:id/duplicate', async (req: Request, res: Response, next: NextFunc
       hostDirectory,
     });
 
-    res.status(201).json({ success: true, data: copy });
+    res.status(201).json({ success: true, data: hideSecrets(copy) });
   } catch (err) { next(err); }
 });
 

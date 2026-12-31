@@ -15,6 +15,7 @@ import { getHostDataDir } from '../services/hostDataDir';
 import { attachUploads } from '../middleware/attachUploads';
 import { readZipEntry } from '../utils/readZip';
 import { removeUploadsAfter } from '../utils/removeUploadsAfter';
+import { hideSecrets } from '../utils/hideSecrets';
 import { ApiError } from '../errors';
 
 const router = Router();
@@ -62,7 +63,7 @@ router.post('/import', upload.single('export'), attachUploads, removeUploadsAfte
     res.status(201).json({
       success: true,
       data: {
-        server,
+        server: hideSecrets(server),
         importInfo: {
           mcVersion: result.mcVersion,
           serverType: result.serverType,
@@ -124,7 +125,7 @@ router.post('/import-mrpack', upload.single('export'), attachUploads, removeUplo
     res.status(201).json({
       success: true,
       data: {
-        server,
+        server: hideSecrets(server),
         importInfo: {
           name: result.name,
           versionId: result.versionId,

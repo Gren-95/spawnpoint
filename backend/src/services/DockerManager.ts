@@ -489,7 +489,8 @@ export async function removeContainer(serverId: string): Promise<void> {
   lastLogTimes.delete(serverId);
 }
 
-export async function sendCommand(config: ServerConfig, command: string): Promise<void> {
+/** Tells whether the command reached the server. */
+export async function sendCommand(config: ServerConfig, command: string): Promise<boolean> {
   const rt = getRuntime(config.id);
   if (rt.status !== 'running') throw new ApiError("Server isn't running", 409);
 
@@ -535,6 +536,7 @@ export async function sendCommand(config: ServerConfig, command: string): Promis
       if (line.trim()) pushLine(config.id, line);
     }
   }
+  return (await exec.inspect()).ExitCode === 0;
 }
 
 export async function checkDockerAvailable(): Promise<boolean> {

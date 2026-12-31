@@ -1,6 +1,6 @@
 import { Router, type CookieOptions, type Response } from 'express';
 import { randomUUID } from 'crypto';
-import { getClientIp, isRateLimited, resetAttempts } from '../middleware/loginRateLimit';
+import { isRateLimited, resetAttempts } from '../middleware/loginRateLimit';
 import { parseCookies, SESSION_COOKIE } from '../middleware/auth';
 import { createOidcClient, isAllowed, type PendingSignIn } from '../services/oidc';
 import { createSession, SESSION_LIFETIME_MS } from '../services/sessionStore';
@@ -50,8 +50,7 @@ export function createOidcRouter(settings: OidcSettings): Router {
     const pending = readPending(parseCookies(req.headers.cookie ?? '')[PENDING_COOKIE]);
     res.clearCookie(PENDING_COOKIE, pendingCookie);
 
-    const ip = getClientIp(req);
-    if (isRateLimited(ip)) return sendBack(res, 'limited');
+    if (isRateLimited(req)) return sendBack(res, 'limited');
     if (!pending) return sendBack(res, 'failed');
 
     try {
@@ -60,7 +59,7 @@ export function createOidcRouter(settings: OidcSettings): Router {
         console.warn(`[oidc] ${new Date().toISOString()} Refused subject`, JSON.stringify(claims.sub));
         return sendBack(res, 'denied');
       }
-      resetAttempts(ip);
+      resetAttempts(req);
       res.cookie(SESSION_COOKIE, createSession(), { ...cookie, maxAge: SESSION_LIFETIME_MS });
       res.redirect('/');
     } catch (err) {

@@ -11,7 +11,7 @@ const HEARTBEAT_MS = 15_000;
 
 const consoleSubs = new Map<string, Set<WebSocket>>();
 const metricsSubs = new Map<string, Set<WebSocket>>();
-const allClients = new Set<WebSocket>();
+const allClients = new Map<WebSocket, http.IncomingMessage>(); // With the request that opened it, which has the session.
 
 function sub(map: Map<string, Set<WebSocket>>, serverId: string, ws: WebSocket): void {
   if (!map.has(serverId)) map.set(serverId, new Set());
@@ -34,7 +34,13 @@ function send(ws: WebSocket, msg: WsOutbound): void {
 }
 
 export function broadcastAll(msg: WsOutbound): void {
-  for (const ws of allClients) send(ws, msg);
+  for (const ws of allClients.keys()) send(ws, msg);
+}
+
+export function closeSignedOutSockets(): void {
+  for (const [ws, req] of allClients) {
+    if (!isSignedIn(req)) ws.close();
+  }
 }
 
 /** Every page shows the status, so it goes to all of them. The rest is only for who asked. */
@@ -47,7 +53,10 @@ export function broadcastToServer(serverId: string, msg: WsOutbound): void {
 export function createWsServer(server: http.Server): WebSocketServer {
   const wss = new WebSocketServer({ noServer: true });
   // Lets the page notice a dead connection, for example after the computer slept.
-  setInterval(() => broadcastAll({ type: 'heartbeat' }), HEARTBEAT_MS);
+  setInterval(() => {
+    closeSignedOutSockets(); // Sessions also run out.
+    broadcastAll({ type: 'heartbeat' });
+  }, HEARTBEAT_MS);
 
   server.on('upgrade', (req, socket, head) => {
     if (req.url !== '/ws') { socket.destroy(); return; }
@@ -69,8 +78,8 @@ export function createWsServer(server: http.Server): WebSocketServer {
     });
   });
 
-  wss.on('connection', (ws) => {
-    allClients.add(ws);
+  wss.on('connection', (ws, req) => {
+    allClients.set(ws, req);
 
     ws.on('message', async (raw) => {
       let msg: WsInbound;
