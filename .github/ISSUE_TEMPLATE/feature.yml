@@ -1,0 +1,11 @@
+name: Idea
+description: Something you'd like Spawnpoint to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do?
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
