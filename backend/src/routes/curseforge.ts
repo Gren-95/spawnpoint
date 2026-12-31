@@ -203,15 +203,14 @@ serverRouter.get('/installed-ids', async (req: Request, res: Response, next: Nex
       } catch { /* skip unreadable files */ }
     }
 
-    const resp = await cfPost<{ data: { exactMatches: { id: number; file: { modId: number; id: number } }[] } }>(
+    const resp = await cfPost<{ data: { exactMatches: { file: { modId: number; fileFingerprint: number } }[] } }>(
       '/fingerprints',
       { fingerprints: Array.from(fingerprintToFile.keys()) }
     );
 
     const result: Record<number, string> = {};
     for (const match of resp.data.exactMatches ?? []) {
-      const fp = match.id;
-      const fileName = fingerprintToFile.get(fp);
+      const fileName = fingerprintToFile.get(match.file.fileFingerprint);
       if (fileName) result[match.file.modId] = fileName;
     }
 
