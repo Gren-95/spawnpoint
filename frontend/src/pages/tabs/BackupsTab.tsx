@@ -4,6 +4,9 @@ import { api } from '../../api/client';
 import { useServersStore } from '../../stores/serversStore';
 import { Select } from '../../components/ui/Select';
 import { Switch } from '../../components/ui/Switch';
+import { fetchSettings, type BackupRules } from '../../api/settings';
+import { formatHour, INTERVAL_OPTIONS, RETAIN_OPTIONS } from '../../utils/backupOptions';
+import { formatTimeZone } from '../../utils/wallClock';
 
 interface Backup {
   id: string;
@@ -34,14 +37,6 @@ interface BackupSchedule {
   backupLastAt: string | null;
 }
 
-const INTERVAL_OPTIONS = [
-  { label: 'Every 6 hours', value: 6 },
-  { label: 'Every 12 hours', value: 12 },
-  { label: 'Every 24 hours', value: 24 },
-  { label: 'Every 2 days', value: 48 },
-  { label: 'Every week', value: 168 },
-];
-
 function fmtSize(b: number) {
   if (b < 1024 * 1024) return `${(b / 1024).toFixed(0)} KB`;
   return `${(b / (1024 * 1024)).toFixed(1)} MB`;
@@ -58,8 +53,6 @@ function fmtRelative(isoStr: string): string {
   if (m > 0) return `${m}m ago`;
   return 'just now';
 }
-
-const RETAIN_OPTIONS = [3, 5, 7, 10, 14, 30].map((count) => ({ value: count, label: `${count} backups` }));
 
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -257,6 +250,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
     backupRetainCount: 5,
     backupLastAt: null,
   });
+  const [rules, setRules] = useState<{ quietHours: BackupRules['quietHours']; timeZone: string }>();
   const [savingSchedule, setSavingSchedule] = useState(false);
   const [scheduleSaved, setScheduleSaved] = useState(false);
   const [successToast, setSuccessToast] = useState<string | null>(null);
@@ -319,6 +313,11 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
   }
 
   useEffect(() => { load(); }, [serverId]);
+  useEffect(() => {
+    fetchSettings()
+      .then((settings) => setRules({ quietHours: settings.backup_rules.quietHours, timeZone: settings.time_zone }))
+      .catch(() => setError('Could not load the backup rules'));
+  }, []);
 
   async function create() {
     setCreating(true);
@@ -458,6 +457,11 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
                 onChange={count => saveSchedule({ backupRetainCount: count })}
               />
             </div>
+            {rules?.quietHours && (
+              <p className="text-xs text-gray-400">
+                Runs between {formatHour(rules.quietHours.from)} and {formatHour(rules.quietHours.to)}, {formatTimeZone(rules.timeZone)} time.
+              </p>
+            )}
             {schedule.backupLastAt && (
               <p className="text-xs text-mc-muted">
                 Last backup: {new Date(schedule.backupLastAt).toLocaleString()}

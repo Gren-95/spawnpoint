@@ -191,40 +191,35 @@ export function detectWorldDirs(serverDir: string): string[] {
   return [...ordered, ...extras];
 }
 
-export async function createBackupArchive(serverDir: string, outputPath: string): Promise<number> {
+/** A failed write, such as on a full disk, removes the half-written file and throws. */
+async function writeArchive(outputPath: string, addFiles: (archive: TarArchive) => void): Promise<number> {
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+  try {
+    return await new Promise((resolve, reject) => {
+      const output = createWriteStream(outputPath);
+      const archive = new TarArchive({ gzip: true });
+      output.on('close', () => resolve(archive.pointer()));
+      output.on('error', reject);
+      archive.on('error', reject);
+      archive.pipe(output);
+      addFiles(archive);
+      archive.finalize();
+    });
+  } catch (err) {
+    fs.rmSync(outputPath, { force: true });
+    throw err;
+  }
+}
 
-  return new Promise((resolve, reject) => {
-    const output = createWriteStream(outputPath);
-    const archive = new TarArchive({ gzip: true });
-
-    output.on('close', () => resolve(archive.pointer()));
-    archive.on('error', reject);
-
-    archive.pipe(output);
-    archive.directory(serverDir, false);
-    archive.finalize();
-  });
+export function createBackupArchive(serverDir: string, outputPath: string): Promise<number> {
+  return writeArchive(outputPath, (archive) => archive.directory(serverDir, false));
 }
 
 export async function createWorldBackupArchive(serverDir: string, outputPath: string): Promise<number> {
-  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-
   const worldDirs = detectWorldDirs(serverDir);
   if (worldDirs.length === 0) throw new Error('No world directories found — has the server started at least once?');
-
-  return new Promise((resolve, reject) => {
-    const output = createWriteStream(outputPath);
-    const archive = new TarArchive({ gzip: true });
-
-    output.on('close', () => resolve(archive.pointer()));
-    archive.on('error', reject);
-
-    archive.pipe(output);
-    for (const dir of worldDirs) {
-      archive.directory(path.join(serverDir, dir), dir);
-    }
-    archive.finalize();
+  return writeArchive(outputPath, (archive) => {
+    for (const dir of worldDirs) archive.directory(path.join(serverDir, dir), dir);
   });
 }
 

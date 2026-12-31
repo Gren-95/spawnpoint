@@ -8,7 +8,7 @@ import { freePort, spawnApp, untilReady } from './spawnApp';
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'spawnpoint-settings-'));
 const STANDARD_FLAGS = '-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200';
 const ZGC_FLAGS = '-XX:+UseZGC -XX:+ZGenerational';
-const DEFAULTS = { memoryMb: 6144, javaVersion: '21', jvmFlags: ZGC_FLAGS, pauseWhenEmpty: false, restartOnCrash: false };
+const DEFAULTS = { memoryMb: 6144, javaVersion: '21', jvmFlags: ZGC_FLAGS, pauseWhenEmpty: false, restartOnCrash: false, backupEnabled: true, backupIntervalHours: 12, backupRetainCount: 7 };
 let app: ReturnType<typeof spawnApp>;
 let base: string;
 
@@ -31,7 +31,8 @@ afterAll(() => {
 
 test('should start with the standard defaults and the container time zone', async () => {
   expect((await call('GET', '/settings')).data).toMatchObject({
-    time_zone: 'UTC', server_defaults: { memoryMb: 2048, javaVersion: '21', jvmFlags: STANDARD_FLAGS, pauseWhenEmpty: true, restartOnCrash: true },
+    time_zone: 'UTC', server_defaults: { memoryMb: 2048, javaVersion: '21', jvmFlags: STANDARD_FLAGS, pauseWhenEmpty: true, restartOnCrash: true, backupEnabled: false },
+    backup_rules: { quietHours: null, maxTotalGb: null },
   });
 });
 
@@ -55,6 +56,7 @@ test('should give another Java version the standard flags', async () => {
 test.each([
   ['too little memory', { memoryMb: 100 }], ['memory as text', { memoryMb: '4096' }], ['a Java version without an image', { javaVersion: '22' }],
   ['endless flags', { jvmFlags: 'x'.repeat(2001) }], ['a pause setting as text', { pauseWhenEmpty: 'no' }],
+  ['backups every 0 hours', { backupIntervalHours: 0 }], ['keeping no backups', { backupRetainCount: 0 }],
 ])('should refuse %s', async (_name, change) => {
   expect((await call('PUT', '/settings/server_defaults', { value: { ...DEFAULTS, ...change } })).status).toBe(400);
   expect((await call('GET', '/settings')).data.server_defaults).toEqual(DEFAULTS);
@@ -86,9 +88,21 @@ test('should switch restarting after a crash per server', async () => {
 });
 
 test('should fill in what defaults saved by version 0.8.0 are missing', async () => {
-  const { restartOnCrash: _, ...older } = DEFAULTS;
+  const { memoryMb, javaVersion, jvmFlags, pauseWhenEmpty } = DEFAULTS;
+  const older = { memoryMb, javaVersion, jvmFlags, pauseWhenEmpty };
   const db = new Database(path.join(dataDir, 'mc.db'));
   db.run("UPDATE settings SET value = ? WHERE key = 'server_defaults'", [JSON.stringify(older)]);
   db.close();
-  expect((await call('GET', '/settings')).data.server_defaults).toEqual({ ...older, restartOnCrash: true });
+  expect((await call('GET', '/settings')).data.server_defaults).toEqual({
+    ...older, restartOnCrash: true, backupEnabled: false, backupIntervalHours: 24, backupRetainCount: 5,
+  });
+});
+
+test('should save backup rules and refuse impossible ones', async () => {
+  const rules = { quietHours: { from: 23, to: 5 }, maxTotalGb: 50 };
+  expect((await call('PUT', '/settings/backup_rules', { value: rules })).status).toBe(200);
+  for (const wrong of [{ quietHours: { from: 3, to: 3 } }, { quietHours: { from: 3, to: 24 } }, { maxTotalGb: 0 }, { maxTotalGb: '5' }]) {
+    expect((await call('PUT', '/settings/backup_rules', { value: { ...rules, ...wrong } })).status).toBe(400);
+  }
+  expect((await call('GET', '/settings')).data).toMatchObject({ backup_rules: rules, backup_total_bytes: 0 });
 });

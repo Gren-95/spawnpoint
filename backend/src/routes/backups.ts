@@ -8,6 +8,8 @@ import { listBackups, getBackup, createBackup, deleteBackup } from '../models/Ba
 import { createBackupArchive, createWorldBackupArchive, restoreBackupArchive, detectWorldDirs, detectModpackInfo } from '../services/BackupService';
 import { stopServer, startServer, getServerRuntime, sendCommand } from '../services/DockerManager';
 import { SERVERS_DIR, BACKUPS_DIR } from '../config';
+import { getTimeZone } from '../models/DashboardSettings';
+import { getWallClock } from '../utils/getWallClock';
 import { ApiError } from '../errors';
 
 const upload = multer({ dest: '/tmp/mc-backups/' });
@@ -39,7 +41,7 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
 
-    const label = (req.body.label as string) || new Date().toLocaleString();
+    const label = (req.body.label as string) || getWallClock(new Date(), getTimeZone()).stamp;
     const type: 'full' | 'world' = req.body.type === 'world' ? 'world' : 'full';
     const announceMessage = typeof req.body.announceMessage === 'string' ? req.body.announceMessage.trim() : '';
 

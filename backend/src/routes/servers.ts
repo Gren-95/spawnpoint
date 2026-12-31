@@ -5,11 +5,11 @@ import fs from 'fs';
 import { listServers, getServer, createServer, updateServer, deleteServer } from '../models/Server';
 import {
   startServer, stopServer, restartServer, killServer,
-  getServerRuntime, syncContainerStates
+  getServerRuntime, syncContainerStates, removeContainer,
 } from '../services/DockerManager';
 import { SERVER_TYPES, CrashIssue } from '../types';
 import { SERVERS_DIR, BACKUPS_DIR } from '../config';
-import { getDefaultFlags, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
+import { getDefaultFlags, getDefaultOptions, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
 import { getHostDataDir } from '../services/hostDataDir';
 import { safePath, dirSizeSync, readFile, writeFile, parseProperties, stringifyProperties } from '../services/FileService';
 import { HORIZON_MC_VERSION } from '../services/horizon';
@@ -68,8 +68,7 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
       type: type as typeof SERVER_TYPES[number],
       mcVersion,
       loaderVersion: null,
-      pauseWhenEmpty: defaults.pauseWhenEmpty,
-      restartOnCrash: defaults.restartOnCrash,
+      ...getDefaultOptions(),
       port: port ?? getNextFreePort(),
       memoryMb: memoryMb ?? defaults.memoryMb,
       jvmFlags: jvmFlags ?? getDefaultFlags(chosenJava),
@@ -123,6 +122,8 @@ router.delete('/:id', async (req: Request, res: Response, next: NextFunction) =>
     if (rt.status === 'running' || rt.status === 'starting') {
       await stopServer(server.id);
     }
+    if (rt.status === 'stopping') return next(new ApiError('Wait until the server has stopped, then delete it', 409));
+    await removeContainer(server.id);
 
     if (req.query.wipe === 'true') {
       const serverLocalDir = path.join(SERVERS_DIR, server.id);

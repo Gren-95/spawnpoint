@@ -11,7 +11,7 @@ import { cfEnabled } from '../services/CurseForgeClient';
 import { createServer } from '../models/Server';
 import { enqueueInstallModrinth, enqueueInstallCurseForge } from '../services/JobRunner';
 import { SERVERS_DIR } from '../config';
-import { getDefaultFlags, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
+import { getDefaultFlags, getDefaultOptions, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
 import { getHostDataDir } from '../services/hostDataDir';
 import { ApiError } from '../errors';
 
@@ -45,8 +45,7 @@ router.post('/import', upload.single('export'), async (req: Request, res: Respon
       type: result.serverType,
       mcVersion: result.mcVersion,
       loaderVersion: result.loaderVersion ?? null,
-      pauseWhenEmpty: defaults.pauseWhenEmpty,
-      restartOnCrash: defaults.restartOnCrash,
+      ...getDefaultOptions(),
       port,
       memoryMb,
       jvmFlags: getDefaultFlags(javaVersion),
@@ -106,8 +105,7 @@ router.post('/import-mrpack', upload.single('export'), async (req: Request, res:
       type: result.serverType,
       mcVersion: result.mcVersion,
       loaderVersion: result.loaderVersion ?? null,
-      pauseWhenEmpty: defaults.pauseWhenEmpty,
-      restartOnCrash: defaults.restartOnCrash,
+      ...getDefaultOptions(),
       port,
       memoryMb,
       jvmFlags: getDefaultFlags(javaVersion),

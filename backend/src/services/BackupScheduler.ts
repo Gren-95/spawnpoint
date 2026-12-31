@@ -2,89 +2,89 @@ import path from 'path';
 import fs from 'fs';
 import { nanoid } from 'nanoid';
 import { listServers, updateServer } from '../models/Server';
-import { listBackups, createBackup, deleteBackup } from '../models/Backup';
-import { createBackupArchive } from './BackupService';
-import { setBackingUp } from './DockerManager';
-import { DISCORD_COLORS } from './discord';
-import { notify } from './notify';
+import { listAllBackups, listBackups, createBackup, deleteBackup } from '../models/Backup';
+import { getBackupRules } from '../models/BackupRules';
+import { getTimeZone } from '../models/DashboardSettings';
 import { SERVERS_DIR, BACKUPS_DIR } from '../config';
+import type { BackupRecord, ServerConfig } from '../types';
+import { chooseBackupsToDelete, isAutoBackup } from '../utils/autoBackups';
+import { getWallClock } from '../utils/getWallClock';
+import { hasChangedSince } from '../utils/hasChangedSince';
+import { isBackupDue } from '../utils/isBackupDue';
+import { createBackupArchive } from './BackupService';
+import { DISCORD_COLORS } from './discord';
+import { setBackingUp } from './DockerManager';
+import { notify } from './notify';
+
+const CHECK_INTERVAL_MS = 5 * 60 * 1000;
+const BYTES_PER_GB = 1024 ** 3;
 
 const failing = new Set<string>(); // Told about already. It retries every few minutes, and one message is enough.
-
 let interval: NodeJS.Timeout | null = null;
+let isChecking = false;
 
 export function startBackupScheduler(): void {
   if (interval) return;
-  // Check every 5 minutes — backup schedules are hour-granularity so this is plenty
-  interval = setInterval(tick, 5 * 60 * 1000);
+  interval = setInterval(check, CHECK_INTERVAL_MS);
   console.log('[BackupScheduler] Started');
 }
 
-async function tick(): Promise<void> {
-  const servers = listServers();
-  const now = Date.now();
-
-  for (const server of servers) {
-    if (!server.backupEnabled) continue;
-
-    const lastAt = server.backupLastAt ? new Date(server.backupLastAt).getTime() : 0;
-    const intervalMs = server.backupIntervalHours * 60 * 60 * 1000;
-
-    if (now - lastAt < intervalMs) continue;
-
-    setBackingUp(server.id, true);
-    try {
-      await runAutoBackup(server);
-      failing.delete(server.id);
-    } catch (err) {
-      console.error(`[BackupScheduler] Auto-backup failed for "${server.name}":`, err);
-      if (!failing.has(server.id)) {
-        failing.add(server.id);
-        void notify('backupFailed', {
-          title: `Backup of ${server.name} failed`, color: DISCORD_COLORS.bad,
-          description: 'Spawnpoint keeps trying. You get no more messages about this until a backup has worked again.',
-        });
-      }
-    } finally {
-      setBackingUp(server.id, false);
+async function check(): Promise<void> {
+  if (isChecking) return; // A big server can take longer than the time between checks.
+  isChecking = true;
+  try {
+    for (const server of listServers()) {
+      if (server.backupEnabled) await backUpIfNeeded(server);
     }
+  } finally {
+    isChecking = false;
   }
 }
 
-async function runAutoBackup(server: ReturnType<typeof listServers>[number]): Promise<void> {
-  console.log(`[BackupScheduler] Running auto-backup for "${server.name}"`);
+async function needsBackup(server: ServerConfig): Promise<boolean> {
+  const lastAt = server.backupLastAt ? new Date(server.backupLastAt).getTime() : 0;
+  const clock = getWallClock(new Date(), getTimeZone());
+  if (!isBackupDue(Date.now() - lastAt, server.backupIntervalHours, getBackupRules().quietHours, clock)) return false;
+  if (!listBackups(server.id).some(isAutoBackup)) return true;
+  return hasChangedSince(path.join(SERVERS_DIR, server.id), lastAt);
+}
 
-  const serverDir = path.join(SERVERS_DIR, server.id);
-  const serverBackupDir = path.join(BACKUPS_DIR, server.id);
-  fs.mkdirSync(serverBackupDir, { recursive: true });
-
-  const timestamp = new Date().toISOString().replace(/[:.]/g, '-').replace('T', '_').slice(0, 19);
-  const safeName = server.name.replace(/[^a-zA-Z0-9_-]/g, '_');
-  const filePath = path.join(serverBackupDir, `${safeName}_auto_${timestamp}.tar.gz`);
-
-  const sizeBytes = await createBackupArchive(serverDir, filePath);
-  const label = `Auto ${new Date().toLocaleString()}`;
-
-  createBackup({
-    id: nanoid(10),
-    serverId: server.id,
-    label,
-    filePath,
-    sizeBytes,
-    type: 'full',
-  });
-
-  updateServer(server.id, { backupLastAt: new Date().toISOString() });
-
-  // Prune oldest auto-backups over the retain limit
-  const autoBackups = listBackups(server.id)
-    .filter((b) => b.label.startsWith('Auto '))
-    .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-
-  const toDelete = autoBackups.slice(0, Math.max(0, autoBackups.length - server.backupRetainCount));
-  for (const old of toDelete) {
-    if (fs.existsSync(old.filePath)) fs.unlinkSync(old.filePath);
-    deleteBackup(old.id);
-    console.log(`[BackupScheduler] Pruned "${old.label}" for "${server.name}"`);
+async function backUpIfNeeded(server: ServerConfig): Promise<void> {
+  try {
+    if (!await needsBackup(server)) return;
+    setBackingUp(server.id, true);
+    await runAutoBackup(server).finally(() => setBackingUp(server.id, false));
+    failing.delete(server.id);
+  } catch (err) {
+    console.error(`[BackupScheduler] Auto-backup failed for "${server.name}":`, err);
+    if (failing.has(server.id)) return;
+    failing.add(server.id);
+    void notify('backupFailed', {
+      title: `Backup of ${server.name} failed`, color: DISCORD_COLORS.bad,
+      description: 'Spawnpoint keeps trying. You get no more messages about this until a backup has worked again.',
+    });
   }
+}
+
+async function runAutoBackup(server: ServerConfig): Promise<void> {
+  console.log(`[BackupScheduler] Running auto-backup for "${server.name}"`);
+  const startedAt = new Date(); // Whatever changes while it runs belongs to the next one.
+  const { stamp } = getWallClock(startedAt, getTimeZone());
+  const id = nanoid(10);
+  const safeName = server.name.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const filePath = path.join(BACKUPS_DIR, server.id, `${safeName}_auto_${stamp.replace(' ', '_').replace(':', '-')}_${id}.tar.gz`);
+
+  const sizeBytes = await createBackupArchive(path.join(SERVERS_DIR, server.id), filePath);
+  createBackup({ id, serverId: server.id, label: `Auto ${stamp}`, filePath, sizeBytes, type: 'full' });
+  updateServer(server.id, { backupLastAt: startedAt.toISOString() });
+
+  listBackups(server.id).filter(isAutoBackup).slice(server.backupRetainCount).forEach(removeBackup);
+  const { maxTotalGb } = getBackupRules();
+  if (maxTotalGb) chooseBackupsToDelete(listAllBackups(), maxTotalGb * BYTES_PER_GB).forEach(removeBackup);
+}
+
+function removeBackup(backup: BackupRecord): void {
+  if (fs.existsSync(backup.filePath)) fs.unlinkSync(backup.filePath);
+  deleteBackup(backup.id);
+  console.log(`[BackupScheduler] Removed old backup "${backup.label}"`);
 }

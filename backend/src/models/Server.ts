@@ -66,16 +66,13 @@ export function getServer(id: string): ServerConfig | undefined {
   return row ? rowToConfig(row) : undefined;
 }
 
-export function createServer(config: Omit<ServerConfig, 'createdAt' | 'updatedAt' | 'tags' | 'backupEnabled' | 'backupIntervalHours' | 'backupRetainCount' | 'backupLastAt'> & {
+export function createServer(config: Omit<ServerConfig, 'createdAt' | 'updatedAt' | 'tags' | 'backupLastAt'> & {
   tags?: string[];
-  backupEnabled?: boolean;
-  backupIntervalHours?: number;
-  backupRetainCount?: number;
   backupLastAt?: string | null;
 }): ServerConfig {
   getDb().query(`
-    INSERT INTO servers (id, name, type, mc_version, port, jvm_flags, memory_mb, java_version, rcon_password, host_directory, modpack_source, modpack_project_id, modpack_version_id, modpack_slug, loader_version, pause_when_empty, restart_on_crash)
-    VALUES ($id, $name, $type, $mcVersion, $port, $jvmFlags, $memoryMb, $javaVersion, $rconPassword, $hostDirectory, $modpackSource, $modpackProjectId, $modpackVersionId, $modpackSlug, $loaderVersion, $pauseWhenEmpty, $restartOnCrash)
+    INSERT INTO servers (id, name, type, mc_version, port, jvm_flags, memory_mb, java_version, rcon_password, host_directory, modpack_source, modpack_project_id, modpack_version_id, modpack_slug, loader_version, pause_when_empty, restart_on_crash, backup_enabled, backup_interval_hours, backup_retain_count)
+    VALUES ($id, $name, $type, $mcVersion, $port, $jvmFlags, $memoryMb, $javaVersion, $rconPassword, $hostDirectory, $modpackSource, $modpackProjectId, $modpackVersionId, $modpackSlug, $loaderVersion, $pauseWhenEmpty, $restartOnCrash, $backupEnabled, $backupIntervalHours, $backupRetainCount)
   `).run({
     $id: config.id,
     $name: config.name,
@@ -94,6 +91,9 @@ export function createServer(config: Omit<ServerConfig, 'createdAt' | 'updatedAt
     $loaderVersion: config.loaderVersion,
     $pauseWhenEmpty: config.pauseWhenEmpty ? 1 : 0,
     $restartOnCrash: config.restartOnCrash ? 1 : 0,
+    $backupEnabled: config.backupEnabled ? 1 : 0,
+    $backupIntervalHours: config.backupIntervalHours,
+    $backupRetainCount: config.backupRetainCount,
   });
   return getServer(config.id)!;
 }

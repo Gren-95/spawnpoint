@@ -7,6 +7,8 @@ import {
   getDiscordEvents, getDiscordWebhook, isDiscordEvents, removeDiscordWebhook, setDiscordEvents, setDiscordWebhook,
 } from '../models/DiscordSettings';
 import { DISCORD_COLORS, isDiscordWebhook, sendDiscordMessage } from '../services/discord';
+import { getTotalBackupBytes } from '../models/Backup';
+import { getBackupRules, isBackupRules, setBackupRules } from '../models/BackupRules';
 import { ApiError } from '../errors';
 import { isTimeZone } from '../utils/getWallClock';
 import { cfEnabled } from '../services/CurseForgeClient';
@@ -27,6 +29,8 @@ router.get('/', (_req: Request, res: Response) => {
       curseforge_enabled: cfEnabled(),
       time_zone: getTimeZone(),
       server_defaults: getServerDefaults(),
+      backup_rules: getBackupRules(),
+      backup_total_bytes: getTotalBackupBytes(),
       discord_webhook_set: getDiscordWebhook() !== null,
       discord_events: getDiscordEvents(),
     },
@@ -48,6 +52,13 @@ router.put('/server_defaults', (req: Request, res: Response, next: NextFunction)
   const { value } = req.body;
   if (!isServerDefaults(value)) return next(new ApiError('Those defaults are not valid', 400));
   setServerDefaults(value);
+  res.json({ success: true });
+});
+
+router.put('/backup_rules', (req: Request, res: Response, next: NextFunction) => {
+  const { value } = req.body;
+  if (!isBackupRules(value)) return next(new ApiError('Those backup rules are not valid', 400));
+  setBackupRules(value);
   res.json({ success: true });
 });
 

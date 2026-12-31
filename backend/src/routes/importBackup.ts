@@ -6,7 +6,7 @@ import { nanoid } from 'nanoid';
 import { createServer } from '../models/Server';
 import { restoreBackupArchive, detectModpackInfo } from '../services/BackupService';
 import { SERVERS_DIR } from '../config';
-import { getDefaultFlags, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
+import { getDefaultFlags, getDefaultOptions, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
 import { getHostDataDir } from '../services/hostDataDir';
 import { ApiError } from '../errors';
 
@@ -58,8 +58,7 @@ router.post('/import-as-server', upload.single('backup'), async (req: Request, r
       type,
       mcVersion,
       loaderVersion,
-      pauseWhenEmpty: defaults.pauseWhenEmpty,
-      restartOnCrash: defaults.restartOnCrash,
+      ...getDefaultOptions(),
       port,
       memoryMb,
       jvmFlags: getDefaultFlags(javaVersion),

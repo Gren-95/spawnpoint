@@ -27,6 +27,14 @@ export function listBackups(serverId: string): BackupRecord[] {
   return (getDb().query('SELECT * FROM backups WHERE server_id = $serverId ORDER BY created_at DESC').all({ $serverId: serverId }) as BackupRow[]).map(rowToRecord);
 }
 
+export function listAllBackups(): BackupRecord[] {
+  return (getDb().query('SELECT * FROM backups ORDER BY created_at DESC').all() as BackupRow[]).map(rowToRecord);
+}
+
+export function getTotalBackupBytes(): number {
+  return (getDb().query('SELECT COALESCE(SUM(size_bytes), 0) AS total FROM backups').get() as { total: number }).total;
+}
+
 export function getBackup(id: string): BackupRecord | undefined {
   const row = getDb().query('SELECT * FROM backups WHERE id = $id').get({ $id: id }) as BackupRow | undefined;
   return row ? rowToRecord(row) : undefined;

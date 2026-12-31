@@ -472,6 +472,16 @@ export async function killServer(serverId: string): Promise<void> {
   setStatus(serverId, 'stopped');
 }
 
+/** Throws while the server still runs, so deleting can never cut off a save. */
+export async function removeContainer(serverId: string): Promise<void> {
+  try {
+    await docker.getContainer(containerName(serverId)).remove();
+  } catch (err) {
+    if ((err as { statusCode?: number }).statusCode !== 404) throw err;
+  }
+  runtimes.delete(serverId);
+}
+
 export async function sendCommand(config: ServerConfig, command: string): Promise<void> {
   const rt = getRuntime(config.id);
   if (rt.status !== 'running') throw new Error('Server is not running');

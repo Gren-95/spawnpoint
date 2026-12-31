@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Settings, Key, CheckCircle2, AlertCircle, Eye, EyeOff, ExternalLink, Trash2 } from 'lucide-react';
 import { api } from '../api/client';
 import { fetchSettings, type DashboardSettings } from '../api/settings';
+import { BackupRulesSection } from './settings/BackupRulesSection';
 import { DiscordSection } from './settings/DiscordSection';
 import { ServerDefaultsSection } from './settings/ServerDefaultsSection';
 import { TimeZoneSection } from './settings/TimeZoneSection';
@@ -64,6 +65,7 @@ export default function AppSettings() {
         {data && <ServerDefaultsSection initialDefaults={data.server_defaults} />}
         {data && <TimeZoneSection initialTimeZone={data.time_zone} />}
 
+        {data && <BackupRulesSection initialRules={data.backup_rules} totalBytes={data.backup_total_bytes} />}
         {data && <DiscordSection isInitiallyConnected={data.discord_webhook_set} initialEvents={data.discord_events} />}
 
         {/* CurseForge Integration */}

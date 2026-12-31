@@ -17,7 +17,7 @@ import { createBackup } from '../models/Backup';
 import { createBackupArchive } from './BackupService';
 import { stopServer, startServer, getServerRuntime } from './DockerManager';
 import { SERVERS_DIR, BACKUPS_DIR } from '../config';
-import { getDefaultFlags, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
+import { getDefaultFlags, getDefaultOptions, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
 import { getHostDataDir } from './hostDataDir';
 import { DISCORD_COLORS } from './discord';
 import { notify } from './notify';
@@ -97,8 +97,7 @@ export function enqueueInstallModrinth(params: {
       type: result.serverType,
       mcVersion: result.mcVersion,
       loaderVersion: result.loaderVersion ?? null,
-      pauseWhenEmpty: defaults.pauseWhenEmpty,
-      restartOnCrash: defaults.restartOnCrash,
+      ...getDefaultOptions(),
       port: params.port ?? getNextFreePort(),
       memoryMb: params.memoryMb ?? 4096,
       jvmFlags: getDefaultFlags(javaVersion),
@@ -168,8 +167,7 @@ export function enqueueInstallCurseForge(params: {
       type: result.serverType,
       mcVersion: result.mcVersion,
       loaderVersion: result.loaderVersion ?? null,
-      pauseWhenEmpty: defaults.pauseWhenEmpty,
-      restartOnCrash: defaults.restartOnCrash,
+      ...getDefaultOptions(),
       port: params.port ?? getNextFreePort(),
       memoryMb: params.memoryMb ?? 4096,
       jvmFlags: getDefaultFlags(javaVersion),

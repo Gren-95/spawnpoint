@@ -9,6 +9,9 @@ export interface ServerDefaults {
   jvmFlags: string;
   pauseWhenEmpty: boolean;
   restartOnCrash: boolean;
+  backupEnabled: boolean;
+  backupIntervalHours: number;
+  backupRetainCount: number;
 }
 
 const TIME_ZONE_KEY = 'time_zone';
@@ -16,7 +19,10 @@ const SERVER_DEFAULTS_KEY = 'server_defaults';
 
 const INITIAL_DEFAULTS: ServerDefaults = {
   memoryMb: 2048, javaVersion: '21', jvmFlags: DEFAULT_JVM_FLAGS, pauseWhenEmpty: true, restartOnCrash: true,
+  backupEnabled: false, backupIntervalHours: 24, backupRetainCount: 5,
 };
+const MAX_INTERVAL_HOURS = 30 * 24;
+const MAX_RETAIN_COUNT = 100;
 const MIN_MEMORY_MB = 512;
 const MAX_FLAGS_LENGTH = 2000;
 const FIRST_PORT = 25565;
@@ -35,17 +41,29 @@ export function getServerDefaults(): ServerDefaults {
   return saved ? { ...INITIAL_DEFAULTS, ...JSON.parse(saved) } : INITIAL_DEFAULTS; // Version 0.8.0 saved fewer fields.
 }
 
-export function setServerDefaults({ memoryMb, javaVersion, jvmFlags, pauseWhenEmpty, restartOnCrash }: ServerDefaults): void {
-  setSetting(SERVER_DEFAULTS_KEY, JSON.stringify({ memoryMb, javaVersion, jvmFlags, pauseWhenEmpty, restartOnCrash }));
+export function setServerDefaults({
+  memoryMb, javaVersion, jvmFlags, pauseWhenEmpty, restartOnCrash, backupEnabled, backupIntervalHours, backupRetainCount,
+}: ServerDefaults): void {
+  setSetting(SERVER_DEFAULTS_KEY, JSON.stringify({
+    memoryMb, javaVersion, jvmFlags, pauseWhenEmpty, restartOnCrash, backupEnabled, backupIntervalHours, backupRetainCount,
+  }));
 }
 
 export function isServerDefaults(value: unknown): value is ServerDefaults {
   if (typeof value !== 'object' || value === null) return false;
-  const { memoryMb, javaVersion, jvmFlags, pauseWhenEmpty, restartOnCrash } = value as Record<string, unknown>;
-  return Number.isInteger(memoryMb) && (memoryMb as number) >= MIN_MEMORY_MB
+  const { memoryMb, javaVersion, jvmFlags, backupIntervalHours, backupRetainCount, ...rest } = value as Record<string, unknown>;
+  const isWithin = (number: unknown, min: number, max: number) => Number.isInteger(number) && (number as number) >= min && (number as number) <= max;
+  return isWithin(memoryMb, MIN_MEMORY_MB, Infinity)
     && JAVA_VERSIONS.includes(javaVersion as JavaVersion)
     && typeof jvmFlags === 'string' && jvmFlags.length <= MAX_FLAGS_LENGTH
-    && typeof pauseWhenEmpty === 'boolean' && typeof restartOnCrash === 'boolean';
+    && isWithin(backupIntervalHours, 1, MAX_INTERVAL_HOURS) && isWithin(backupRetainCount, 1, MAX_RETAIN_COUNT)
+    && [rest.pauseWhenEmpty, rest.restartOnCrash, rest.backupEnabled].every((option) => typeof option === 'boolean');
+}
+
+/** The defaults no create or import form asks about. */
+export function getDefaultOptions() {
+  const { pauseWhenEmpty, restartOnCrash, backupEnabled, backupIntervalHours, backupRetainCount } = getServerDefaults();
+  return { pauseWhenEmpty, restartOnCrash, backupEnabled, backupIntervalHours, backupRetainCount };
 }
 
 /** The default flags are chosen for the default Java version. On another one they could stop the server from starting. */
