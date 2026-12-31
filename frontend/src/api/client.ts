@@ -1,3 +1,5 @@
+import { isTooLargeForOneRequest, sendFilesInPieces } from './sendFilesInPieces';
+
 const BASE = '/api';
 
 export class ApiError extends Error {
@@ -10,7 +12,7 @@ const PROXY_LIMIT_MESSAGE = 'Your proxy blocks uploads this large. Raise its lim
 const INTERRUPTED_MESSAGE = "The upload was interrupted. If large files keep failing, check your proxy's limit.";
 
 async function send(method: string, path: string, body: unknown): Promise<Response> {
-  if (!(body instanceof FormData)) {
+  if (!(body instanceof FormData || body instanceof Blob)) {
     return fetch(`${BASE}${path}`, {
       method,
       headers: body ? { 'Content-Type': 'application/json' } : {},
@@ -18,13 +20,17 @@ async function send(method: string, path: string, body: unknown): Promise<Respon
     });
   }
   try {
-    return await fetch(`${BASE}${path}`, { method, body });
+    const headers: HeadersInit = body instanceof Blob ? { 'Content-Type': 'application/octet-stream' } : {};
+    return await fetch(`${BASE}${path}`, { method, headers, body });
   } catch {
     throw new ApiError(0, INTERRUPTED_MESSAGE);
   }
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  if (body instanceof FormData && isTooLargeForOneRequest(body)) {
+    return request<T>(method, path, await sendFilesInPieces(body, request));
+  }
   const res = await send(method, path, body);
   if (res.status === 401) {
     window.location.href = '/login';

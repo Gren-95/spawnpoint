@@ -9,6 +9,7 @@ import { SERVERS_DIR } from '../config';
 import { ApiError } from '../errors';
 import { getModsDir } from '../utils/getModsDir';
 import { moveFile } from '../utils/moveFile';
+import { attachUploads } from '../middleware/attachUploads';
 import { removeUploadsAfter } from '../utils/removeUploadsAfter';
 
 function extractJarsFromZip(zipPath: string, destDir: string): Promise<string[]> {
@@ -86,7 +87,7 @@ router.put('/content', (req: Request, res: Response, next: NextFunction) => {
 });
 
 // Upload file(s), .jar files are placed directly; .zip files are unpacked and .jar contents extracted
-router.post('/upload', upload.array('files'), removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {
+router.post('/upload', upload.array('files'), attachUploads, removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {
   try {
     const destDir = (req.body.path as string) ?? '';
     const files = (req.files as Express.Multer.File[]) ?? [];

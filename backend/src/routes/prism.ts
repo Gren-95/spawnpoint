@@ -13,13 +13,14 @@ import { enqueueInstallModrinth, enqueueInstallCurseForge } from '../services/Jo
 import { SERVERS_DIR } from '../config';
 import { getDefaultFlags, getDefaultOptions, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
 import { getHostDataDir } from '../services/hostDataDir';
+import { attachUploads } from '../middleware/attachUploads';
 import { removeUploadsAfter } from '../utils/removeUploadsAfter';
 import { ApiError } from '../errors';
 
 const router = Router();
 const upload = multer({ dest: '/tmp/mc-prism-uploads/' });
 
-router.post('/import', upload.single('export'), removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {
+router.post('/import', upload.single('export'), attachUploads, removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {
   const id = nanoid(10);
   const serverLocalDir = path.join(SERVERS_DIR, id);
   try {
@@ -78,7 +79,7 @@ router.post('/import', upload.single('export'), removeUploadsAfter(async (req: R
   }
 }));
 
-router.post('/import-mrpack', upload.single('export'), removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {
+router.post('/import-mrpack', upload.single('export'), attachUploads, removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {
   const id = nanoid(10);
   const serverLocalDir = path.join(SERVERS_DIR, id);
   try {

@@ -8,6 +8,7 @@ import { restoreBackupArchive, detectModpackInfo } from '../services/BackupServi
 import { SERVERS_DIR } from '../config';
 import { getDefaultFlags, getDefaultOptions, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
 import { getHostDataDir } from '../services/hostDataDir';
+import { attachUploads } from '../middleware/attachUploads';
 import { removeUploadsAfter } from '../utils/removeUploadsAfter';
 import { ApiError } from '../errors';
 
@@ -22,7 +23,7 @@ const LOADER_TO_TYPE: Record<string, string> = {
   paper: 'paper',
 };
 
-router.post('/import-as-server', upload.single('backup'), removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {
+router.post('/import-as-server', upload.single('backup'), attachUploads, removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {
   const id = nanoid(10);
   const serverLocalDir = path.join(SERVERS_DIR, id);
   try {

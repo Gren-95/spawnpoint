@@ -14,6 +14,7 @@ import { getTimeZone } from '../models/DashboardSettings';
 import { getWallClock } from '../utils/getWallClock';
 import { removeBackup } from '../services/removeBackup';
 import { moveFile } from '../utils/moveFile';
+import { attachUploads } from '../middleware/attachUploads';
 import { removeUploadsAfter } from '../utils/removeUploadsAfter';
 import { ApiError } from '../errors';
 
@@ -97,7 +98,7 @@ router.post('/:backupId/restore', async (req: Request, res: Response, next: Next
   } catch (err) { next(err); }
 });
 
-router.post('/upload', upload.single('file'), removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {
+router.post('/upload', upload.single('file'), attachUploads, removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {
   try {
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
