@@ -13,9 +13,11 @@ import { startBackupScheduler } from './services/BackupScheduler';
 import { resumeSaving } from './services/worldSaving';
 import { startDiskSpaceMonitor } from './services/diskSpace';
 import { broadcastToServer, createWsServer } from './ws/wsServer';
+import { ApiError } from './errors';
 import { errorHandler } from './middleware/errorHandler';
 import { refuseForeignRequests } from './middleware/refuseForeignRequests';
 import { authMiddleware } from './middleware/auth';
+import { requireMcpKey } from './middleware/requireMcpKey';
 import { PORT, PUBLIC_DIR, BACKUPS_DIR, CORS_ORIGIN, CORS_ORIGINS, APP_VERSION } from './config';
 
 import authRouter from './routes/auth';
@@ -36,6 +38,7 @@ import jobsRouter from './routes/jobs';
 import diskSpaceRouter from './routes/diskSpace';
 import settingsRouter from './routes/settings';
 import uploadsRouter from './routes/uploads';
+import mcpRouter from './routes/mcp';
 import { removePartialFiles } from './utils/removePartialFiles';
 import { resetStaleJobs } from './models/Job';
 
@@ -54,6 +57,8 @@ async function main(): Promise<void> {
     }));
   }
   app.use('/api', refuseForeignRequests);
+  // Has its own key instead of the dashboard's sign-in, checked before anything is read.
+  app.use('/mcp', refuseForeignRequests, requireMcpKey, mcpRouter);
   app.use(express.json({ limit: '50mb' }));
 
   app.use((req, _res, next) => {
@@ -94,6 +99,9 @@ async function main(): Promise<void> {
   app.use('/api/settings', settingsRouter);
   app.use('/api/disk-space', diskSpaceRouter);
   app.use('/api/uploads', uploadsRouter);
+
+  // MCP clients look here for a sign-in page. Without this they would get the dashboard.
+  app.use('/.well-known', (_req, _res, next) => next(new ApiError('Not found', 404)));
 
   // Serve frontend (no auth, the SPA handles the login UI)
   if (fs.existsSync(PUBLIC_DIR)) {
