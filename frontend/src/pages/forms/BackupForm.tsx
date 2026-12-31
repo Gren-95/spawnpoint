@@ -1,6 +1,8 @@
 import { useState, useRef } from 'react';
 import { Archive } from 'lucide-react';
 import { JAVA_VERSIONS, BackButton } from './shared';
+import { NumberInput } from '../../components/ui/NumberInput';
+import { Select } from '../../components/ui/Select';
 
 export function BackupForm({ onBack, onDone }: { onBack: () => void; onDone: (id: string) => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -81,17 +83,15 @@ export function BackupForm({ onBack, onDone }: { onBack: () => void; onDone: (id
         <div className="grid grid-cols-3 gap-4">
           <div>
             <label className="label">Port</label>
-            <input className="input" type="number" min={1} max={65535} value={port} onChange={e => setPort(parseInt(e.target.value))} />
+            <NumberInput label="port" min={1} max={65535} value={port} onChange={port => setPort(port)} />
           </div>
           <div>
             <label className="label">Memory (MB)</label>
-            <input className="input" type="number" min={512} step={512} value={memoryMb} onChange={e => setMemoryMb(parseInt(e.target.value))} />
+            <NumberInput label="memory" min={512} step={512} value={memoryMb} onChange={memory => setMemoryMb(memory)} />
           </div>
           <div>
             <label className="label">Java Version</label>
-            <select className="input" value={javaVersion} onChange={e => setJavaVersion(e.target.value)}>
-              {JAVA_VERSIONS.map(j => <option key={j.value} value={j.value}>{j.label}</option>)}
-            </select>
+            <Select label="Java version" value={javaVersion} options={JAVA_VERSIONS} onChange={version => setJavaVersion(version)} />
           </div>
         </div>
 

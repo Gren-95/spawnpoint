@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { Archive, RotateCw, Trash2, Download, Plus, Globe, HardDrive, Package, Upload, Clock, Loader2, CheckCircle2, FolderOpen, Copy, Check, X } from 'lucide-react';
 import { api } from '../../api/client';
 import { useServersStore } from '../../stores/serversStore';
+import { Select } from '../../components/ui/Select';
+import { Switch } from '../../components/ui/Switch';
 
 interface Backup {
   id: string;
@@ -57,22 +59,7 @@ function fmtRelative(isoStr: string): string {
   return 'just now';
 }
 
-function Toggle({ enabled, onChange, disabled }: { enabled: boolean; onChange: () => void; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      onClick={onChange}
-      disabled={disabled}
-      className={`relative inline-flex h-5 w-9 flex-shrink-0 rounded-full border-2 transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
-        enabled ? 'border-mc-green bg-mc-green' : 'border-mc-border bg-mc-border/40'
-      }`}
-    >
-      <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform duration-200 ${
-        enabled ? 'translate-x-3.5' : 'translate-x-0.5'
-      } mt-[1px]`} />
-    </button>
-  );
-}
+const RETAIN_OPTIONS = [3, 5, 7, 10, 14, 30].map((count) => ({ value: count, label: `${count} backups` }));
 
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -448,9 +435,9 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
             <span className="text-sm font-medium text-gray-300">Auto-backup</span>
             {scheduleSaved && <span className="text-xs text-mc-green font-medium">Saved ✓</span>}
           </div>
-          <Toggle
-            enabled={schedule.backupEnabled}
-            onChange={() => saveSchedule({ backupEnabled: !schedule.backupEnabled })}
+          <Switch
+            label="Automatic backups" checked={schedule.backupEnabled}
+            onChange={enabled => saveSchedule({ backupEnabled: enabled })}
             disabled={savingSchedule}
           />
         </div>
@@ -459,27 +446,17 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
           <div className="space-y-2.5 pt-2 border-t border-mc-border/40">
             <div className="flex items-center gap-3">
               <label className="text-xs text-mc-muted w-20 flex-shrink-0">Interval</label>
-              <select
-                className="input text-xs py-1.5 flex-1"
-                value={schedule.backupIntervalHours}
-                onChange={e => saveSchedule({ backupIntervalHours: Number(e.target.value) })}
-              >
-                {INTERVAL_OPTIONS.map(o => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
+              <Select
+                label="Backup interval" className="input text-xs py-1.5" value={schedule.backupIntervalHours} options={INTERVAL_OPTIONS}
+                onChange={hours => saveSchedule({ backupIntervalHours: hours })}
+              />
             </div>
             <div className="flex items-center gap-3">
               <label className="text-xs text-mc-muted w-20 flex-shrink-0">Keep last</label>
-              <select
-                className="input text-xs py-1.5 flex-1"
-                value={schedule.backupRetainCount}
-                onChange={e => saveSchedule({ backupRetainCount: Number(e.target.value) })}
-              >
-                {[3, 5, 7, 10, 14, 30].map(n => (
-                  <option key={n} value={n}>{n} backups</option>
-                ))}
-              </select>
+              <Select
+                label="Backups to keep" className="input text-xs py-1.5" value={schedule.backupRetainCount} options={RETAIN_OPTIONS}
+                onChange={count => saveSchedule({ backupRetainCount: count })}
+              />
             </div>
             {schedule.backupLastAt && (
               <p className="text-xs text-mc-muted">
@@ -541,7 +518,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <Toggle enabled={announceEnabled} onChange={() => setAnnounceEnabled(v => !v)} />
+          <Switch label="Announce backups in chat" checked={announceEnabled} onChange={setAnnounceEnabled} />
           <span className="text-xs text-mc-muted">Announce in-game</span>
           {announceEnabled && (
             <input

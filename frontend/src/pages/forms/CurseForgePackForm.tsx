@@ -4,6 +4,8 @@ import { api, imgProxy } from '../../api/client';
 import { useJobStore } from '../../stores/jobStore';
 import type { JobRecord } from '../../stores/jobStore';
 import { JAVA_VERSIONS, fmtDownloads, BackButton } from './shared';
+import { NumberInput } from '../../components/ui/NumberInput';
+import { Select } from '../../components/ui/Select';
 
 interface CfPackHit {
   id: number;
@@ -180,14 +182,14 @@ export function CurseForgePackForm({ onBack, onDone }: { onBack: () => void; onD
             {filesLoading ? (
               <div className="flex items-center gap-2 text-mc-muted text-sm"><Loader2 size={14} className="animate-spin" /> Loading versions…</div>
             ) : (
-              <select className="input" value={selectedFileId ?? ''} onChange={e => setSelectedFileId(Number(e.target.value))}>
-                {files.map(f => (
-                  <option key={f.id} value={f.id}>
-                    {f.displayName} — {RELEASE_LABEL[f.releaseType] ?? 'Unknown'} — {f.gameVersions.slice(0, 3).join(', ')}{f.gameVersions.length > 3 ? '…' : ''}
-                    {!f.downloadUrl ? ' (no direct download)' : ''}
-                  </option>
-                ))}
-              </select>
+              <Select
+                label="Pack version" value={selectedFileId ?? 0} onChange={setSelectedFileId}
+                options={files.map(f => ({
+                  value: f.id,
+                  label: f.displayName,
+                  hint: `${RELEASE_LABEL[f.releaseType] ?? 'Unknown'}, ${f.gameVersions.join(', ')}${f.downloadUrl ? '' : ' (no direct download)'}`,
+                }))}
+              />
             )}
           </div>
 
@@ -199,18 +201,16 @@ export function CurseForgePackForm({ onBack, onDone }: { onBack: () => void; onD
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="label">Port</label>
-              <input className="input" type="number" min={1} max={65535} value={port} onChange={e => setPort(parseInt(e.target.value))} />
+              <NumberInput label="port" min={1} max={65535} value={port} onChange={port => setPort(port)} />
             </div>
             <div>
               <label className="label">Memory (MB)</label>
-              <input className="input" type="number" min={512} step={512} value={memoryMb} onChange={e => setMemoryMb(parseInt(e.target.value))} />
+              <NumberInput label="memory" min={512} step={512} value={memoryMb} onChange={memory => setMemoryMb(memory)} />
               {memoryHint && <p className="text-xs text-mc-muted mt-1">{memoryHint}</p>}
             </div>
             <div>
               <label className="label">Java Version</label>
-              <select className="input" value={javaVersion} onChange={e => setJavaVersion(e.target.value)}>
-                {JAVA_VERSIONS.map(j => <option key={j.value} value={j.value}>{j.label}</option>)}
-              </select>
+              <Select label="Java version" value={javaVersion} options={JAVA_VERSIONS} onChange={version => setJavaVersion(version)} />
             </div>
           </div>
 

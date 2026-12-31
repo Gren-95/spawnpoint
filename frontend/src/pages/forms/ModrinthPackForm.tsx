@@ -4,6 +4,8 @@ import { api, imgProxy } from '../../api/client';
 import { useJobStore } from '../../stores/jobStore';
 import type { JobRecord } from '../../stores/jobStore';
 import { JAVA_VERSIONS, fmtDownloads, BackButton } from './shared';
+import { NumberInput } from '../../components/ui/NumberInput';
+import { Select } from '../../components/ui/Select';
 
 interface ModrinthHit {
   project_id: string;
@@ -188,13 +190,14 @@ export function ModrinthPackForm({ onBack, onDone }: { onBack: () => void; onDon
             {versionsLoading ? (
               <div className="flex items-center gap-2 text-mc-muted text-sm"><Loader2 size={14} className="animate-spin" /> Loading versions…</div>
             ) : (
-              <select className="input" value={selectedVersionId} onChange={e => setSelectedVersionId(e.target.value)}>
-                {versions.map(v => (
-                  <option key={v.id} value={v.id}>
-                    {v.name} ({v.version_number}) — {v.game_versions.slice(0, 3).join(', ')}{v.game_versions.length > 3 ? '…' : ''}
-                  </option>
-                ))}
-              </select>
+              <Select
+                label="Pack version" value={selectedVersionId} onChange={setSelectedVersionId}
+                options={versions.map(v => ({
+                  value: v.id,
+                  label: `${v.name} (${v.version_number})`,
+                  hint: `Minecraft ${v.game_versions.join(', ')}`,
+                }))}
+              />
             )}
           </div>
 
@@ -206,18 +209,16 @@ export function ModrinthPackForm({ onBack, onDone }: { onBack: () => void; onDon
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="label">Port</label>
-              <input className="input" type="number" min={1} max={65535} value={port} onChange={e => setPort(parseInt(e.target.value))} />
+              <NumberInput label="port" min={1} max={65535} value={port} onChange={port => setPort(port)} />
             </div>
             <div>
               <label className="label">Memory (MB)</label>
-              <input className="input" type="number" min={512} step={512} value={memoryMb} onChange={e => setMemoryMb(parseInt(e.target.value))} />
+              <NumberInput label="memory" min={512} step={512} value={memoryMb} onChange={memory => setMemoryMb(memory)} />
               {memoryHint && <p className="text-xs text-mc-muted mt-1">{memoryHint}</p>}
             </div>
             <div>
               <label className="label">Java Version</label>
-              <select className="input" value={javaVersion} onChange={e => setJavaVersion(e.target.value)}>
-                {JAVA_VERSIONS.map(j => <option key={j.value} value={j.value}>{j.label}</option>)}
-              </select>
+              <Select label="Java version" value={javaVersion} options={JAVA_VERSIONS} onChange={version => setJavaVersion(version)} />
             </div>
           </div>
 

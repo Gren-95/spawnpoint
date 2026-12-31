@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Save, Check, Users, Globe, Swords, Cpu, Network, ShieldCheck, Image, Settings2 } from 'lucide-react';
 import { api } from '../../api/client';
+import { Select } from '../../components/ui/Select';
+import { Switch } from '../../components/ui/Switch';
 
 type PropType = 'boolean' | 'number' | 'select' | 'text';
 
@@ -135,21 +137,12 @@ function PropRow({ propKey, value, onChange }: {
       {/* Right: control */}
       <div>
         {meta?.type === 'boolean' ? (
-          <button
-            type="button"
-            onClick={() => onChange(value === 'true' ? 'false' : 'true')}
-            className={`text-xs px-3 py-1.5 rounded border transition-colors ${
-              value === 'true'
-                ? 'border-mc-green bg-mc-green/10 text-mc-green'
-                : 'border-mc-border text-mc-muted hover:border-gray-500'
-            }`}
-          >
-            {value === 'true' ? 'Enabled' : 'Disabled'}
-          </button>
+          <Switch label={propKey} checked={value === 'true'} onChange={checked => onChange(String(checked))} />
         ) : meta?.type === 'select' ? (
-          <select className="input text-xs py-1.5 w-full max-w-xs" value={value} onChange={e => onChange(e.target.value)}>
-            {meta.options!.map(o => <option key={o} value={o}>{o}</option>)}
-          </select>
+          <Select
+            label={propKey} className="input text-xs py-1.5 max-w-xs" value={value} onChange={onChange}
+            options={meta.options!.map(option => ({ value: option, label: option }))}
+          />
         ) : (
           <input
             className={`input w-full max-w-xs ${error ? 'border-red-700' : ''}`}

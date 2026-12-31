@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Plus, Clock, CalendarX, Play, Square, RotateCw, X } from 'lucide-react';
 import { api } from '../../api/client';
+import { Select } from '../../components/ui/Select';
+import { Switch } from '../../components/ui/Switch';
 
 interface Schedule {
   id: string;
@@ -49,22 +51,10 @@ function nextRun(schedule: Schedule): string {
   return '';
 }
 
-function Toggle({ enabled, onChange, disabled }: { enabled: boolean; onChange: () => void; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      onClick={onChange}
-      disabled={disabled}
-      className={`relative inline-flex h-5 w-9 flex-shrink-0 rounded-full border-2 transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
-        enabled ? 'border-mc-green bg-mc-green' : 'border-mc-border bg-mc-border/40'
-      }`}
-    >
-      <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform duration-200 ${
-        enabled ? 'translate-x-3.5' : 'translate-x-0.5'
-      } mt-[1px]`} />
-    </button>
-  );
-}
+const twoDigits = (value: number) => ({ value, label: String(value).padStart(2, '0') });
+const HOUR_OPTIONS = Array.from({ length: 24 }, (_, hour) => twoDigits(hour));
+const MINUTE_OPTIONS = [0, 15, 30, 45].map(twoDigits);
+const TIME_SELECT = 'rounded bg-transparent px-1 text-xl font-bold text-gray-100 outline-none';
 
 function DayDots({ days, action, onChange }: {
   days: number[];
@@ -152,7 +142,7 @@ function ScheduleCard({ schedule, serverId, onChanged }: {
         )}
 
         {/* Toggle */}
-        <Toggle enabled={schedule.enabled} onChange={toggle} disabled={toggling} />
+        <Switch label="Schedule enabled" checked={schedule.enabled} onChange={toggle} disabled={toggling} />
 
         {/* Delete */}
         {confirmDelete ? (
@@ -258,25 +248,9 @@ function AddForm({ serverId, onAdded }: { serverId: string; onAdded: () => void 
       {/* Time */}
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-1.5 bg-mc-panel border border-mc-border rounded-lg px-3 py-2">
-          <select
-            className="bg-transparent text-gray-100 text-xl font-mono font-bold outline-none w-12 text-center"
-            value={hour}
-            onChange={e => setHour(Number(e.target.value))}
-          >
-            {Array.from({ length: 24 }, (_, i) => (
-              <option key={i} value={i}>{String(i).padStart(2, '0')}</option>
-            ))}
-          </select>
+          <Select label="Hour" className={TIME_SELECT} value={hour} options={HOUR_OPTIONS} onChange={setHour} />
           <span className="text-gray-500 text-xl font-mono font-bold">:</span>
-          <select
-            className="bg-transparent text-gray-100 text-xl font-mono font-bold outline-none w-12 text-center"
-            value={minute}
-            onChange={e => setMinute(Number(e.target.value))}
-          >
-            {[0, 15, 30, 45].map(m => (
-              <option key={m} value={m}>{String(m).padStart(2, '0')}</option>
-            ))}
-          </select>
+          <Select label="Minute" className={TIME_SELECT} value={minute} options={MINUTE_OPTIONS} onChange={setMinute} />
           <span className="text-mc-muted text-xs font-mono ml-1">{fmtAmPm(hour)}</span>
         </div>
 

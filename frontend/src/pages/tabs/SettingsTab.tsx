@@ -4,6 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../../api/client';
 import { useServersStore, type Server } from '../../stores/serversStore';
 import { useJobStore, type JobRecord } from '../../stores/jobStore';
+import { JAVA_VERSIONS } from '../forms/shared';
+import { JvmFlagGuide } from '../forms/JvmFlagGuide';
+import { NumberInput } from '../../components/ui/NumberInput';
+import { Select } from '../../components/ui/Select';
+import { Switch } from '../../components/ui/Switch';
 
 interface DiskUsage { serverFiles: number; backups: number; total: number; }
 interface VersionCheck { current: string; latestRelease: string; latestSnapshot: string; hasUpdate: boolean; }
@@ -24,16 +29,6 @@ function suggestJava(mcVersion: string): string | null {
   if (minor >= 12) return '11';
   return '8';
 }
-
-const JAVA_VERSIONS = [
-  { value: '8',        label: 'Java 8' },
-  { value: '11',       label: 'Java 11' },
-  { value: '17',       label: 'Java 17' },
-  { value: '21',       label: 'Java 21 (recommended)' },
-  { value: '21-graal', label: 'Java 21 GraalVM' },
-  { value: '22',       label: 'Java 22' },
-  { value: '25',       label: 'Java 25 (latest)' },
-];
 
 interface ModpackVersion {
   id: string;
@@ -318,7 +313,7 @@ export default function SettingsTab({ server }: { server: Server }) {
           </SettingRow>
 
           <SettingRow label="Port" hint="TCP port the server listens on. Requires restart.">
-            <input className="input w-full" type="number" min={1} max={65535} value={form.port} onChange={e => set('port', parseInt(e.target.value))} />
+            <NumberInput label="port" min={1} max={65535} value={form.port} onChange={port => set('port', port)} />
           </SettingRow>
 
           <SettingRow label="Tags" hint="Filter servers on the dashboard. Enter or comma to add.">
@@ -359,7 +354,7 @@ export default function SettingsTab({ server }: { server: Server }) {
             ? 'Most memory the server may use, in MB. Requires restart.'
             : 'Maximum heap size in MB. The server starts smaller and grows as needed. Requires restart. 4096+ MB recommended for modpacks.'}>
             <div className="flex items-center gap-2">
-              <input className="input flex-1" type="number" min={512} step={512} value={form.memoryMb} onChange={e => set('memoryMb', parseInt(e.target.value))} />
+              <NumberInput label="memory" min={512} step={512} value={form.memoryMb} onChange={memory => set('memoryMb', memory)} />
               <span className="text-xs text-mc-muted flex-shrink-0">MB</span>
             </div>
           </SettingRow>
@@ -367,9 +362,7 @@ export default function SettingsTab({ server }: { server: Server }) {
           {!isHorizon && <>
           <SettingRow label="Java Version" hint={javaWarning ? undefined : 'Requires restart.'}>
             <div className="space-y-1.5">
-              <select className="input w-full" value={form.javaVersion} onChange={e => set('javaVersion', e.target.value)}>
-                {JAVA_VERSIONS.map(j => <option key={j.value} value={j.value}>{j.label}</option>)}
-              </select>
+              <Select label="Java version" value={form.javaVersion} options={JAVA_VERSIONS} onChange={version => set('javaVersion', version)} />
               {javaWarning && (
                 <p className="text-xs text-yellow-400">
                   MC {server.mcVersion} recommends Java {javaSuggested}.{' '}
@@ -380,15 +373,16 @@ export default function SettingsTab({ server }: { server: Server }) {
           </SettingRow>
 
           <SettingRow label="JVM Flags" hint="Advanced garbage collection and memory tuning flags.">
-            <input className="input w-full font-mono text-xs" value={form.jvmFlags} onChange={e => set('jvmFlags', e.target.value)} />
+            <input className="input w-full font-mono text-xs" aria-label="JVM flags" value={form.jvmFlags} onChange={e => set('jvmFlags', e.target.value)} />
           </SettingRow>
+          <JvmFlagGuide flags={form.jvmFlags} javaVersion={form.javaVersion} onChange={flags => set('jvmFlags', flags)} />
           </>}
 
           <SettingRow label="Pause when empty" hint="Uses almost no CPU while nobody is online. Farms and machines stop until someone joins. Requires restart.">
-            <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
-              <input type="checkbox" checked={form.pauseWhenEmpty} onChange={e => set('pauseWhenEmpty', e.target.checked)} />
+            <div className="flex items-center gap-3 text-sm text-gray-300">
+              <Switch label="Pause when empty" checked={form.pauseWhenEmpty} onChange={checked => set('pauseWhenEmpty', checked)} />
               Pause after 5 minutes
-            </label>
+            </div>
           </SettingRow>
 
           {/* ── Modpack ──────────────────────────────────────── */}

@@ -5,15 +5,9 @@ import { uploadPrismExport } from '../api/client';
 import { api } from '../api/client';
 import { useServersStore } from '../stores/serversStore';
 import type { Server } from '../stores/serversStore';
-
-const JAVA_VERSIONS = [
-  { value: '8',        label: 'Java 8' },
-  { value: '11',       label: 'Java 11' },
-  { value: '17',       label: 'Java 17' },
-  { value: '21',       label: 'Java 21 (recommended)' },
-  { value: '21-graal', label: 'Java 21 GraalVM' },
-  { value: '22',       label: 'Java 22 (latest)' },
-];
+import { JAVA_VERSIONS } from './forms/shared';
+import { NumberInput } from '../components/ui/NumberInput';
+import { Select } from '../components/ui/Select';
 
 export default function ImportPrism() {
   const navigate = useNavigate();
@@ -97,18 +91,15 @@ export default function ImportPrism() {
         <div className="grid grid-cols-3 gap-4">
           <div>
             <label className="label">Port</label>
-            <input className="input" type="number" min={1} max={65535} value={port} onChange={e => setPort(parseInt(e.target.value))} />
+            <NumberInput label="port" min={1} max={65535} value={port} onChange={port => setPort(port)} />
           </div>
           <div>
             <label className="label">Memory (MB)</label>
-            <input className="input" type="number" min={512} step={512} value={memoryMb} onChange={e => setMemoryMb(parseInt(e.target.value))} />
+            <NumberInput label="memory" min={512} step={512} value={memoryMb} onChange={memory => setMemoryMb(memory)} />
           </div>
           <div>
             <label className="label">Java Version</label>
-            <select className="input" value={javaVersion} onChange={e => setJavaVersion(e.target.value)}>
-              <option value="">Auto-detect from export</option>
-              {JAVA_VERSIONS.map(j => <option key={j.value} value={j.value}>{j.label}</option>)}
-            </select>
+            <Select label="Java version" value={javaVersion} options={[{ value: '', label: 'Auto-detect from export' }, ...JAVA_VERSIONS]} onChange={version => setJavaVersion(version)} />
             <p className="text-xs text-mc-muted mt-1">Detected from instance.cfg</p>
           </div>
         </div>

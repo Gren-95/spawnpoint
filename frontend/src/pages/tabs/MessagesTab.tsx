@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Plus, Trash2, X, MessageSquare, Clock, Pencil } from 'lucide-react';
 import { api } from '../../api/client';
+import { Select } from '../../components/ui/Select';
+import { Switch } from '../../components/ui/Switch';
 
 interface ServerMessage {
   id: string;
@@ -71,11 +73,7 @@ function AddForm({ type, serverId, onAdded }: {
       {type === 'timed' && (
         <div className="flex items-center gap-2">
           <span className="text-xs text-mc-muted">Repeat every</span>
-          <select className="input text-xs py-1.5" value={intervalMinutes} onChange={(e) => setIntervalMinutes(Number(e.target.value))}>
-            {INTERVAL_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
-            ))}
-          </select>
+          <Select label="Repeat every" className="input text-xs py-1.5" value={intervalMinutes} options={INTERVAL_OPTIONS} onChange={setIntervalMinutes} />
         </div>
       )}
       <div className="flex gap-2">
@@ -148,11 +146,7 @@ function MessageCard({ msg, serverId, onUpdated, onDeleted }: {
               {editing ? (
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-mc-muted">Repeat every</span>
-                  <select className="input text-xs py-1" value={intervalMinutes} onChange={(e) => setIntervalMinutes(Number(e.target.value))}>
-                    {INTERVAL_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>{o.label}</option>
-                    ))}
-                  </select>
+                  <Select label="Repeat every" className="input text-xs py-1" value={intervalMinutes} options={INTERVAL_OPTIONS} onChange={setIntervalMinutes} />
                 </div>
               ) : (
                 <span className="text-xs text-mc-muted flex items-center gap-1">
@@ -170,17 +164,7 @@ function MessageCard({ msg, serverId, onUpdated, onDeleted }: {
               <Pencil size={12} />
             </button>
           )}
-          <button
-            onClick={toggle}
-            className={`relative inline-flex h-5 w-9 flex-shrink-0 rounded-full border-2 transition-colors duration-200 focus:outline-none ${
-              msg.enabled ? 'border-mc-green bg-mc-green' : 'border-mc-border bg-mc-border/40'
-            }`}
-            title={msg.enabled ? 'Disable' : 'Enable'}
-          >
-            <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform duration-200 mt-[1px] ${
-              msg.enabled ? 'translate-x-3.5' : 'translate-x-0.5'
-            }`} />
-          </button>
+          <Switch label="Message enabled" checked={msg.enabled} onChange={toggle} />
           {confirmDelete ? (
             <div className="flex items-center gap-1">
               <button onClick={remove} className="text-xs text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded border border-red-700/50 hover:bg-red-900/30 transition-colors">
