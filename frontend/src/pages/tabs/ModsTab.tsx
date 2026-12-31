@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Package, Upload, Trash2, X, Search, Download, ExternalLink, ChevronLeft, ChevronRight, Loader2, Lock, AlertTriangle, RefreshCw } from 'lucide-react';
 import { api, uploadFiles, imgProxy } from '../../api/client';
 import { useServersStore } from '../../stores/serversStore';
+import { getModBrowserNotice } from '../../utils/getModBrowserNotice';
 
 interface Entry { name: string; path: string; size: number; mtime: string; }
 
@@ -168,6 +169,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
   const [dropActive, setDropActive] = useState(false);
 
   const server = useServersStore((s) => s.servers.find((sv) => sv.id === serverId));
+  const notice = server && view !== 'installed' ? getModBrowserNotice(view, server.type) : null;
   const modsDir = ['paper', 'spigot', 'purpur'].includes(server?.type ?? '') ? 'plugins' : 'mods';
 
   useEffect(() => {
@@ -387,7 +389,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                 .catch(() => {});
             }
           }}
-          title={!cfEnabled ? 'Set CURSEFORGE_API_KEY in your environment to unlock' : undefined}
+          title={!cfEnabled ? 'Add a CurseForge API key in Settings to unlock' : undefined}
           className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
             view === 'curseforge'
               ? 'border-mc-green text-mc-green bg-mc-green/5'
@@ -638,7 +640,14 @@ export default function ModsTab({ serverId }: { serverId: string }) {
         )}
 
         {/* Modrinth browser */}
-        {view === 'modrinth' && (
+        {notice && (
+          <div className="flex items-start gap-3 rounded-lg border border-mc-border bg-mc-panel px-4 py-3 text-sm text-gray-300">
+            <AlertTriangle size={16} className="mt-0.5 flex-shrink-0 text-yellow-400" aria-hidden />
+            <p>{notice}</p>
+          </div>
+        )}
+
+        {view === 'modrinth' && !notice && (
           <>
             <form onSubmit={(e) => { e.preventDefault(); searchModrinth(mrQuery, 0); }} className="flex gap-2">
               <div className="relative flex-1">
@@ -671,12 +680,13 @@ export default function ModsTab({ serverId }: { serverId: string }) {
               page={mrPage}
               totalPages={mrTotalPages}
               onPage={(p) => searchModrinth(mrQuery, p)}
+              hasFailed={mrError !== ''}
             />
           </>
         )}
 
         {/* CurseForge browser */}
-        {view === 'curseforge' && (
+        {view === 'curseforge' && !notice && (
           <>
             <form onSubmit={(e) => { e.preventDefault(); searchCurseForge(cfQuery, 0); }} className="flex gap-2">
               <div className="relative flex-1">
@@ -709,6 +719,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
               page={cfPage}
               totalPages={cfTotalPages}
               onPage={(p) => searchCurseForge(cfQuery, p)}
+              hasFailed={cfError !== ''}
             />
           </>
         )}
@@ -735,12 +746,13 @@ interface ModResultsProps {
   page: number;
   totalPages: number;
   onPage: (p: number) => void;
+  hasFailed: boolean;
 }
 
 function ModResults({
   results, loading, installedIds, installing,
   onInstall, getId, getTitle, getDesc, getIcon, getDownloads, getLinkHref, getDownloadAvailable,
-  total, page, totalPages, onPage,
+  total, page, totalPages, onPage, hasFailed,
 }: ModResultsProps) {
   if (loading && !results.length) {
     return (
@@ -754,7 +766,7 @@ function ModResults({
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <Search size={36} className="text-mc-muted opacity-30 mb-3" />
-        <p className="text-sm text-mc-muted">Enter a search term to browse</p>
+        <p className="text-sm text-gray-400">{hasFailed ? 'The search did not work. Try again.' : 'Nothing found for this Minecraft version and server type'}</p>
       </div>
     );
   }

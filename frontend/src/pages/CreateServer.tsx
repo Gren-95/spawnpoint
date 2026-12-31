@@ -116,7 +116,7 @@ export default function CreateServer() {
               {!cfEnabled && <span className="text-xs text-mc-muted font-mono border border-mc-border rounded px-1 leading-none py-px">locked</span>}
             </div>
             <div className="text-xs text-mc-muted leading-relaxed">
-              {cfEnabled ? 'ATM, FTB, RLCraft and thousands more.' : 'Set CURSEFORGE_API_KEY in .env to unlock.'}
+              {cfEnabled ? 'ATM, FTB, RLCraft and thousands more.' : 'Add an API key in Settings to unlock.'}
             </div>
           </button>
         </div>
