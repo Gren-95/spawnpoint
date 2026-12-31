@@ -1,6 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
-import { useParams, Routes, Route, NavLink } from 'react-router-dom';
+import { useLocation, useParams, Routes, Route, NavLink } from 'react-router-dom';
 import { Play, Square, RotateCw, Zap, Terminal, FolderOpen, Settings, SlidersHorizontal, Archive, Package, Users } from 'lucide-react';
+import { PageErrorBoundary } from '../components/PageErrorBoundary';
 import { api } from '../api/client';
 import { useServersStore } from '../stores/serversStore';
 import StatusBadge from '../components/StatusBadge';
@@ -29,6 +30,7 @@ const TABS = [
 const JAVA_ONLY_TABS = new Set(['properties', 'mods']);
 
 export default function ServerDetail() {
+  const { pathname } = useLocation();
   const { id, '*': page = '' } = useParams<{ id: string; '*': string }>();
   const servers = useServersStore((s) => s.servers);
   const setServers = useServersStore((s) => s.setServers);
@@ -127,7 +129,7 @@ export default function ServerDetail() {
 
         {portConflict && (status === 'stopped' || status === 'crashed') && (
           <div className="mt-2 text-yellow-300 text-xs bg-yellow-900/20 border border-yellow-800 rounded px-2 py-1">
-            Port {server.port} is already in use by <span className="font-semibold">{portConflict.name}</span> — stop it first or change this server's port.
+            Port {server.port} is already in use by <span className="font-semibold">{portConflict.name}</span>. Stop it first or change this server's port.
           </div>
         )}
         {error && (
@@ -174,6 +176,7 @@ export default function ServerDetail() {
 
       {/* Tab content */}
       <div className="flex-1 overflow-hidden">
+        <PageErrorBoundary path={pathname}>
         <Suspense fallback={<div className="p-6 text-mc-muted text-sm">Loading…</div>}>
           <Routes>
             <Route index element={<ConsoleTab serverId={id!} />} />
@@ -185,6 +188,7 @@ export default function ServerDetail() {
             <Route path="settings" element={<SettingsTab server={server} />} />
           </Routes>
         </Suspense>
+        </PageErrorBoundary>
       </div>
 
     </div>

@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Menu } from 'lucide-react';
+import { PageErrorBoundary } from '../PageErrorBoundary';
 import Sidebar from './Sidebar';
 
 export default function Layout() {
+  const { pathname } = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
@@ -35,7 +37,7 @@ export default function Layout() {
           <img src="/favicon.svg" alt="" className="w-5 h-5" />
           <span className="font-bold text-mc-green ml-1 text-sm tracking-tight">Spawnpoint</span>
         </div>
-        <div className="min-h-0 flex-1 overflow-auto"><Outlet /></div>
+        <div className="min-h-0 flex-1 overflow-auto"><PageErrorBoundary path={pathname}><Outlet /></PageErrorBoundary></div>
       </main>
     </div>
   );
