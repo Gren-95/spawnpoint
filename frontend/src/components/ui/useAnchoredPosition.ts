@@ -6,7 +6,7 @@ const MAX_HEIGHT = 320;
 const MIN_WIDTH = 176;
 
 /** Keeps a floating panel beside its anchor, above it when there is more room there. */
-export function useAnchoredPosition(anchor: RefObject<HTMLElement>, isOpen: boolean): CSSProperties {
+export function useAnchoredPosition(anchor: RefObject<HTMLElement | null>, isOpen: boolean): CSSProperties {
   const [style, setStyle] = useState<CSSProperties>({});
 
   useLayoutEffect(() => {

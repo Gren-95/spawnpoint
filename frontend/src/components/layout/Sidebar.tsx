@@ -1,6 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
-import { Plus, LayoutDashboard, X, LogOut, Search, Github, Bell, Settings, Heart } from 'lucide-react';
+import { Plus, LayoutDashboard, X, LogOut, Search, Bell, Settings, Heart } from 'lucide-react';
+import { GithubIcon } from '../GithubIcon';
 import { useServersStore } from '../../stores/serversStore';
 import { useJobStore } from '../../stores/jobStore';
 import StatusBadge from '../StatusBadge';
@@ -59,18 +60,18 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
   const running = servers.filter(s => s.runtime.status === 'running').length;
 
   return (
-    <aside className="touch-rows w-72 md:w-56 h-full flex-shrink-0 bg-mc-panel border-r border-mc-border flex flex-col">
+    <aside className="touch-rows w-72 md:w-56 h-full shrink-0 bg-mc-panel border-r border-mc-border flex flex-col">
 
       {/* Logo */}
       <div className="px-4 py-3.5 border-b border-mc-border flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <img src="/favicon.svg" alt="Spawnpoint" className="w-5 h-5 flex-shrink-0" />
+            <img src="/favicon.svg" alt="Spawnpoint" className="w-5 h-5 shrink-0" />
             <span className="font-bold text-mc-green tracking-tight leading-none">Spawnpoint</span>
           </div>
         </div>
         {onClose && (
-          <button onClick={onClose} aria-label="Close menu" className="-my-2 -mr-3 flex h-11 w-11 flex-shrink-0 items-center justify-center text-gray-300 hover:text-white md:hidden">
+          <button onClick={onClose} aria-label="Close menu" className="-my-2 -mr-3 flex h-11 w-11 shrink-0 items-center justify-center text-gray-300 hover:text-white md:hidden">
             <X size={18} aria-hidden />
           </button>
         )}
@@ -92,7 +93,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
             }`
           }
         >
-          <LayoutDashboard size={14} className="flex-shrink-0" />
+          <LayoutDashboard size={14} className="shrink-0" />
           <span className="font-medium">Dashboard</span>
         </NavLink>
 
@@ -109,14 +110,14 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
           </div>
 
           {servers.length > SEARCH_THRESHOLD && (
-            <div className="flex items-center gap-1.5 bg-mc-dark border border-mc-border rounded px-2 py-1.5">
-              <Search size={11} className="text-mc-muted flex-shrink-0" />
+            <div className="flex items-center gap-1.5 bg-mc-dark border border-mc-border rounded-sm px-2 py-1.5">
+              <Search size={11} className="text-mc-muted shrink-0" />
               <input
                 type="text"
                 placeholder="Filter…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="bg-transparent text-xs text-gray-300 placeholder-mc-muted outline-none flex-1 min-w-0"
+                className="bg-transparent text-xs text-gray-300 placeholder-mc-muted outline-hidden flex-1 min-w-0"
               />
             </div>
           )}
@@ -137,7 +138,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
               >
                 <StatusBadge status={sv.runtime.status} dot />
                 <span className="truncate flex-1 min-w-0 text-xs" title={sv.name}>{sv.name}</span>
-                <span className="text-xs font-mono text-mc-muted flex-shrink-0 opacity-0 group-hover:opacity-60 transition-opacity duration-150">
+                <span className="text-xs font-mono text-mc-muted shrink-0 opacity-0 group-hover:opacity-60 transition-opacity duration-150">
                   {sv.type}
                 </span>
               </NavLink>
@@ -158,9 +159,9 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
       <div className="border-t border-mc-border p-2 space-y-1">
         <button
           onClick={() => nav('/servers/new')}
-          className="w-full flex items-center gap-2 px-3 py-2 rounded text-sm text-mc-green hover:bg-mc-green/10 border border-mc-green/25 hover:border-mc-green/50 transition-all duration-150"
+          className="w-full flex items-center gap-2 px-3 py-2 rounded-sm text-sm text-mc-green hover:bg-mc-green/10 border border-mc-green/25 hover:border-mc-green/50 transition-all duration-150"
         >
-          <Plus size={14} className="flex-shrink-0" />
+          <Plus size={14} className="shrink-0" />
           <span className="font-medium">Add Server</span>
         </button>
 
@@ -175,7 +176,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
               : 'text-mc-muted hover:text-gray-200 hover:bg-white/5'
           }`}
         >
-          <div className="relative flex-shrink-0">
+          <div className="relative shrink-0">
             <Bell size={13} />
             {unseenCount > 0 && (
               <span className="absolute -top-1 -right-1 min-w-[13px] h-[13px] bg-mc-green rounded-full text-[8px] font-bold text-black flex items-center justify-center px-0.5 leading-none">
@@ -195,16 +196,16 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
             }`
           }
         >
-          <Settings size={13} className="flex-shrink-0" />
+          <Settings size={13} className="shrink-0" />
           <span>Settings</span>
         </NavLink>
 
         {authRequired && (
           <button
             onClick={logout}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded text-sm text-mc-muted hover:text-red-400 hover:bg-red-500/5 transition-all duration-150"
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-sm text-sm text-mc-muted hover:text-red-400 hover:bg-red-500/5 transition-all duration-150"
           >
-            <LogOut size={13} className="flex-shrink-0" />
+            <LogOut size={13} className="shrink-0" />
             <span>Sign out</span>
           </button>
         )}
@@ -215,16 +216,16 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
               href="https://github.com/Gren-95/spawnpoint"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1 px-1 py-1.5 rounded text-xs text-mc-muted hover:text-gray-200 hover:bg-white/5 transition-all duration-150"
+              className="flex items-center gap-1 px-1 py-1.5 rounded-sm text-xs text-mc-muted hover:text-gray-200 hover:bg-white/5 transition-all duration-150"
             >
-              <Github size={13} />
+              <GithubIcon size={13} />
               <span>GitHub</span>
             </a>
             <a
               href="https://hub.docker.com/r/fossfrog/spawnpoint"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1 px-1 py-1.5 rounded text-xs text-mc-muted hover:text-gray-200 hover:bg-white/5 transition-all duration-150"
+              className="flex items-center gap-1 px-1 py-1.5 rounded-sm text-xs text-mc-muted hover:text-gray-200 hover:bg-white/5 transition-all duration-150"
             >
               <DockerIcon size={13} />
               <span>Docker</span>
@@ -233,7 +234,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
               href="https://paypal.me/gren9559"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1 px-1 py-1.5 rounded text-xs text-mc-muted hover:text-gray-200 hover:bg-white/5 transition-all duration-150"
+              className="flex items-center gap-1 px-1 py-1.5 rounded-sm text-xs text-mc-muted hover:text-gray-200 hover:bg-white/5 transition-all duration-150"
             >
               <Heart size={13} />
               <span>Fund</span>

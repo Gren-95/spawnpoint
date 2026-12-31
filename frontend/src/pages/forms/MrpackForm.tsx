@@ -105,7 +105,7 @@ export function MrpackForm({ defaults, onBack, onDone }: { defaults: NewServerDe
         </div>
 
         {result && (
-          <div className="bg-mc-green/10 border border-mc-green/40 rounded p-4 text-sm space-y-1">
+          <div className="bg-mc-green/10 border border-mc-green/40 rounded-sm p-4 text-sm space-y-1">
             <div className="font-medium text-mc-green">Import successful! Redirecting…</div>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs mt-2">
               <span className="text-mc-muted">Pack</span><span className="text-white">{result.name} {result.versionId}</span>
@@ -117,7 +117,7 @@ export function MrpackForm({ defaults, onBack, onDone }: { defaults: NewServerDe
           </div>
         )}
 
-        {error && <div className="bg-red-900/30 border border-red-700 text-red-400 rounded px-3 py-2 text-sm">{error}</div>}
+        {error && <div className="bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm">{error}</div>}
 
         <button type="submit" className="btn-primary w-full" disabled={!file || loading}>
           {loading ? 'Importing…' : 'Import Pack'}

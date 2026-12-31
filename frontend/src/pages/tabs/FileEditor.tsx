@@ -84,11 +84,11 @@ export default function FileEditor({
   return (
     <div className="flex flex-col h-full">
       {/* Toolbar */}
-      <div className="flex items-center gap-2 px-3 py-2 border-b border-mc-border bg-mc-panel flex-shrink-0">
+      <div className="flex items-center gap-2 px-3 py-2 border-b border-mc-border bg-mc-panel shrink-0">
         {confirmClose ? (
           <>
             <span className="text-xs text-yellow-400">Discard unsaved changes?</span>
-            <button onClick={close} className="text-xs text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded border border-red-700/50 hover:bg-red-900/30 transition-colors">
+            <button onClick={close} className="text-xs text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded-sm border border-red-700/50 hover:bg-red-900/30 transition-colors">
               Discard
             </button>
             <button aria-label="Cancel" onClick={() => setConfirmClose(false)} className="text-mc-muted hover:text-gray-300 p-1 transition-colors">
@@ -112,14 +112,14 @@ export default function FileEditor({
         <a
           href={`/api/servers/${serverId}/files/download?path=${encodeURIComponent(editPath)}`}
           download
-          className="btn-ghost py-1 px-2 text-xs flex-shrink-0"
+          className="btn-ghost py-1 px-2 text-xs shrink-0"
           title="Download file"
         >
           <Download size={13} />
         </a>
         <button
           onClick={save}
-          className="btn-primary py-1 px-3 text-xs flex-shrink-0"
+          className="btn-primary py-1 px-3 text-xs shrink-0"
           disabled={saving || !isDirty}
           title="Save (Ctrl+S / Cmd+S)"
         >

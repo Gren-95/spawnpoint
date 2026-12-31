@@ -56,6 +56,11 @@ async function main(): Promise<void> {
   app.use('/api', refuseForeignRequests);
   app.use(express.json({ limit: '50mb' }));
 
+  app.use((req, _res, next) => {
+    req.body ??= {}; // Express leaves it out when nothing was sent.
+    next();
+  });
+
   // Image proxy (public, browser loads images without session cookies)
   app.use('/api/image-proxy', imageProxyRouter);
 
@@ -93,8 +98,8 @@ async function main(): Promise<void> {
   // Serve frontend (no auth, the SPA handles the login UI)
   if (fs.existsSync(PUBLIC_DIR)) {
     app.use(express.static(PUBLIC_DIR));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+    app.get('/{*page}', (_req, res) => {
+      res.sendFile(path.join(PUBLIC_DIR, 'index.html'), { dotfiles: 'allow' });
     });
   }
 

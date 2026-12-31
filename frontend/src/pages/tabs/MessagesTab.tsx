@@ -152,7 +152,7 @@ function MessageCard({ msg, serverId, onUpdated, onDeleted }: {
               autoFocus
             />
           ) : (
-            <pre className="font-mono text-xs text-gray-300 whitespace-pre-wrap break-words">
+            <pre className="font-mono text-xs text-gray-300 whitespace-pre-wrap wrap-break-word">
               {msg.content}
             </pre>
           )}
@@ -173,7 +173,7 @@ function MessageCard({ msg, serverId, onUpdated, onDeleted }: {
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 flex-shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {!editing && (
             <button onClick={() => setEditing(true)} className="text-mc-muted hover:text-gray-300 p-1.5 transition-colors" title="Edit">
               <Pencil size={12} />
@@ -182,7 +182,7 @@ function MessageCard({ msg, serverId, onUpdated, onDeleted }: {
           <Switch label="Message enabled" checked={msg.enabled} onChange={toggle} />
           {confirmDelete ? (
             <div className="flex items-center gap-1">
-              <button onClick={remove} className="text-xs text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded border border-red-700/50 hover:bg-red-900/30 transition-colors">
+              <button onClick={remove} className="text-xs text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded-sm border border-red-700/50 hover:bg-red-900/30 transition-colors">
                 Delete
               </button>
               <button aria-label="Cancel" onClick={() => setConfirmDelete(false)} className="text-mc-muted hover:text-gray-300 p-1 transition-colors">
@@ -240,7 +240,7 @@ export default function MessagesTab({ serverId }: { serverId: string }) {
             <MessageSquare size={14} className="text-mc-green" />
             <h3 className="text-sm font-medium text-gray-200">Login Messages</h3>
             {joinMsgs.length > 0 && (
-              <span className="text-xs bg-mc-green/20 text-mc-green px-1.5 py-0.5 rounded ml-auto">{joinMsgs.length}</span>
+              <span className="text-xs bg-mc-green/20 text-mc-green px-1.5 py-0.5 rounded-sm ml-auto">{joinMsgs.length}</span>
             )}
           </div>
           <p className="text-xs text-mc-muted leading-relaxed">
@@ -265,7 +265,7 @@ export default function MessagesTab({ serverId }: { serverId: string }) {
             <Clock size={14} className="text-blue-400" />
             <h3 className="text-sm font-medium text-gray-200">Timed Messages</h3>
             {timedMsgs.length > 0 && (
-              <span className="text-xs bg-blue-900/30 text-blue-300 border border-blue-700/30 px-1.5 py-0.5 rounded ml-auto">{timedMsgs.length}</span>
+              <span className="text-xs bg-blue-900/30 text-blue-300 border border-blue-700/30 px-1.5 py-0.5 rounded-sm ml-auto">{timedMsgs.length}</span>
             )}
           </div>
           <p className="text-xs text-mc-muted leading-relaxed">

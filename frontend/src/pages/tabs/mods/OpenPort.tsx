@@ -33,7 +33,7 @@ export function OpenPort({ serverId, needed }: OpenPortProps) {
     <div className="space-y-2 rounded-lg border border-yellow-700/60 bg-yellow-900/20 px-3 py-2 text-sm text-gray-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="min-w-0 flex-1 basis-56">Needs {name}. Opens it to your whole network.</p>
-        <button type="button" className="btn-primary flex-shrink-0" disabled={state === 'saving'} onClick={open}>{state === 'saving' ? 'Opening…' : `Open port ${needed.port}`}</button>
+        <button type="button" className="btn-primary shrink-0" disabled={state === 'saving'} onClick={open}>{state === 'saving' ? 'Opening…' : `Open port ${needed.port}`}</button>
       </div>
       {error && <p role="alert" className="text-red-300">{error}. Change it in the mod's config, then add the new port in Settings.</p>}
     </div>

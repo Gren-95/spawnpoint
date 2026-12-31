@@ -105,8 +105,8 @@ export default function Dashboard() {
     <div className={`space-y-3 p-4 md:space-y-5 md:p-6 ${selectedIds ? 'max-md:pb-40' : ''}`}>
       {!dockerAvailable && (
         <div className="flex items-center gap-3 bg-red-900/20 border border-red-800/60 rounded-lg px-4 py-3 text-sm text-red-400">
-          <AlertTriangle size={15} className="flex-shrink-0" />
-          <p className="min-w-0 break-words">Can't reach Docker. Check that <code className="font-mono text-xs bg-red-900/30 px-1 rounded">/var/run/docker.sock</code> is mounted.</p>
+          <AlertTriangle size={15} className="shrink-0" />
+          <p className="min-w-0 wrap-break-word">Can't reach Docker. Check that <code className="font-mono text-xs bg-red-900/30 px-1 rounded-sm">/var/run/docker.sock</code> is mounted.</p>
         </div>
       )}
 
@@ -114,7 +114,7 @@ export default function Dashboard() {
 
       {/* Header */}
       <div className="flex flex-wrap items-center gap-2 md:justify-between md:gap-3">
-        <div className="max-md:order-[-2] max-md:min-w-0 max-md:flex-1">
+        <div className="max-md:-order-2 max-md:min-w-0 max-md:flex-1">
           <div className="mb-0.5 hidden text-xs font-mono uppercase tracking-widest text-mc-muted md:block">spawnpoint</div>
           <h1 className="flex flex-wrap items-center gap-x-3 text-2xl font-bold leading-tight text-gray-100">
             Dashboard
@@ -143,7 +143,7 @@ export default function Dashboard() {
               </div>
 
               {/* Layout toggle */}
-              <div className="flex items-center bg-mc-panel border border-mc-border rounded overflow-hidden">
+              <div className="flex items-center bg-mc-panel border border-mc-border rounded-sm overflow-hidden">
                 {([
                   { key: 'grid',    Icon: LayoutGrid,    title: 'Grid' },
                   { key: 'list',    Icon: List,           title: 'List' },
@@ -171,7 +171,7 @@ export default function Dashboard() {
               <ListChecks size={12} aria-hidden /> {selectedIds ? 'Done' : 'Select'}
             </button>
           )}
-          <button onClick={() => navigate('/servers/new')} className="btn-primary text-sm max-md:order-[-1]">
+          <button onClick={() => navigate('/servers/new')} className="btn-primary text-sm max-md:-order-1">
             <Plus size={14} aria-hidden /> Add<span className="hidden md:inline"> Server</span>
           </button>
           <BulkActions servers={selectedIds ? visibleServers.filter(({ id }) => selectedIds.has(id)) : servers} isSelecting={selectedIds !== null} />
@@ -196,7 +196,7 @@ export default function Dashboard() {
         <div className="flex items-center gap-2 max-md:overflow-x-auto max-md:scrollbar-none md:flex-wrap">
           <button
             onClick={() => setActiveTag(null)}
-            className={`flex-shrink-0 max-md:min-h-[44px] max-md:min-w-[44px] text-xs px-2.5 py-1 rounded-full border font-mono transition-colors ${!activeTag ? 'border-mc-green text-mc-green bg-mc-green/10' : 'border-mc-border text-mc-muted hover:border-gray-500'}`}
+            className={`shrink-0 max-md:min-h-[44px] max-md:min-w-[44px] text-xs px-2.5 py-1 rounded-full border font-mono transition-colors ${!activeTag ? 'border-mc-green text-mc-green bg-mc-green/10' : 'border-mc-border text-mc-muted hover:border-gray-500'}`}
           >
             all
           </button>
@@ -204,7 +204,7 @@ export default function Dashboard() {
             <button
               key={tag}
               onClick={() => setActiveTag(activeTag === tag ? null : tag)}
-              className="flex-shrink-0 text-xs px-2.5 py-1 rounded-full border font-mono transition-colors max-md:min-h-[44px] max-md:min-w-[44px]"
+              className="shrink-0 text-xs px-2.5 py-1 rounded-full border font-mono transition-colors max-md:min-h-[44px] max-md:min-w-[44px]"
               style={activeTag === tag
                 ? { borderColor: tagColor(tag), color: tagColor(tag), backgroundColor: tagColor(tag) + '22' }
                 : { borderColor: '#333333', color: '#888888' }}
@@ -265,7 +265,7 @@ function GridLayout({ servers, selection, now, onNavigate, onAdd }: { servers: S
                   </div>
                 )}
               </div>
-              <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
+              <div className="flex flex-col items-end gap-1.5 shrink-0">
                 <StatusBadge status={sv.runtime.status} />
                 {isRunning && sv.runtime.startedAt && (
                   <span className="text-xs text-mc-muted font-mono">↑ {fmtDuration(now - sv.runtime.startedAt)}</span>
@@ -415,7 +415,7 @@ function CompactLayout({ servers, selection, now, onNavigate }: { servers: SV[];
               </div>
             </div>
 
-            <div className="flex items-center gap-3 flex-shrink-0 text-xs font-mono text-mc-muted">
+            <div className="flex items-center gap-3 shrink-0 text-xs font-mono text-mc-muted">
               {isRunning ? (
                 <>
                   <span className={`hidden sm:inline ${sv.runtime.metrics.cpuPercent > 80 ? 'text-red-400' : sv.runtime.metrics.cpuPercent > 50 ? 'text-yellow-400' : 'text-gray-400'}`}>
@@ -474,7 +474,7 @@ function StatCard({ label, value, icon, accent, sub }: {
   const { icon: iconColor, bg } = ACCENT_STYLES[accent];
   return (
     <div className="card p-4 flex items-center gap-3">
-      <div className={`p-2 rounded-lg ${bg} ${iconColor} flex-shrink-0`}>{icon}</div>
+      <div className={`p-2 rounded-lg ${bg} ${iconColor} shrink-0`}>{icon}</div>
       <div className="min-w-0">
         <div className="text-xs text-mc-muted font-mono truncate">{label}</div>
         <div className="flex items-baseline gap-1.5">
@@ -498,7 +498,7 @@ function MiniMetric({ label, value, pct, color, extra }: {
   extra?: React.ReactNode;
 }) {
   return (
-    <div className="bg-mc-dark rounded p-2">
+    <div className="bg-mc-dark rounded-sm p-2">
       <div className="text-xs text-mc-muted font-mono mb-0.5">{label}</div>
       <div className="text-sm font-medium text-gray-200">{value}</div>
       {pct !== null ? (

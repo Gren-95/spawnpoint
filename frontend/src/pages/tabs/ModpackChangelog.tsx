@@ -27,7 +27,7 @@ export function ModpackChangelog({ serverId, versionId }: { serverId: string; ve
       {changelog.blocks.map(({ kind, depth, text }, i) => (
         kind === 'heading'
           ? <p key={i} className="pt-2 font-semibold text-gray-100">{text}</p>
-          : <p key={i} className="break-words" style={kind === 'item' ? { paddingLeft: `${depth + 1}rem` } : undefined}>{kind === 'item' && <span className="-ml-3 mr-1 text-mc-green">•</span>}{text}</p>
+          : <p key={i} className="wrap-break-word" style={kind === 'item' ? { paddingLeft: `${depth + 1}rem` } : undefined}>{kind === 'item' && <span className="-ml-3 mr-1 text-mc-green">•</span>}{text}</p>
       ))}
       <a href={changelog.pageUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 pt-2 text-mc-green hover:underline">
         Open the version's page <ExternalLink size={12} aria-hidden />

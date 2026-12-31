@@ -330,18 +330,18 @@ export default function ModsTab({ serverId }: { serverId: string }) {
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {/* Tab bar */}
-      <div className="flex flex-shrink-0 items-center gap-1 border-b border-mc-border bg-mc-panel/30 md:px-3">
+      <div className="flex shrink-0 items-center gap-1 border-b border-mc-border bg-mc-panel/30 md:px-3">
         <ScrollableTabs label="Mod sources" activeKey={view}>
         <button
           onClick={() => setView('installed')}
           aria-current={view === 'installed' || undefined}
-          className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
+          className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap shrink-0 -mb-px ${
             view === 'installed' ? 'border-mc-green text-mc-green bg-mc-green/5' : 'border-transparent text-mc-muted hover:text-gray-300'
           }`}
         >
           <Package size={12} />
           Installed
-          <span className={`min-w-[18px] text-center text-xs px-1 rounded ${view === 'installed' ? 'bg-mc-green/20 text-mc-green' : 'bg-mc-dark text-mc-muted'}`}>
+          <span className={`min-w-[18px] text-center text-xs px-1 rounded-sm ${view === 'installed' ? 'bg-mc-green/20 text-mc-green' : 'bg-mc-dark text-mc-muted'}`}>
             {mods.length}
           </span>
         </button>
@@ -349,7 +349,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
         <button
           onClick={() => openModrinth('suggested')}
           aria-current={view === 'suggested' || undefined}
-          className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
+          className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap shrink-0 -mb-px ${
             view === 'suggested' ? 'border-mc-green text-mc-green bg-mc-green/5' : 'border-transparent text-mc-muted hover:text-gray-300'
           }`}
         >
@@ -360,7 +360,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
         <button
           onClick={() => openModrinth('modrinth')}
           aria-current={view === 'modrinth' || undefined}
-          className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
+          className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap shrink-0 -mb-px ${
             view === 'modrinth' ? 'border-mc-green text-mc-green bg-mc-green/5' : 'border-transparent text-mc-muted hover:text-gray-300'
           }`}
         >
@@ -382,7 +382,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
           }}
           title={!cfEnabled ? 'Needs a CurseForge API key. Add it in Settings.' : undefined}
           aria-current={view === 'curseforge' || undefined}
-          className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
+          className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap shrink-0 -mb-px ${
             view === 'curseforge'
               ? 'border-mc-green text-mc-green bg-mc-green/5'
               : !cfEnabled
@@ -396,7 +396,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
         </button>
 
         </ScrollableTabs>
-        <div className="flex flex-shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           <input ref={fileRef} type="file" multiple accept=".jar,.zip" className="hidden" onChange={onUpload} />
           <button onClick={() => fileRef.current?.click()} aria-label="Upload .jar or .zip" className="btn-ghost text-xs" disabled={uploading}>
             {uploading ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
@@ -429,7 +429,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
               return (
                 <div className="border border-orange-700/40 bg-orange-900/15 rounded-lg overflow-hidden">
                   <div className="flex items-center gap-2 px-3 py-2.5 border-b border-orange-700/30">
-                    <AlertTriangle size={13} className="text-orange-400 flex-shrink-0" />
+                    <AlertTriangle size={13} className="text-orange-400 shrink-0" />
                     <span className="text-sm font-medium text-orange-300">
                       {needsDownload.length} mod{needsDownload.length !== 1 ? 's' : ''} require manual download
                     </span>
@@ -438,7 +438,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                       <button
                         onClick={() => needsDownload.filter((m) => !autoInstalling.get(m.projectId)).forEach((mod) => autoInstall(mod))}
                         disabled={needsDownload.every((m) => autoInstalling.get(m.projectId) === 'done' || autoInstalling.get(m.projectId) === 'loading')}
-                        className="text-xs px-2 py-1 rounded text-mc-green hover:bg-mc-green/10 border border-mc-green/30 hover:border-mc-green/50 flex items-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="text-xs px-2 py-1 rounded-sm text-mc-green hover:bg-mc-green/10 border border-mc-green/30 hover:border-mc-green/50 flex items-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                         title="Auto-install all via Modrinth"
                       >
                         <Download size={11} />
@@ -459,9 +459,9 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                       const status = autoInstalling.get(mod.projectId);
                       return (
                         <div key={mod.projectId} className="flex items-center gap-3 px-3 py-2">
-                          <Package size={13} className={`flex-shrink-0 ${status === 'done' ? 'text-mc-green/60' : 'text-orange-400/60'}`} />
+                          <Package size={13} className={`shrink-0 ${status === 'done' ? 'text-mc-green/60' : 'text-orange-400/60'}`} />
                           <span className="text-sm text-gray-300 flex-1 min-w-0 truncate">{mod.name}</span>
-                          <div className="flex items-center gap-1.5 flex-shrink-0">
+                          <div className="flex items-center gap-1.5 shrink-0">
                             {status === 'done' ? (
                               <span className="text-xs text-mc-green font-mono">Installed</span>
                             ) : status === 'notfound' ? (
@@ -471,7 +471,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                                   href={`https://www.curseforge.com/minecraft/mc-mods/${mod.slug}/files/${mod.fileId}`}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="text-xs px-2 py-1 rounded text-orange-300 hover:bg-orange-500/15 border border-orange-700/50 hover:border-orange-600/60 flex items-center gap-1 transition-colors"
+                                  className="text-xs px-2 py-1 rounded-sm text-orange-300 hover:bg-orange-500/15 border border-orange-700/50 hover:border-orange-600/60 flex items-center gap-1 transition-colors"
                                 >
                                   <ExternalLink size={11} />
                                   Download
@@ -482,7 +482,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                                 <span className="text-xs text-red-400 font-mono">Failed</span>
                                 <button
                                   onClick={() => autoInstall(mod)}
-                                  className="text-xs px-2 py-1 rounded text-mc-muted hover:text-gray-200 border border-mc-border flex items-center gap-1 transition-colors"
+                                  className="text-xs px-2 py-1 rounded-sm text-mc-muted hover:text-gray-200 border border-mc-border flex items-center gap-1 transition-colors"
                                 >
                                   Retry
                                 </button>
@@ -495,7 +495,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                             ) : (
                               <button
                                 onClick={() => autoInstall(mod)}
-                                className="text-xs px-2 py-1 rounded text-mc-green hover:bg-mc-green/10 border border-mc-green/30 hover:border-mc-green/50 flex items-center gap-1 transition-colors"
+                                className="text-xs px-2 py-1 rounded-sm text-mc-green hover:bg-mc-green/10 border border-mc-green/30 hover:border-mc-green/50 flex items-center gap-1 transition-colors"
                               >
                                 <Download size={11} />
                                 Install
@@ -527,13 +527,13 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() => notFound.forEach((mod) => window.open(`https://www.curseforge.com/minecraft/mc-mods/${mod.slug}/files/${mod.fileId}`, '_blank'))}
-                              className="text-xs px-2 py-1 rounded text-orange-300 hover:bg-orange-500/15 border border-orange-700/50 hover:border-orange-600/60 flex items-center gap-1 transition-colors"
+                              className="text-xs px-2 py-1 rounded-sm text-orange-300 hover:bg-orange-500/15 border border-orange-700/50 hover:border-orange-600/60 flex items-center gap-1 transition-colors"
                             >
                               <ExternalLink size={11} />
                               Open All Download Pages
                             </button>
                             <span className="text-xs text-mc-muted">or</span>
-                            <label className="text-xs px-2 py-1 rounded text-mc-muted hover:text-gray-200 border border-mc-border hover:border-mc-border/80 flex items-center gap-1 transition-colors cursor-pointer">
+                            <label className="text-xs px-2 py-1 rounded-sm text-mc-muted hover:text-gray-200 border border-mc-border hover:border-mc-border/80 flex items-center gap-1 transition-colors cursor-pointer">
                               <Upload size={11} />
                               Browse Files
                               <input type="file" multiple accept=".jar,.zip" className="hidden" onChange={onUpload} />
@@ -549,13 +549,13 @@ export default function ModsTab({ serverId }: { serverId: string }) {
 
             {mods.length > 0 && (
               <div className="flex items-center gap-2 bg-mc-dark border border-mc-border rounded-lg px-3 py-2">
-                <Search size={13} className="text-mc-muted flex-shrink-0" />
+                <Search size={13} className="text-mc-muted shrink-0" />
                 <input
                   type="text"
                   placeholder="Filter installed mods…"
                   value={localSearch}
                   onChange={(e) => setLocalSearch(e.target.value)}
-                  className="bg-transparent text-sm text-gray-300 placeholder-mc-muted outline-none flex-1"
+                  className="bg-transparent text-sm text-gray-300 placeholder-mc-muted outline-hidden flex-1"
                 />
                 {localSearch && (
                   <span className="text-xs text-mc-muted">{filteredMods.length}/{mods.length}</span>
@@ -592,7 +592,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                       <tr key={mod.path} className="border-b border-mc-border/40 hover:bg-mc-panel/40 transition-colors">
                         <td className="px-4 py-2.5">
                           <div className="flex items-center gap-2">
-                            <Package size={13} className="text-mc-muted flex-shrink-0" />
+                            <Package size={13} className="text-mc-muted shrink-0" />
                             <span className="font-mono text-xs text-gray-200 md:max-w-64 md:truncate">{mod.name}</span>
                           </div>
                         </td>
@@ -606,7 +606,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                         <td className="px-4 py-2.5 text-right">
                           {confirmRemovePath === mod.path ? (
                             <div className="flex items-center gap-1 justify-end">
-                              <button onClick={() => remove(mod)} className="text-xs text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded border border-red-700/50 hover:bg-red-900/30 transition-colors">
+                              <button onClick={() => remove(mod)} className="text-xs text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded-sm border border-red-700/50 hover:bg-red-900/30 transition-colors">
                                 Remove?
                               </button>
                               <button aria-label="Cancel" onClick={() => setConfirmRemovePath(null)} className="p-1 text-mc-muted hover:text-gray-300 transition-colors">
@@ -616,7 +616,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                           ) : (
                             <button
                               onClick={() => remove(mod)}
-                              className="p-1 rounded hover:bg-red-900/30 text-mc-muted hover:text-red-400 transition-colors"
+                              className="p-1 rounded-sm hover:bg-red-900/30 text-mc-muted hover:text-red-400 transition-colors"
                               title="Remove mod"
                             >
                               <Trash2 size={13} />
@@ -635,7 +635,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
         {/* Modrinth browser */}
         {notice && (
           <div className="flex items-start gap-3 rounded-lg border border-mc-border bg-mc-panel px-4 py-3 text-sm text-gray-300">
-            <AlertTriangle size={16} className="mt-0.5 flex-shrink-0 text-yellow-400" aria-hidden />
+            <AlertTriangle size={16} className="mt-0.5 shrink-0 text-yellow-400" aria-hidden />
             <p>{notice}</p>
           </div>
         )}

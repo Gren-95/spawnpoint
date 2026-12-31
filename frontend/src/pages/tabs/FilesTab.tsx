@@ -323,12 +323,12 @@ export default function FilesTab({ serverId }: { serverId: string }) {
       <div className="flex items-center gap-2 px-3 py-2 border-b border-mc-border bg-mc-panel flex-wrap gap-y-1">
         {/* Breadcrumbs */}
         <div className="flex items-center gap-1 text-sm flex-1 min-w-0 overflow-hidden">
-          <button onClick={() => loadDir('')} className="text-mc-green hover:underline flex-shrink-0 text-xs">
+          <button onClick={() => loadDir('')} className="text-mc-green hover:underline shrink-0 text-xs">
             root
           </button>
           {breadcrumbs.map((crumb, i) => (
             <span key={i} className="flex items-center gap-1 min-w-0">
-              <ChevronRight size={12} className="text-mc-muted flex-shrink-0" />
+              <ChevronRight size={12} className="text-mc-muted shrink-0" />
               <button
                 onClick={() => loadDir(breadcrumbs.slice(0, i + 1).join('/'))}
                 className="text-mc-green hover:underline truncate text-xs max-w-28"
@@ -339,7 +339,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
           ))}
         </div>
 
-        <div className="flex items-center gap-1 flex-shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
           <button onClick={() => loadDir(dirPath)} className="btn-ghost p-1.5" title="Refresh">
             <RefreshCw size={13} />
           </button>
@@ -370,7 +370,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
               <ChevronDown size={10} className="text-mc-muted" />
             </button>
             {uploadMenuOpen && (
-              <div className="touch-rows absolute right-0 top-full mt-1 z-30 bg-mc-panel border border-mc-border rounded shadow-lg py-1 min-w-[130px]">
+              <div className="touch-rows absolute right-0 top-full mt-1 z-30 bg-mc-panel border border-mc-border rounded-sm shadow-lg py-1 min-w-[130px]">
                 <button
                   onClick={() => { setUploadMenuOpen(false); fileInputRef.current?.click(); }}
                   className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 transition-colors"
@@ -390,13 +390,13 @@ export default function FilesTab({ serverId }: { serverId: string }) {
       </div>
 
       {dirError && (
-        <div className="mx-3 mt-2 text-red-400 text-xs bg-red-900/20 border border-red-800 rounded px-2 py-1 flex items-center justify-between">
+        <div className="mx-3 mt-2 text-red-400 text-xs bg-red-900/20 border border-red-800 rounded-sm px-2 py-1 flex items-center justify-between">
           <span>{dirError}</span>
           <button aria-label="Close" onClick={() => setDirError('')} className="ml-2 text-red-400 hover:text-red-300"><X size={11} /></button>
         </div>
       )}
       {uploadToast && (
-        <div className="mx-3 mt-2 text-mc-green text-xs bg-mc-green/10 border border-mc-green/30 rounded px-2 py-1">
+        <div className="mx-3 mt-2 text-mc-green text-xs bg-mc-green/10 border border-mc-green/30 rounded-sm px-2 py-1">
           {uploadToast}
         </div>
       )}
@@ -449,16 +449,16 @@ export default function FilesTab({ serverId }: { serverId: string }) {
           <div className="bg-mc-panel border border-mc-border rounded-lg shadow-xl w-full max-w-sm mx-4 p-5" onClick={(e) => e.stopPropagation()}>
             {/* Header */}
             <div className="flex items-start gap-3 mb-5">
-              {actionEntry.isDir ? <Folder size={18} className="mt-0.5 flex-shrink-0 text-yellow-400" /> : <FileText size={18} className={`mt-0.5 flex-shrink-0 ${isZip(actionEntry.name) ? 'text-orange-400' : isTextFile(actionEntry.name) ? 'text-mc-green' : 'text-mc-muted'}`} />}
+              {actionEntry.isDir ? <Folder size={18} className="mt-0.5 shrink-0 text-yellow-400" /> : <FileText size={18} className={`mt-0.5 shrink-0 ${isZip(actionEntry.name) ? 'text-orange-400' : isTextFile(actionEntry.name) ? 'text-mc-green' : 'text-mc-muted'}`} />}
               <div className="flex-1 min-w-0">
                 <div className="font-mono text-sm text-gray-100 break-all">{actionEntry.name}</div>
                 <div className="text-xs text-mc-muted mt-0.5">{actionEntry.isDir ? 'Folder' : fmtSize(actionEntry.size)} · {fmtDate(actionEntry.mtime)}</div>
               </div>
-              <button onClick={closeModal} aria-label="Close" className="-m-4 flex-shrink-0 p-4 text-mc-muted hover:text-gray-300"><X size={14} /></button>
+              <button onClick={closeModal} aria-label="Close" className="-m-4 shrink-0 p-4 text-mc-muted hover:text-gray-300"><X size={14} /></button>
             </div>
 
             {actionError && (
-              <div className="mb-3 text-xs text-red-400 bg-red-900/20 border border-red-800 rounded px-2 py-1.5">{actionError}</div>
+              <div className="mb-3 text-xs text-red-400 bg-red-900/20 border border-red-800 rounded-sm px-2 py-1.5">{actionError}</div>
             )}
 
             {/* Rename inline */}
@@ -549,12 +549,12 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                 <tr className="border-b border-mc-border/40 bg-mc-green/5">
                   <td className="px-4 py-2 flex items-center gap-2" colSpan={4}>
                     {creating === 'folder'
-                      ? <Folder size={14} className="text-yellow-400 flex-shrink-0" />
-                      : <FileText size={14} className="text-mc-muted flex-shrink-0" />
+                      ? <Folder size={14} className="text-yellow-400 shrink-0" />
+                      : <FileText size={14} className="text-mc-muted shrink-0" />
                     }
                     <input
                       ref={createInputRef}
-                      className="bg-transparent border-b border-mc-green outline-none text-sm text-gray-100 flex-1"
+                      className="bg-transparent border-b border-mc-green outline-hidden text-sm text-gray-100 flex-1"
                       placeholder={creating === 'folder' ? 'folder-name' : 'filename.txt'}
                       value={createName}
                       onChange={(e) => setCreateName(e.target.value)}
@@ -575,7 +575,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                   onClick={() => loadDir(breadcrumbs.slice(0, -1).join('/'))}
                 >
                   <td className="px-4 py-2 flex items-center gap-2 text-mc-muted">
-                    <Folder size={14} className="flex-shrink-0" />
+                    <Folder size={14} className="shrink-0" />
                     <span>..</span>
                   </td>
                   <td className="hidden sm:table-cell" />
@@ -602,12 +602,12 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                     {renamingPath === entry.path ? (
                       <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                         {entry.isDir
-                          ? <Folder size={14} className="text-yellow-400 flex-shrink-0" />
-                          : <FileText size={14} className="text-mc-muted flex-shrink-0" />
+                          ? <Folder size={14} className="text-yellow-400 shrink-0" />
+                          : <FileText size={14} className="text-mc-muted shrink-0" />
                         }
                         <input
                           ref={rowRenameRef}
-                          className="bg-transparent border-b border-mc-green outline-none text-sm text-gray-100 flex-1"
+                          className="bg-transparent border-b border-mc-green outline-hidden text-sm text-gray-100 flex-1"
                           value={rowRenameValue}
                           onChange={(e) => setRowRenameValue(e.target.value)}
                           onKeyDown={(e) => {
@@ -620,8 +620,8 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                     ) : (
                       <div className="flex items-center gap-2">
                         {entry.isDir
-                          ? <Folder size={14} className="text-yellow-400 flex-shrink-0" />
-                          : <FileText size={14} className={`flex-shrink-0 ${isZip(entry.name) ? 'text-orange-400' : isTextFile(entry.name) ? 'text-mc-muted' : 'text-slate-500'}`} />
+                          ? <Folder size={14} className="text-yellow-400 shrink-0" />
+                          : <FileText size={14} className={`shrink-0 ${isZip(entry.name) ? 'text-orange-400' : isTextFile(entry.name) ? 'text-mc-muted' : 'text-slate-500'}`} />
                         }
                         <span className="truncate">{entry.name}</span>
                       </div>
@@ -642,7 +642,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                     <div className="hidden items-center justify-end gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 md:flex">
                       <button
                         onClick={(e) => { e.stopPropagation(); setRenamingPath(entry.path); setRowRenameValue(entry.name); }}
-                        className="p-1.5 rounded hover:bg-mc-border text-mc-muted hover:text-gray-300"
+                        className="p-1.5 rounded-sm hover:bg-mc-border text-mc-muted hover:text-gray-300"
                         title="Rename"
                       >
                         <FilePen size={13} />
@@ -650,7 +650,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                       <a
                         href={`/api/servers/${serverId}/files/download?path=${encodeURIComponent(entry.path)}`}
                         download
-                        className="p-1.5 rounded hover:bg-mc-border text-mc-muted hover:text-gray-300"
+                        className="p-1.5 rounded-sm hover:bg-mc-border text-mc-muted hover:text-gray-300"
                         title={entry.isDir ? 'Download as .zip' : 'Download'}
                         onClick={(e) => e.stopPropagation()}
                       >
@@ -660,7 +660,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                         <>
                           <button
                             onClick={(e) => rowDelete(entry, e)}
-                            className="text-xs text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded border border-red-700/50 hover:bg-red-900/30 transition-colors"
+                            className="text-xs text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded-sm border border-red-700/50 hover:bg-red-900/30 transition-colors"
                           >
                             Delete?
                           </button>
@@ -674,7 +674,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                       ) : (
                         <button
                           onClick={(e) => rowDelete(entry, e)}
-                          className="p-1.5 rounded hover:bg-red-900/30 text-mc-muted hover:text-red-400"
+                          className="p-1.5 rounded-sm hover:bg-red-900/30 text-mc-muted hover:text-red-400"
                           title="Delete"
                         >
                           <Trash2 size={13} />

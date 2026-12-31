@@ -21,7 +21,7 @@ function timeAgo(ts: string): string {
   }
 }
 
-const ITEM_BUTTON = 'flex items-center justify-center rounded p-1 text-mc-muted transition-colors max-md:h-11 max-md:w-11';
+const ITEM_BUTTON = 'flex items-center justify-center rounded-sm p-1 text-mc-muted transition-colors max-md:h-11 max-md:w-11';
 
 function NotifItem({ notif, onDelete, onOpenServer }: { notif: JobNotification; onDelete: () => void; onOpenServer: () => void }) {
   const navigate = useNavigate();
@@ -29,8 +29,8 @@ function NotifItem({ notif, onDelete, onOpenServer }: { notif: JobNotification; 
   const isDone = notif.status === 'done';
 
   return (
-    <div className="flex items-start gap-2.5 px-3 py-2.5 hover:bg-white/5 rounded transition-colors group">
-      <div className="flex-shrink-0 mt-0.5">
+    <div className="flex items-start gap-2.5 px-3 py-2.5 hover:bg-white/5 rounded-sm transition-colors group">
+      <div className="shrink-0 mt-0.5">
         {isDone
           ? <CheckCircle2 size={13} className="text-green-400" />
           : <AlertCircle size={13} className="text-red-400" />
@@ -45,7 +45,7 @@ function NotifItem({ notif, onDelete, onOpenServer }: { notif: JobNotification; 
         <div className="text-xs text-mc-muted mt-0.5">{timeAgo(notif.timestamp)}</div>
       </div>
 
-      <div className="flex items-center gap-0.5 flex-shrink-0 transition-opacity max-md:-my-2 md:opacity-0 md:focus-within:opacity-100 md:group-hover:opacity-100">
+      <div className="flex items-center gap-0.5 shrink-0 transition-opacity max-md:-my-2 md:opacity-0 md:focus-within:opacity-100 md:group-hover:opacity-100">
         {isDone && sid && (
           <button
             onClick={() => { navigate(`/servers/${sid}`); onOpenServer(); }}
@@ -69,7 +69,7 @@ function NotifItem({ notif, onDelete, onOpenServer }: { notif: JobNotification; 
 
 interface Props {
   isOpen: boolean;
-  toggle: RefObject<HTMLButtonElement>; // The button that opens and closes this panel.
+  toggle: RefObject<HTMLButtonElement | null>; // The button that opens and closes this panel.
   onClose: () => void;
   onOpenServer: () => void;
 }

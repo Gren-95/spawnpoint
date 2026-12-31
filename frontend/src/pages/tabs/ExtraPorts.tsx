@@ -26,7 +26,7 @@ export function ExtraPorts({ ports, onChange }: ExtraPortsProps) {
         <div key={index} className="flex items-center gap-2">
           <div className="min-w-0 flex-1"><NumberInput label={`extra port ${index + 1}`} min={1} max={65535} value={port} onChange={(value) => change(index, { port: value })} /></div>
           <Select label={`Type of extra port ${index + 1}`} className="input w-24" value={protocol} options={PROTOCOLS} onChange={(value) => change(index, { protocol: value })} />
-          <button type="button" className="btn-ghost flex-shrink-0 px-2" aria-label={`Remove port ${port}`} onClick={() => onChange(ports.filter((_, i) => i !== index))}><X size={13} aria-hidden /></button>
+          <button type="button" className="btn-ghost shrink-0 px-2" aria-label={`Remove port ${port}`} onClick={() => onChange(ports.filter((_, i) => i !== index))}><X size={13} aria-hidden /></button>
         </div>
       ))}
       <button type="button" className="btn-ghost flex items-center gap-2 text-sm" onClick={add}><Plus size={13} aria-hidden /> Add port</button>

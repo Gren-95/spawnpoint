@@ -66,9 +66,9 @@ export function ModResults({
           return (
             <div key={id} className={`card p-3.5 flex flex-wrap items-start gap-3 transition-colors md:flex-nowrap ${isInstalled ? 'border-mc-green/30 bg-mc-green/5' : 'hover:bg-mc-panel/40'}`}>
               {getIcon(hit) ? (
-                <img src={imgProxy(getIcon(hit))} alt="" className="w-10 h-10 rounded-lg flex-shrink-0 object-cover" />
+                <img src={imgProxy(getIcon(hit))} alt="" className="w-10 h-10 rounded-lg shrink-0 object-cover" />
               ) : (
-                <div className="w-10 h-10 rounded-lg bg-mc-dark border border-mc-border flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-mc-dark border border-mc-border flex items-center justify-center shrink-0">
                   <Package size={18} className="text-mc-muted" />
                 </div>
               )}
@@ -76,12 +76,12 @@ export function ModResults({
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-medium text-sm text-gray-200">{getTitle(hit)}</span>
                   {isInstalled && (
-                    <span className="text-xs bg-mc-green/20 text-mc-green border border-mc-green/30 px-1.5 py-0.5 rounded">
+                    <span className="text-xs bg-mc-green/20 text-mc-green border border-mc-green/30 px-1.5 py-0.5 rounded-sm">
                       ✓ Installed
                     </span>
                   )}
                   {getNeedsPlayers?.(hit) && (
-                    <span className="rounded border border-yellow-700/60 bg-yellow-900/20 px-1.5 py-0.5 text-xs text-yellow-300">Players need it too</span>
+                    <span className="rounded-sm border border-yellow-700/60 bg-yellow-900/20 px-1.5 py-0.5 text-xs text-yellow-300">Players need it too</span>
                   )}
                 </div>
                 <p className="text-xs text-mc-muted mt-0.5 line-clamp-2">{getDesc(hit)}</p>
@@ -92,7 +92,7 @@ export function ModResults({
                   </span>
                 </div>
               </div>
-              <div className="flex flex-shrink-0 items-center justify-end gap-1.5 max-md:w-full">
+              <div className="flex shrink-0 items-center justify-end gap-1.5 max-md:w-full">
                 <a href={getLinkHref(hit)} target="_blank" rel="noreferrer" className="btn-ghost p-1.5 text-xs" title="View page">
                   <ExternalLink size={13} />
                 </a>
@@ -111,7 +111,7 @@ export function ModResults({
                       : <><Download size={12} /> Install</>}
                   </button>
                 ) : (
-                  <a href={getLinkHref(hit)} target="_blank" rel="noreferrer" className="text-xs px-3 py-1.5 rounded btn-ghost flex items-center gap-1.5" title="Third-party download disabled by author">
+                  <a href={getLinkHref(hit)} target="_blank" rel="noreferrer" className="text-xs px-3 py-1.5 rounded-sm btn-ghost flex items-center gap-1.5" title="Third-party download disabled by author">
                     <ExternalLink size={12} /> CurseForge
                   </a>
                 )}

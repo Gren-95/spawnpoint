@@ -1,4 +1,5 @@
-import { Router, Request, Response, NextFunction } from 'express';
+import { Router, Response, NextFunction } from 'express';
+import type { Request } from '../types/Request';
 import { getServer } from '../models/Server';
 import { cfEnabled, cfGet } from '../services/CurseForgeClient';
 import { assertNotBusy } from '../utils/serverLock';

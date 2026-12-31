@@ -69,7 +69,7 @@ function CopyButton({ text }: { text: string }) {
   return (
     <button
       onClick={copy}
-      className="p-1 rounded hover:bg-mc-border text-mc-muted hover:text-gray-300 transition-colors flex-shrink-0"
+      className="p-1 rounded-sm hover:bg-mc-border text-mc-muted hover:text-gray-300 transition-colors shrink-0"
       title="Copy path"
     >
       {copied ? <Check size={12} className="text-mc-green" /> : <Copy size={12} />}
@@ -82,7 +82,7 @@ function PathRow({ label, path, note }: { label: string; path: string; note?: st
     <div className="space-y-1">
       <div className="text-xs font-medium text-gray-400">{label}</div>
       <div className="flex items-center gap-2 bg-mc-dark border border-mc-border rounded-lg px-3 py-2">
-        <FolderOpen size={13} className="text-mc-muted flex-shrink-0" />
+        <FolderOpen size={13} className="text-mc-muted shrink-0" />
         <span className="font-mono text-xs text-gray-200 flex-1 break-all">{path}</span>
         <CopyButton text={path} />
       </div>
@@ -102,10 +102,10 @@ function WorldDirsCard({ serverId, worldDirs }: { serverId: string; worldDirs: s
   return (
     <div className="card border-l-2 border-blue-500 p-3 space-y-2.5">
       <div className="flex items-center gap-2">
-        <Globe size={13} className="text-blue-400 flex-shrink-0" />
+        <Globe size={13} className="text-blue-400 shrink-0" />
         <span className="text-xs font-medium text-gray-300">World save locations</span>
         {modDirs.length > 0 && (
-          <span className="ml-auto text-xs text-yellow-500/80 bg-yellow-900/20 border border-yellow-700/30 px-1.5 py-0.5 rounded">
+          <span className="ml-auto text-xs text-yellow-500/80 bg-yellow-900/20 border border-yellow-700/30 px-1.5 py-0.5 rounded-sm">
             {modDirs.length} mod dim{modDirs.length !== 1 ? 's' : ''}
           </span>
         )}
@@ -115,10 +115,10 @@ function WorldDirsCard({ serverId, worldDirs }: { serverId: string; worldDirs: s
           const isMod = !standard.has(d);
           return (
             <div key={d} className="flex items-center gap-2 group">
-              <span className={`flex-shrink-0 text-xs ${isMod ? 'text-yellow-400' : 'text-blue-400'}`}>
+              <span className={`shrink-0 text-xs ${isMod ? 'text-yellow-400' : 'text-blue-400'}`}>
                 {isMod ? <Package size={11} /> : <Globe size={11} />}
               </span>
-              <code className="flex-1 font-mono text-xs text-gray-300 bg-mc-dark border border-mc-border rounded px-2 py-1 truncate min-w-0">
+              <code className="flex-1 font-mono text-xs text-gray-300 bg-mc-dark border border-mc-border rounded-sm px-2 py-1 truncate min-w-0">
                 {hostDir ? `${hostDir}/${d}` : d}
               </code>
               {hostDir && <CopyButton text={`${hostDir}/${d}`} />}
@@ -180,7 +180,7 @@ function SaveLocationsModal({ serverId, worldDirs, onClose }: {
                   {standardFound.map((dir) => (
                     <div key={dir} className="border border-mc-border rounded-lg overflow-hidden">
                       <div className="flex items-center gap-2 px-3 py-2 bg-mc-dark border-b border-mc-border">
-                        <Globe size={12} className="text-mc-green flex-shrink-0" />
+                        <Globe size={12} className="text-mc-green shrink-0" />
                         <span className="text-xs font-semibold text-gray-300">{dir}/</span>
                       </div>
                       <div className="px-3 py-2.5 space-y-2">
@@ -199,7 +199,7 @@ function SaveLocationsModal({ serverId, worldDirs, onClose }: {
                   {modDirs.map((dir) => (
                     <div key={dir} className="border border-yellow-700/40 rounded-lg overflow-hidden">
                       <div className="flex items-center gap-2 px-3 py-2 bg-yellow-900/10 border-b border-yellow-700/30">
-                        <Package size={12} className="text-yellow-400 flex-shrink-0" />
+                        <Package size={12} className="text-yellow-400 shrink-0" />
                         <span className="text-xs font-semibold text-gray-300">{dir}/</span>
                         <span className="ml-auto text-xs text-yellow-500/70">mod dimension</span>
                       </div>
@@ -394,7 +394,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
       {/* In-progress banner */}
       {backingUp && (
         <div className="flex items-center gap-2.5 bg-mc-green/10 border border-mc-green/30 rounded-lg px-4 py-3 text-sm text-mc-green">
-          <Loader2 size={14} className="animate-spin flex-shrink-0" />
+          <Loader2 size={14} className="animate-spin shrink-0" />
           <span>Auto-backup in progress…</span>
         </div>
       )}
@@ -404,7 +404,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
       )}
       {successToast && (
         <div className="flex items-center gap-2 bg-mc-green/10 border border-mc-green/30 rounded-lg px-3 py-2 text-sm text-mc-green">
-          <CheckCircle2 size={14} className="flex-shrink-0" />
+          <CheckCircle2 size={14} className="shrink-0" />
           {successToast}
         </div>
       )}
@@ -430,14 +430,14 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
         {schedule.backupEnabled && (
           <div className="space-y-2.5 pt-2 border-t border-mc-border/40">
             <div className="flex items-center gap-3">
-              <label className="text-xs text-mc-muted w-20 flex-shrink-0">Interval</label>
+              <label className="text-xs text-mc-muted w-20 shrink-0">Interval</label>
               <Select
                 label="Backup interval" className="input text-xs py-1.5" value={schedule.backupIntervalHours} options={INTERVAL_OPTIONS}
                 onChange={hours => saveSchedule({ backupIntervalHours: hours })}
               />
             </div>
             <div className="flex items-center gap-3">
-              <label className="text-xs text-mc-muted w-20 flex-shrink-0">Keep last</label>
+              <label className="text-xs text-mc-muted w-20 shrink-0">Keep last</label>
               <Select
                 label="Backups to keep" className="input text-xs py-1.5" value={schedule.backupRetainCount} options={RETAIN_OPTIONS}
                 onChange={count => saveSchedule({ backupRetainCount: count })}
@@ -485,7 +485,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
                 : 'border-mc-border text-mc-muted hover:border-gray-500'
             }`}
           >
-            <Globe size={15} className="flex-shrink-0" />
+            <Globe size={15} className="shrink-0" />
             <div className="text-left">
               <div className="font-medium text-xs">World save</div>
               <div className="text-xs opacity-60">World data only · fast</div>
@@ -499,7 +499,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
                 : 'border-mc-border text-mc-muted hover:border-gray-500'
             }`}
           >
-            <HardDrive size={15} className="flex-shrink-0" />
+            <HardDrive size={15} className="shrink-0" />
             <div className="text-left">
               <div className="font-medium text-xs">Full backup</div>
               <div className="text-xs opacity-60">Everything · slower</div>
@@ -585,7 +585,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
                     <div className="flex items-center gap-0.5 justify-end">
                       {confirmRestoreId === b.id ? (
                         <>
-                          <button onClick={() => restore(b)} className="text-xs text-yellow-400 hover:text-yellow-300 px-1.5 py-0.5 rounded border border-yellow-700/50 hover:bg-yellow-900/30 transition-colors whitespace-nowrap">
+                          <button onClick={() => restore(b)} className="text-xs text-yellow-400 hover:text-yellow-300 px-1.5 py-0.5 rounded-sm border border-yellow-700/50 hover:bg-yellow-900/30 transition-colors whitespace-nowrap">
                             Restore?
                           </button>
                           <button aria-label="Cancel" onClick={() => setConfirmRestoreId(null)} className="p-1 text-mc-muted hover:text-gray-300 transition-colors">
@@ -594,7 +594,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
                         </>
                       ) : confirmDeleteId === b.id ? (
                         <>
-                          <button onClick={() => remove(b.id)} className="text-xs text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded border border-red-700/50 hover:bg-red-900/30 transition-colors whitespace-nowrap">
+                          <button onClick={() => remove(b.id)} className="text-xs text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded-sm border border-red-700/50 hover:bg-red-900/30 transition-colors whitespace-nowrap">
                             Delete?
                           </button>
                           <button aria-label="Cancel" onClick={() => setConfirmDeleteId(null)} className="p-1 text-mc-muted hover:text-gray-300 transition-colors">
@@ -606,7 +606,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
                           <a
                             href={`/api/servers/${serverId}/backups/${b.id}/download`}
                             download
-                            className="icon-link p-1.5 rounded hover:bg-mc-border text-mc-muted hover:text-gray-300 transition-colors"
+                            className="icon-link p-1.5 rounded-sm hover:bg-mc-border text-mc-muted hover:text-gray-300 transition-colors"
                             title="Download"
                           >
                             <Download size={13} />
@@ -614,14 +614,14 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
                           <button
                             onClick={() => restore(b)}
                             disabled={isBusy}
-                            className="p-1.5 rounded hover:bg-yellow-900/30 text-mc-muted hover:text-yellow-400 disabled:opacity-40 transition-colors"
+                            className="p-1.5 rounded-sm hover:bg-yellow-900/30 text-mc-muted hover:text-yellow-400 disabled:opacity-40 transition-colors"
                             title="Restore"
                           >
                             <RotateCw size={13} />
                           </button>
                           <button
                             onClick={() => remove(b.id)}
-                            className="p-1.5 rounded hover:bg-red-900/30 text-mc-muted hover:text-red-400 transition-colors"
+                            className="p-1.5 rounded-sm hover:bg-red-900/30 text-mc-muted hover:text-red-400 transition-colors"
                             title="Delete"
                           >
                             <Trash2 size={13} />

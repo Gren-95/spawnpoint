@@ -30,7 +30,7 @@ export default function Layout() {
       {/* Main content */}
       <main className="flex min-w-0 flex-1 flex-col">
         {/* Mobile top bar */}
-        <div className="flex flex-shrink-0 items-center gap-1 border-b border-mc-border bg-mc-panel px-1 md:hidden">
+        <div className="flex shrink-0 items-center gap-1 border-b border-mc-border bg-mc-panel px-1 md:hidden">
           <button onClick={() => setSidebarOpen(true)} aria-label="Open menu" className="flex h-11 w-11 items-center justify-center text-gray-300 hover:text-white">
             <Menu size={20} aria-hidden />
           </button>

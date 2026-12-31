@@ -49,7 +49,7 @@ function JobItem({ job, onDismiss }: { job: JobRecord; onDismiss: () => void }) 
       ${isActive ? 'bg-mc-panel border-mc-border' : ''}
     `}>
       {/* Icon */}
-      <div className="flex-shrink-0 mt-0.5">
+      <div className="shrink-0 mt-0.5">
         {isActive && <Loader2 size={15} className="text-mc-green animate-spin" />}
         {isDone && <CheckCircle2 size={15} className="text-green-400" />}
         {isFailed && <AlertCircle size={15} className="text-red-400" />}
@@ -78,11 +78,11 @@ function JobItem({ job, onDismiss }: { job: JobRecord; onDismiss: () => void }) 
       </div>
 
       {/* Actions */}
-      <div className="flex items-center gap-1 flex-shrink-0">
+      <div className="flex items-center gap-1 shrink-0">
         {isDone && (job.result?.serverId || job.serverId) && (
           <button
             onClick={handleView}
-            className="text-mc-green hover:text-mc-green/80 transition-colors p-1 rounded"
+            className="text-mc-green hover:text-mc-green/80 transition-colors p-1 rounded-sm"
             title="View server"
           >
             <ArrowRight size={14} />
@@ -91,7 +91,7 @@ function JobItem({ job, onDismiss }: { job: JobRecord; onDismiss: () => void }) 
         {!isActive && (
           <button
             onClick={onDismiss}
-            className="text-mc-muted hover:text-gray-300 transition-colors p-1 rounded"
+            className="text-mc-muted hover:text-gray-300 transition-colors p-1 rounded-sm"
             title="Dismiss"
           >
             <X size={13} />

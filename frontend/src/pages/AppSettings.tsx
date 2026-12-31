@@ -99,15 +99,15 @@ export default function AppSettings() {
 
             {data?.curseforge_api_key_set ? (
               <div className="space-y-3">
-                <div className="flex items-center gap-2 text-xs text-gray-400 bg-mc-dark border border-mc-border rounded px-3 py-2 font-mono">
-                  <CheckCircle2 size={12} className="text-mc-green flex-shrink-0" />
+                <div className="flex items-center gap-2 text-xs text-gray-400 bg-mc-dark border border-mc-border rounded-sm px-3 py-2 font-mono">
+                  <CheckCircle2 size={12} className="text-mc-green shrink-0" />
                   API key is set
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={removeKey}
                     disabled={removing}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs text-red-400 hover:bg-red-500/10 border border-red-500/20 hover:border-red-500/40 transition-all duration-150 disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs text-red-400 hover:bg-red-500/10 border border-red-500/20 hover:border-red-500/40 transition-all duration-150 disabled:opacity-50"
                   >
                     <Trash2 size={12} />
                     {removing ? 'Removing…' : 'Remove key'}
@@ -130,7 +130,7 @@ export default function AppSettings() {
                     aria-label="CurseForge API key"
                     onKeyDown={e => e.key === 'Enter' && saveKey()}
                     placeholder="Paste your API key…"
-                    className="w-full bg-mc-dark border border-mc-border rounded px-3 py-2 text-sm font-mono text-gray-200 placeholder-mc-muted outline-none focus:border-mc-green/50 pr-10 transition-colors"
+                    className="w-full bg-mc-dark border border-mc-border rounded-sm px-3 py-2 text-sm font-mono text-gray-200 placeholder-mc-muted outline-hidden focus:border-mc-green/50 pr-10 transition-colors"
                   />
                   <button
                     type="button"
@@ -146,7 +146,7 @@ export default function AppSettings() {
                   <button
                     onClick={saveKey}
                     disabled={!cfKey.trim() || saving}
-                    className="px-4 py-1.5 rounded text-sm bg-mc-green text-black font-medium hover:bg-mc-green/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-150"
+                    className="px-4 py-1.5 rounded-sm text-sm bg-mc-green text-black font-medium hover:bg-mc-green/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-150"
                   >
                     {saving ? 'Checking…' : 'Save key'}
                   </button>
@@ -160,7 +160,7 @@ export default function AppSettings() {
               </div>
             )}
             {keyError && (
-              <p role="alert" className="flex items-center gap-2 text-xs text-red-400"><AlertCircle size={12} className="flex-shrink-0" aria-hidden /> {keyError}</p>
+              <p role="alert" className="flex items-center gap-2 text-xs text-red-400"><AlertCircle size={12} className="shrink-0" aria-hidden /> {keyError}</p>
             )}
           </div>
         </section>

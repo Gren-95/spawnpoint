@@ -147,13 +147,13 @@ function ModpackVersions({ server }: { server: Server }) {
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-sm text-gray-300 truncate">{server.modpackSlug ?? 'Unknown pack'}</span>
           {isModrinth
-            ? <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-900/40 border border-emerald-700/50 text-emerald-400 uppercase tracking-wide font-semibold flex-shrink-0">Modrinth</span>
-            : <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-orange-900/40 border border-orange-700/50 text-orange-400 uppercase tracking-wide font-semibold flex-shrink-0">CurseForge</span>
+            ? <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-900/40 border border-emerald-700/50 text-emerald-400 uppercase tracking-wide font-semibold shrink-0">Modrinth</span>
+            : <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-orange-900/40 border border-orange-700/50 text-orange-400 uppercase tracking-wide font-semibold shrink-0">CurseForge</span>
           }
         </div>
         <button
           type="button"
-          className="btn-ghost text-xs px-3 py-1.5 flex items-center gap-1.5 flex-shrink-0"
+          className="btn-ghost text-xs px-3 py-1.5 flex items-center gap-1.5 shrink-0"
           onClick={open ? () => setOpen(false) : checkVersions}
           disabled={loading || updating}
         >
@@ -171,7 +171,7 @@ function ModpackVersions({ server }: { server: Server }) {
           {updating ? (
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-yellow-400 text-xs">
-                <Loader2 size={12} className="animate-spin flex-shrink-0" />
+                <Loader2 size={12} className="animate-spin shrink-0" />
                 <span>{updateJob.step}</span>
                 <span className="ml-auto font-mono text-mc-muted">{updateJob.progress}%</span>
               </div>
@@ -182,7 +182,7 @@ function ModpackVersions({ server }: { server: Server }) {
           ) : updateJob.status === 'done' ? (
             <div className="flex items-center gap-2 text-green-400 text-xs"><CheckCircle2 size={12} /> Updated.</div>
           ) : (
-            <div className="flex items-start gap-2 text-red-400 text-xs"><AlertCircle size={12} className="mt-0.5 flex-shrink-0" />{updateJob.error ?? 'Update failed'}</div>
+            <div className="flex items-start gap-2 text-red-400 text-xs"><AlertCircle size={12} className="mt-0.5 shrink-0" />{updateJob.error ?? 'Update failed'}</div>
           )}
         </div>
       )}
@@ -201,18 +201,18 @@ function ModpackVersions({ server }: { server: Server }) {
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-gray-200 truncate">{v.name}</span>
-                    {v.isCurrent && <span className="text-[10px] px-1.5 py-px rounded-full bg-green-900/40 border border-green-700/50 text-green-400 flex-shrink-0 uppercase tracking-wide font-semibold">current</span>}
-                    {!v.isCurrent && isNewer && <span className="text-[10px] px-1.5 py-px rounded-full bg-blue-900/30 border border-blue-800/40 text-blue-400 flex-shrink-0">newer</span>}
+                    {v.isCurrent && <span className="text-[10px] px-1.5 py-px rounded-full bg-green-900/40 border border-green-700/50 text-green-400 shrink-0 uppercase tracking-wide font-semibold">current</span>}
+                    {!v.isCurrent && isNewer && <span className="text-[10px] px-1.5 py-px rounded-full bg-blue-900/30 border border-blue-800/40 text-blue-400 shrink-0">newer</span>}
                   </div>
                   <div className="text-mc-muted">{fmtRelDate(v.datePublished)}</div>
                 </div>
-                <button type="button" className="btn-ghost flex-shrink-0 px-2.5 py-1 text-xs" aria-expanded={shownVersionId === v.id} aria-label={`Changes in ${v.name}`} onClick={() => setShownVersionId(shownVersionId === v.id ? null : v.id)}>
+                <button type="button" className="btn-ghost shrink-0 px-2.5 py-1 text-xs" aria-expanded={shownVersionId === v.id} aria-label={`Changes in ${v.name}`} onClick={() => setShownVersionId(shownVersionId === v.id ? null : v.id)}>
                   Changes {shownVersionId === v.id ? <ChevronUp size={12} aria-hidden /> : <ChevronDown size={12} aria-hidden />}
                 </button>
                 {!v.isCurrent && (
                   v.downloadAvailable
-                    ? <button type="button" className={`btn-ghost text-xs px-2.5 py-1 flex-shrink-0 ${isNewer ? 'text-mc-green hover:bg-mc-green/10' : 'hover:bg-white/5'}`} onClick={() => setConfirmVersionId(v.id)} disabled={updating}>{isNewer ? 'Update' : 'Downgrade'}</button>
-                    : <span className="text-mc-muted text-xs flex-shrink-0 italic">unavailable</span>
+                    ? <button type="button" className={`btn-ghost text-xs px-2.5 py-1 shrink-0 ${isNewer ? 'text-mc-green hover:bg-mc-green/10' : 'hover:bg-white/5'}`} onClick={() => setConfirmVersionId(v.id)} disabled={updating}>{isNewer ? 'Update' : 'Downgrade'}</button>
+                    : <span className="text-mc-muted text-xs shrink-0 italic">unavailable</span>
                 )}
               </div>
               {confirmVersionId === v.id && (
@@ -298,7 +298,7 @@ export default function SettingsTab({ server }: { server: Server }) {
     <div className="flex flex-col h-full">
 
       {/* Stats strip */}
-      <div className="flex items-center border-b border-mc-border bg-mc-panel/30 flex-shrink-0 overflow-x-auto scrollbar-none">
+      <div className="flex items-center border-b border-mc-border bg-mc-panel/30 shrink-0 overflow-x-auto scrollbar-none">
         <StatChip label="Type" value={<span className="capitalize">{server.type}</span>} color="text-mc-green" />
         <StatChip label="MC" value={server.mcVersion} color="text-blue-400" />
         <StatChip label="Created" value={parseDbTime(server.createdAt).toLocaleDateString()} />
@@ -357,7 +357,7 @@ export default function SettingsTab({ server }: { server: Server }) {
                   onChange={e => setTagInput(e.target.value)}
                   onKeyDown={e => { if ((e.key === 'Enter' || e.key === ',') && tagInput.trim()) { e.preventDefault(); addTag(); } }}
                 />
-                <button type="button" className="btn-ghost px-3 flex-shrink-0" aria-label="Add tag" onClick={addTag}><Plus size={13} /></button>
+                <button type="button" className="btn-ghost px-3 shrink-0" aria-label="Add tag" onClick={addTag}><Plus size={13} /></button>
               </div>
             </div>
           </SettingRow>
@@ -370,7 +370,7 @@ export default function SettingsTab({ server }: { server: Server }) {
             : 'The most it may use. Modpacks need 4096 or more. Requires restart.'}>
             <div className="flex items-center gap-2">
               <NumberInput label="memory" min={512} step={512} value={form.memoryMb} onChange={memory => set('memoryMb', memory)} />
-              <span className="text-xs text-mc-muted flex-shrink-0">MB</span>
+              <span className="text-xs text-mc-muted shrink-0">MB</span>
             </div>
           </SettingRow>
 
@@ -425,7 +425,7 @@ export default function SettingsTab({ server }: { server: Server }) {
       </div>
 
       {/* Sticky save bar */}
-      <div className="flex-shrink-0 border-t border-mc-border bg-mc-panel px-4 py-3 flex flex-wrap items-center gap-3 md:px-6">
+      <div className="shrink-0 border-t border-mc-border bg-mc-panel px-4 py-3 flex flex-wrap items-center gap-3 md:px-6">
         <button type="submit" form="settings-form" className="btn-primary flex items-center gap-2 px-5" disabled={saving} onClick={save}>
           {saving ? <><Loader2 size={14} className="animate-spin" /> Saving…</> : saved ? <><CheckCircle2 size={14} /> Saved</> : <><Save size={14} /> Save</>}
         </button>
@@ -465,7 +465,7 @@ export default function SettingsTab({ server }: { server: Server }) {
 
 function StatChip({ label, value, icon, color = 'text-gray-300' }: { label: string; value: React.ReactNode; icon?: React.ReactNode; color?: string }) {
   return (
-    <div className="px-4 py-2.5 border-r border-mc-border flex items-center gap-2 flex-shrink-0">
+    <div className="px-4 py-2.5 border-r border-mc-border flex items-center gap-2 shrink-0">
       <span className="text-[10px] uppercase tracking-widest font-semibold text-mc-muted">{label}</span>
       <span className={`text-xs flex items-center gap-1 font-medium ${color}`}>{icon}{value}</span>
     </div>

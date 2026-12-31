@@ -1,4 +1,5 @@
-import { Router, Request, Response, NextFunction } from 'express';
+import { Router, Response, NextFunction } from 'express';
+import type { Request } from '../types/Request';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
@@ -102,7 +103,7 @@ router.get('/download', async (req: Request, res: Response, next: NextFunction) 
 
     const stat = fs.statSync(target);
     if (!stat.isDirectory()) {
-      res.download(target);
+      res.download(target, path.basename(target), { dotfiles: 'allow' });
       return;
     }
 

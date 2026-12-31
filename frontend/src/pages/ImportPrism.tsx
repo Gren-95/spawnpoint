@@ -105,7 +105,7 @@ export default function ImportPrism({ defaults }: { defaults: NewServerDefaults 
         </div>
 
         {result && (
-          <div className="bg-mc-green/10 border border-mc-green/40 rounded p-4 text-sm space-y-2">
+          <div className="bg-mc-green/10 border border-mc-green/40 rounded-sm p-4 text-sm space-y-2">
             <div className="font-medium text-mc-green">Import successful! Redirecting…</div>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
               <span className="text-mc-muted">Type</span>
@@ -126,7 +126,7 @@ export default function ImportPrism({ defaults }: { defaults: NewServerDefaults 
                 <summary className="text-xs text-mc-muted cursor-pointer hover:text-gray-300 select-none">
                   Show mods ({result.mods.length})
                 </summary>
-                <div className="mt-2 max-h-48 overflow-y-auto bg-mc-dark rounded p-2 space-y-0.5">
+                <div className="mt-2 max-h-48 overflow-y-auto bg-mc-dark rounded-sm p-2 space-y-0.5">
                   {result.mods.map((mod) => (
                     <div key={mod} className="text-xs font-mono text-gray-300 truncate">{mod}</div>
                   ))}
@@ -137,7 +137,7 @@ export default function ImportPrism({ defaults }: { defaults: NewServerDefaults 
         )}
 
         {error && (
-          <div className="bg-red-900/30 border border-red-700 text-red-400 rounded px-3 py-2 text-sm">{error}</div>
+          <div className="bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm">{error}</div>
         )}
 
         <div className="flex gap-3 pt-2">
