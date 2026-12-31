@@ -46,8 +46,8 @@ function parseInstanceCfg(raw: string): InstanceCfg {
 
 // Map a full Java version string (e.g. "21.0.7", "17.0.2", "1.8.0_292") to
 // the nearest itzg/minecraft-server JAVA_VERSION tag.
-const SUPPORTED_JAVA = [8, 11, 17, 21, 22];
-function resolveJavaVersion(raw: string | undefined): string {
+const SUPPORTED_JAVA = [8, 11, 17, 21, 25];
+export function resolveJavaVersion(raw: string | undefined): string {
   if (!raw) return '21';
   // Java 8 was versioned as "1.8.x" historically
   const major = raw.startsWith('1.') ? parseInt(raw.split('.')[1]) : parseInt(raw.split('.')[0]);

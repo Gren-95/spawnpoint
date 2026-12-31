@@ -246,7 +246,7 @@ interface Launch {
 
 async function prepareMinecraft(config: ServerConfig): Promise<Launch> {
   // Select the Java-specific image tag to guarantee the correct JVM version.
-  // itzg/minecraft-server tags: java8, java11, java17, java21, java21-graalvm, java22
+  // itzg/minecraft-server tags: java8, java11, java17, java21, java21-graalvm, java25
   const javaTag = config.javaVersion === '21-graal' ? 'java21-graalvm' : `java${config.javaVersion}`;
   const image = `${MC_IMAGE}:${javaTag}`;
 

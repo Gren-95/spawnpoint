@@ -24,7 +24,7 @@ describe('changing flags', () => {
 
 describe('finding problems', () => {
   test('should accept the defaults on every Java version', () => {
-    for (const java of ['8', '11', '17', '21', '21-graal', '22', '25']) expect(findFlagProblems(DEFAULTS, java)).toEqual([]);
+    for (const java of ['8', '11', '17', '21', '21-graal', '25']) expect(findFlagProblems(DEFAULTS, java)).toEqual([]);
   });
   test('should warn about two collectors', () => {
     expect(findFlagProblems('-XX:+UseG1GC -XX:+UseZGC', '21')).toHaveLength(1);

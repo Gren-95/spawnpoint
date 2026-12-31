@@ -8,7 +8,7 @@ export type ServerType = typeof SERVER_TYPES[number];
 
 export type ServerStatus = 'stopped' | 'starting' | 'running' | 'stopping' | 'crashed';
 
-export const JAVA_VERSIONS = ['8', '11', '17', '21', '21-graal', '22', '25'] as const;
+export const JAVA_VERSIONS = ['8', '11', '17', '21', '21-graal', '25'] as const;
 export type JavaVersion = typeof JAVA_VERSIONS[number];
 
 export interface ServerConfig {
