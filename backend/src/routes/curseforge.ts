@@ -12,7 +12,7 @@ import { readZipEntry } from '../utils/readZip';
 import { safePath } from '../services/FileService';
 import {
   cfEnabled, cfGet, cfPost, cfFingerprint,
-  LOADER_TYPE, GAME_ID, CLASS_MOD, CLASS_MODPACK,
+  LOADER_TYPES, GAME_ID, CLASS_MOD, CLASS_MODPACK,
 } from '../services/CurseForgeClient';
 
 // ── Global router (mounted at /api/curseforge) ────────────────────────────────
@@ -95,7 +95,7 @@ export default serverRouter;
 const MOD_PAGE_SIZE = 20;
 
 // Only mod-capable loaders are supported by CurseForge
-const SUPPORTED_LOADERS = new Set(Object.keys(LOADER_TYPE));
+const SUPPORTED_LOADERS = new Set(Object.keys(LOADER_TYPES));
 
 serverRouter.get('/search', async (req: Request, res: Response, next: NextFunction) => {
   if (!cfEnabled()) return next(new ApiError('CurseForge API key not configured', 503));
@@ -109,10 +109,8 @@ serverRouter.get('/search', async (req: Request, res: Response, next: NextFuncti
 
     const q = (req.query.q as string) ?? '';
     const offset = parseInt((req.query.offset as string) ?? '0', 10) || 0;
-    const loaderType = LOADER_TYPE[server.type] ?? 0;
-
     const resp = await cfGet<{ data: unknown[]; pagination: { totalCount: number } }>(
-      `/mods/search?gameId=${GAME_ID}&classId=${CLASS_MOD}&gameVersion=${encodeURIComponent(server.mcVersion)}&modLoaderType=${loaderType}&searchFilter=${encodeURIComponent(q)}&pageSize=${MOD_PAGE_SIZE}&index=${offset}&sortField=2&sortOrder=desc`
+      `/mods/search?gameId=${GAME_ID}&classId=${CLASS_MOD}&gameVersion=${encodeURIComponent(server.mcVersion)}&modLoaderTypes=${encodeURIComponent(JSON.stringify(LOADER_TYPES[server.type]))}&searchFilter=${encodeURIComponent(q)}&pageSize=${MOD_PAGE_SIZE}&index=${offset}&sortField=2&sortOrder=desc`
     );
 
     res.json({ success: true, data: { hits: resp.data, total: resp.pagination.totalCount } });
@@ -125,11 +123,12 @@ serverRouter.get('/versions/:modId', async (req: Request, res: Response, next: N
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
 
-    const loaderType = LOADER_TYPE[server.type] ?? 0;
-    const resp = await cfGet<{ data: unknown[] }>(
-      `/mods/${req.params.modId}/files?gameVersion=${encodeURIComponent(server.mcVersion)}&modLoaderType=${loaderType}&pageSize=10&sortField=2&sortOrder=desc`
-    );
-    res.json({ success: true, data: resp.data });
+    const answers = await Promise.all((LOADER_TYPES[server.type] ?? []).map((loader) => cfGet<{ data: { id: number }[] }>(
+      `/mods/${encodeURIComponent(req.params.modId)}/files?gameVersion=${encodeURIComponent(server.mcVersion)}&modLoaderType=${loader}&pageSize=10&sortField=2&sortOrder=desc`
+    )));
+    // One file can be for both loaders.
+    const files = new Map(answers.flatMap(({ data }) => data).map((file) => [file.id, file]));
+    res.json({ success: true, data: [...files.values()] });
   } catch (err) { next(err); }
 });
 

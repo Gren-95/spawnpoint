@@ -11,6 +11,7 @@ import { readPluginJava } from '../utils/readPluginJava';
 import { getMatchingVersions, getProjects, MODRINTH_HEADERS, type ModrinthVersion } from './ModrinthClient';
 
 export const FABRIC_API = 'P7dR8mSH';
+export const QUILT_FABRIC_API = 'qvIfYCYJ'; // Contains Fabric API, so a server must not have both.
 const CDN = 'https://cdn.modrinth.com/';
 const MAX_TRIES = 12; // Versions to go back in search of one that runs on the server's Java.
 
@@ -49,14 +50,23 @@ async function downloadRunnable(projectId: string, versions: ModrinthVersion[], 
   throw new ApiError(`${await nameOf(projectId)} needs Java ${neededJava}, and this server uses Java ${parseInt(javaVersion, 10)}. Change it in Settings.`, 409);
 }
 
+/** Quilt has its own Fabric API, but not for every Minecraft version. */
+async function chooseFabricApi(mcVersion: string, installedIds: Set<string>): Promise<string> {
+  const installed = [QUILT_FABRIC_API, FABRIC_API].find((id) => installedIds.has(id));
+  if (installed) return installed;
+  return (await getMatchingVersions(QUILT_FABRIC_API, 'quilt', mcVersion)).length > 0 ? QUILT_FABRIC_API : FABRIC_API;
+}
+
 /** Downloads the project first, then everything it cannot run without that is not installed yet. */
 export async function collectFiles(projectId: string, server: ServerConfig, installedIds: Set<string>): Promise<ReadyFile[]> {
   const { type, mcVersion } = server;
   const files: ReadyFile[] = [];
-  const seen = new Set([...installedIds].filter((id) => id !== projectId));
-  const queue = [projectId];
+  const fabricApi = type === 'quilt' ? await chooseFabricApi(mcVersion, installedIds) : FABRIC_API;
+  const wanted = projectId === FABRIC_API ? fabricApi : projectId;
+  const seen = new Set([...installedIds].filter((id) => id !== wanted));
+  const queue = [wanted];
   const pick = SERVER_MOD_PICKS.find((entry) => entry.projectId === projectId);
-  if (pick && type === 'fabric') queue.push(FABRIC_API); // Several need it without telling Modrinth so.
+  if (pick && ['fabric', 'quilt'].includes(type)) queue.push(fabricApi); // Several need it without telling Modrinth so.
   if (pick?.alsoNeeds?.[type]) queue.push(pick.alsoNeeds[type]);
 
   for (const id of queue) {
@@ -64,13 +74,13 @@ export async function collectFiles(projectId: string, server: ServerConfig, inst
     seen.add(id);
     const versions = await getMatchingVersions(id, type, mcVersion);
     if (versions.length === 0) {
-      if (id === projectId) throw new ApiError(`There is no version for ${type} ${mcVersion}`, 404);
+      if (id === wanted) throw new ApiError(`There is no version for ${type} ${mcVersion}`, 404);
       throw new ApiError(`This needs ${await nameOf(id)}, which has no version for ${type} ${mcVersion}. Nothing was installed.`, 409);
     }
     const file = await downloadRunnable(id, versions, server);
     files.push(file);
     for (const { project_id, dependency_type } of file.version.dependencies) {
-      if (dependency_type === 'required' && project_id) queue.push(project_id);
+      if (dependency_type === 'required' && project_id) queue.push(project_id === FABRIC_API ? fabricApi : project_id);
     }
   }
   return files;

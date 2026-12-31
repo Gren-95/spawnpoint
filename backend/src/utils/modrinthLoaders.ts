@@ -5,7 +5,7 @@ interface ModrinthSource {
 
 export const SERVER_LOADER_MAP: Record<string, ModrinthSource> = {
   fabric:      { loaders: ['fabric'],      projectType: 'mod' },
-  quilt:       { loaders: ['quilt'],       projectType: 'mod' },
+  quilt:       { loaders: ['quilt', 'fabric'], projectType: 'mod' }, // Runs most Fabric mods.
   forge:       { loaders: ['forge'],       projectType: 'mod' },
   neoforge:    { loaders: ['neoforge'],    projectType: 'mod' },
   paper:       { loaders: ['paper'],       projectType: 'plugin' },

@@ -1,7 +1,7 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
 import { ZipArchive } from 'archiver';
 import { buffer } from 'node:stream/consumers';
-import { collectFiles, FABRIC_API } from '../src/services/installModrinthProject';
+import { collectFiles, FABRIC_API, QUILT_FABRIC_API } from '../src/services/installModrinthProject';
 import { getModSuggestions } from '../src/services/serverModSuggestions';
 import type { ServerConfig } from '../src/types';
 
@@ -46,6 +46,14 @@ test('should add Fabric API to suggested mods on Fabric only', async () => {
   expect(await plan(LUCKPERMS, 'fabric')).toEqual([LUCKPERMS, FABRIC_API]);
   expect(await plan(LUCKPERMS, 'paper')).toEqual([LUCKPERMS]);
   expect(await plan('a', 'fabric')).toEqual(['a']);
+});
+test("should use Quilt's own Fabric API where there is one, and never both", async () => {
+  serve({ a: [FABRIC_API], [FABRIC_API]: [], [QUILT_FABRIC_API]: [] });
+  expect(await plan('a', 'quilt')).toEqual(['a', QUILT_FABRIC_API]);
+  expect(await plan(FABRIC_API, 'quilt')).toEqual([QUILT_FABRIC_API]);
+  expect(await plan('a', 'quilt', [FABRIC_API])).toEqual(['a']);
+  serve({ a: [FABRIC_API], [FABRIC_API]: [] });
+  expect(await plan('a', 'quilt')).toEqual(['a', FABRIC_API]);
 });
 test('should refuse and name what is missing', async () => {
   serve({ a: ['b'] }, [{ id: 'b', title: 'Some Library' }]);

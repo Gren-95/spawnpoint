@@ -60,6 +60,18 @@ test('should never tell the RCON password', async () => {
   }
 });
 
+test('should keep the RCON password out of the properties, also when saving them', async () => {
+  const headers = { Cookie: getCookie(await signIn('right')) };
+  const { id } = JSON.parse(await (await send('/api/servers', { name: 'c', type: 'paper', mcVersion: '1.21.4', port: 25998 }, headers)).text()).data;
+  const file = path.join(dataDir, 'servers', id, 'server.properties');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, 'pvp=true\nrcon.password=secret\n');
+  const url = `/api/servers/${id}/files/properties`;
+  expect((await (await fetch(base + url, { headers })).json()).data).toEqual({ pvp: 'true' });
+  await send(url, { pvp: 'false', 'rcon.password': 'changed' }, headers, 'PUT');
+  expect(fs.readFileSync(file, 'utf8')).toContain('pvp=false\nrcon.password=secret\n');
+});
+
 // Last, because it uses up the limit.
 test('should stop guessing, also with made-up addresses', async () => {
   const guess = async (address: string) => (await signIn('wrong', { 'X-Forwarded-For': address })).status;
