@@ -5,7 +5,7 @@ import path from 'path';
 import fs from 'fs';
 import { initDb } from './db/database';
 import { listServers } from './models/Server';
-import { syncContainerStates, setBroadcast, checkDockerAvailable, sendCommand } from './services/DockerManager';
+import { syncContainerStates, setBroadcast, checkDockerAvailable, sendCommand, isPaused } from './services/DockerManager';
 import { init as initMessageScheduler } from './services/MessageScheduler';
 import { startServerScheduler } from './services/ServerScheduler';
 import { startBackupScheduler } from './services/BackupScheduler';
@@ -102,7 +102,7 @@ async function main(): Promise<void> {
   createWsServer(server);
 
   setBroadcast(broadcastToServer);
-  initMessageScheduler(sendCommand);
+  initMessageScheduler(sendCommand, isPaused);
   startServerScheduler();
   startBackupScheduler();
 

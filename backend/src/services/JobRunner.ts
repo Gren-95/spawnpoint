@@ -85,6 +85,8 @@ export function enqueueInstallModrinth(params: {
       name: serverName,
       type: result.serverType,
       mcVersion: result.mcVersion,
+      loaderVersion: result.loaderVersion ?? null,
+      pauseWhenEmpty: true,
       port: params.port ?? 25565,
       memoryMb: params.memoryMb ?? 4096,
       jvmFlags: DEFAULT_JVM_FLAGS,
@@ -151,6 +153,8 @@ export function enqueueInstallCurseForge(params: {
       name: serverName,
       type: result.serverType,
       mcVersion: result.mcVersion,
+      loaderVersion: result.loaderVersion ?? null,
+      pauseWhenEmpty: true,
       port: params.port ?? 25565,
       memoryMb: params.memoryMb ?? 4096,
       jvmFlags: DEFAULT_JVM_FLAGS,
@@ -223,7 +227,7 @@ export function enqueueUpdateModpack(params: {
 
     progress(40, 'Downloading new version…');
     const tmpBase = path.join(os.tmpdir(), `modpack-update-${nanoid(10)}`);
-    let importResult: { mcVersion: string; serverType: string; modsDownloaded: number; modsSkipped: number };
+    let importResult: { mcVersion: string; serverType: string; loaderVersion?: string; modsDownloaded: number; modsSkipped: number };
 
     if (sv.modpackSource === 'modrinth') {
       const vResp = await fetch(`https://api.modrinth.com/v2/version/${params.versionId}`, {
@@ -267,6 +271,7 @@ export function enqueueUpdateModpack(params: {
     progress(90, 'Saving changes…');
     const updated = updateServer(sv.id, {
       modpackVersionId: params.versionId,
+      loaderVersion: importResult.loaderVersion ?? null,
       ...(importResult.mcVersion !== sv.mcVersion && { mcVersion: importResult.mcVersion }),
       ...(importResult.serverType !== sv.type && { type: importResult.serverType as never }),
     });

@@ -14,6 +14,7 @@ import yauzl from 'yauzl';
 import fs from 'fs';
 import path from 'path';
 import { cfPost, cfGet } from './CurseForgeClient';
+import { splitLoaderId } from '../utils/splitLoaderId';
 
 export interface MissingMod {
   projectId: number;
@@ -137,7 +138,7 @@ export async function importCurseForgeModpack(
   let loaderVersion: string | undefined;
 
   if (primaryLoader) {
-    const [loaderName, lv] = primaryLoader.id.split('-');
+    const [loaderName, lv] = splitLoaderId(primaryLoader.id);
     loaderVersion = lv;
     if (loaderName === 'forge')    serverType = 'forge';
     else if (loaderName === 'fabric')   serverType = 'fabric';

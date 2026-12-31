@@ -59,6 +59,8 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
       name,
       type: type as typeof SERVER_TYPES[number],
       mcVersion,
+      loaderVersion: null,
+      pauseWhenEmpty: true,
       port: port ?? 25565,
       memoryMb: memoryMb ?? 2048,
       jvmFlags: jvmFlags ?? DEFAULT_JVM_FLAGS,
@@ -79,6 +81,10 @@ router.patch('/:id', async (req: Request, res: Response, next: NextFunction) => 
   try {
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
+
+    if (req.body.pauseWhenEmpty !== undefined && typeof req.body.pauseWhenEmpty !== 'boolean') {
+      return next(new ApiError('pauseWhenEmpty must be true or false', 400));
+    }
 
     const updated = updateServer(server.id, req.body);
 

@@ -36,6 +36,8 @@ export function initDb(): void {
   try { db.exec("ALTER TABLE servers ADD COLUMN modpack_project_id TEXT"); } catch { /* already exists */ }
   try { db.exec("ALTER TABLE servers ADD COLUMN modpack_version_id TEXT"); } catch { /* already exists */ }
   try { db.exec("ALTER TABLE servers ADD COLUMN modpack_slug TEXT"); } catch { /* already exists */ }
+  try { db.exec("ALTER TABLE servers ADD COLUMN loader_version TEXT"); } catch { /* already exists */ }
+  try { db.exec("ALTER TABLE servers ADD COLUMN pause_when_empty INTEGER NOT NULL DEFAULT 1"); } catch { /* already exists */ }
 
   db.exec(`CREATE TABLE IF NOT EXISTS settings (
     key   TEXT PRIMARY KEY,

@@ -47,11 +47,16 @@ router.post('/import-as-server', upload.single('backup'), async (req: Request, r
     const memoryMb = parseInt(req.body.memoryMb ?? '2048', 10);
     const javaVersion = (req.body.javaVersion as string) || '21';
 
+    const isDetectedLoader = type === LOADER_TO_TYPE[modpackInfo.loader ?? ''];
+    const loaderVersion = (isDetectedLoader && modpackInfo.loaderVersion) || null;
+
     const server = createServer({
       id,
       name,
       type,
       mcVersion,
+      loaderVersion,
+      pauseWhenEmpty: true,
       port,
       memoryMb,
       jvmFlags: DEFAULT_JVM_FLAGS,
