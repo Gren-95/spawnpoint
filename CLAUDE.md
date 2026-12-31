@@ -18,7 +18,8 @@ docker compose down            # Stop
 ## Dev (without Docker)
 
 ```bash
-node scripts/dev.mjs           # Start backend + frontend concurrently
+npm run dev                    # Install, then start backend + frontend together
+npm test                       # Run all tests
 ```
 
 ## Helper Scripts
@@ -27,7 +28,7 @@ All scripts run from the repo root with `node scripts/<name>.mjs`.
 
 ```bash
 # Development
-node scripts/dev.mjs                      # Start backend (bun) + frontend (vite) together
+npm run dev                               # Start backend (bun) + frontend (vite) together
 node scripts/health.mjs                   # Check if Spawnpoint is up, show version + servers
 node scripts/logs.mjs                     # Tail Docker logs (all)
 node scripts/logs.mjs error               # Tail Docker logs filtered by keyword

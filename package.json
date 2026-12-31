@@ -1,0 +1,8 @@
+{
+  "name": "spawnpoint",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "cd backend && bun test && cd ../frontend && bun test"
+  }
+}

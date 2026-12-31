@@ -108,9 +108,10 @@ docker compose up -d --build
 
 Settings go in `.env` here, including `DASHBOARD_PORT` if you want another port.
 
-To work on the code with live reload, run each line in its own terminal:
+To work on the code with live reload, install [Bun](https://bun.sh) and Node, then run:
 
 ```sh
-cd backend && bun install && bun run dev
-cd frontend && npm install && npm run dev
+npm run dev
 ```
+
+This starts the backend on port 3000 and the frontend on http://localhost:5173. Stop the Docker version first, because it uses port 3000 too. `npm test` runs the tests.
