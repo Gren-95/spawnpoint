@@ -1,9 +1,20 @@
 import { useState, useRef } from 'react';
+import { api } from '../../api/client';
 import type { NewServerDefaults } from '../../api/settings';
 import { Package } from 'lucide-react';
 import { JAVA_VERSIONS, BackButton } from './shared';
 import { NumberInput } from '../../components/ui/NumberInput';
 import { Select } from '../../components/ui/Select';
+
+interface ImportInfo {
+  name: string;
+  versionId: string;
+  mcVersion: string;
+  serverType: string;
+  loaderVersion?: string;
+  modsDownloaded: number;
+  modsSkipped: number;
+}
 
 export function MrpackForm({ defaults, onBack, onDone }: { defaults: NewServerDefaults; onBack: () => void; onDone: (id: string) => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -14,7 +25,7 @@ export function MrpackForm({ defaults, onBack, onDone }: { defaults: NewServerDe
   const [javaVersion, setJavaVersion] = useState(defaults.javaVersion);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<{ name: string; versionId: string; mcVersion: string; serverType: string; loaderVersion?: string; modsDownloaded: number; modsSkipped: number } | null>(null);
+  const [result, setResult] = useState<ImportInfo | null>(null);
 
   function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -36,12 +47,10 @@ export function MrpackForm({ defaults, onBack, onDone }: { defaults: NewServerDe
       form.append('memoryMb', String(memoryMb));
       form.append('javaVersion', javaVersion);
 
-      const res = await fetch('/api/prism/import-mrpack', { method: 'POST', body: form });
-      const json = await res.json();
-      if (!json.success) throw new Error(json.error?.message ?? 'Import failed');
+      const data = await api.post<{ server: { id: string }; importInfo: ImportInfo }>('/prism/import-mrpack', form);
 
-      setResult(json.data.importInfo);
-      setTimeout(() => onDone(json.data.server.id), 1500);
+      setResult(data.importInfo);
+      setTimeout(() => onDone(data.server.id), 1500);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Import failed');
       setLoading(false);

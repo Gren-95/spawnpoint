@@ -362,9 +362,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
     try {
       const form = new FormData();
       form.append('file', file);
-      const res = await fetch(`/api/servers/${serverId}/backups/upload`, { method: 'POST', body: form });
-      const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.error?.message ?? 'Upload failed');
+      await api.post(`/servers/${serverId}/backups/upload`, form);
       setSuccessToast('Backup imported');
       setTimeout(() => setSuccessToast(null), 3000);
       load();

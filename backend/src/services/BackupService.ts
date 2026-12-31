@@ -4,6 +4,8 @@ import path from 'path';
 import { createWriteStream } from 'fs';
 import { parseProperties } from './FileService';
 import { splitLoaderId } from '../utils/splitLoaderId';
+import { ApiError } from '../errors';
+import { listArchive } from '../utils/listArchive';
 
 export interface ModpackInfo {
   name?: string;
@@ -230,41 +232,39 @@ async function execFile(cmd: string, args: string[]): Promise<{ stdout: string }
 }
 
 /** Throws if any entry in the tar archive contains path traversal sequences. */
-async function assertNoPathTraversal(archivePath: string): Promise<void> {
-  const { stdout } = await execFile('tar', ['-tzf', archivePath]);
-  const unsafe = stdout.split('\n').filter((e) => e.includes('..'));
-  if (unsafe.length > 0) {
-    throw new Error(`Archive contains unsafe paths: ${unsafe.slice(0, 3).join(', ')}`);
+async function listSafePaths(archivePath: string): Promise<string[]> {
+  let paths: string[];
+  try {
+    paths = await listArchive(archivePath);
+  } catch (err) {
+    console.error('[backup] Could not read an archive:', err);
+    throw new ApiError('This backup is damaged or not a .tar.gz file', 400);
+  }
+  if (paths.some((entry) => entry.split('/').includes('..'))) throw new ApiError('This backup contains unsafe paths', 400);
+  return paths;
+}
+
+async function extractArchive(archivePath: string, serverDir: string): Promise<void> {
+  fs.mkdirSync(serverDir, { recursive: true });
+  try {
+    await execFile('tar', ['-xzf', archivePath, '-C', serverDir]);
+  } catch (err) {
+    console.error('[backup] Could not unpack an archive:', err);
+    throw new ApiError('Could not unpack the backup. Check that there is enough free disk space.', 500);
   }
 }
 
 export async function restoreBackupArchive(archivePath: string, serverDir: string, type: 'full' | 'world'): Promise<void> {
-  // Zip-slip guard: reject archives with path traversal entries before extracting
-  await assertNoPathTraversal(archivePath);
+  const paths = await listSafePaths(archivePath); // Before anything is deleted.
 
   if (type === 'full') {
-    fs.mkdirSync(serverDir, { recursive: true });
-    // Wipe and restore entire directory
-    if (fs.existsSync(serverDir)) fs.rmSync(serverDir, { recursive: true });
-    fs.mkdirSync(serverDir, { recursive: true });
-    await execFile('tar', ['-xzf', archivePath, '-C', serverDir]);
+    fs.rmSync(serverDir, { recursive: true, force: true });
   } else {
-    // World-only: delete existing world dirs then extract
-    const worldDirs = detectWorldDirs(serverDir);
-    // Also remove dirs that will be restored even if they don't exist yet
-    const { stdout } = await execFile('tar', ['-tzf', archivePath]);
-    const dirsInArchive = stdout
-      .split('\n')
-      .filter((l) => l.includes('/') || l.trim() !== '')
-      .map((l) => l.split('/')[0])
-      .filter((v, i, a) => v && a.indexOf(v) === i);
-
-    for (const dir of [...new Set([...worldDirs, ...dirsInArchive])]) {
-      const full = path.join(serverDir, dir);
-      if (fs.existsSync(full)) fs.rmSync(full, { recursive: true });
+    // Skips ".", which would stand for the whole server.
+    const dirsInArchive = paths.flatMap((entry) => entry.split('/').find((part) => part && part !== '.') ?? []);
+    for (const dir of new Set([...detectWorldDirs(serverDir), ...dirsInArchive])) {
+      fs.rmSync(path.join(serverDir, dir), { recursive: true, force: true });
     }
-
-    fs.mkdirSync(serverDir, { recursive: true });
-    await execFile('tar', ['-xzf', archivePath, '-C', serverDir]);
   }
+  await extractArchive(archivePath, serverDir);
 }

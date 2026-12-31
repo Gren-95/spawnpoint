@@ -8,6 +8,8 @@ import { listDir, readFile, writeFile, deleteEntry, renameEntry, makeDir, parseP
 import { SERVERS_DIR } from '../config';
 import { ApiError } from '../errors';
 import { getModsDir } from '../utils/getModsDir';
+import { moveFile } from '../utils/moveFile';
+import { removeUploadsAfter } from '../utils/removeUploadsAfter';
 
 function extractJarsFromZip(zipPath: string, destDir: string): Promise<string[]> {
   return new Promise((resolve, reject) => {
@@ -84,7 +86,7 @@ router.put('/content', (req: Request, res: Response, next: NextFunction) => {
 });
 
 // Upload file(s) — .jar files are placed directly; .zip files are unpacked and .jar contents extracted
-router.post('/upload', upload.array('files'), async (req: Request, res: Response, next: NextFunction) => {
+router.post('/upload', upload.array('files'), removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {
   try {
     const destDir = (req.body.path as string) ?? '';
     const files = (req.files as Express.Multer.File[]) ?? [];
@@ -100,25 +102,15 @@ router.post('/upload', upload.array('files'), async (req: Request, res: Response
 
       if (f.originalname.toLowerCase().endsWith('.zip') && !relativePaths[i] && req.body.raw !== 'true') {
         await extractJarsFromZip(f.path, absDestDir);
-        fs.unlinkSync(f.path);
       } else {
         const dest = safePath(dir, path.join(destDir, relPath));
         fs.mkdirSync(path.dirname(dest), { recursive: true });
-        try {
-          fs.renameSync(f.path, dest);
-        } catch (e: unknown) {
-          if ((e as NodeJS.ErrnoException).code === 'EXDEV') {
-            fs.copyFileSync(f.path, dest);
-            fs.unlinkSync(f.path);
-          } else {
-            throw e;
-          }
-        }
+        await moveFile(f.path, dest);
       }
     }
     res.json({ success: true });
   } catch (err) { next(err); }
-});
+}));
 
 // Download file or folder (folder → streamed .zip)
 router.get('/download', async (req: Request, res: Response, next: NextFunction) => {

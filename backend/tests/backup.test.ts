@@ -40,3 +40,46 @@ test('should leave other files alone when restoring only the world', async () =>
   expect(read('world/level.dat')).toBe('before');
   expect(read('server.properties')).toContain('motd=changed');
 });
+
+const pack = (name: string, dir: string, entries: string[]) => {
+  const archive = path.join(root, name);
+  expect(Bun.spawnSync(['tar', '-czf', archive, '-C', dir, ...entries]).exitCode).toBe(0);
+  return archive;
+};
+
+test('should restore a backup with more files than fit in one buffer', async () => {
+  const source = path.join(root, 'big');
+  const folder = path.join(source, 'config', 'a-long-folder-name'.repeat(8));
+  fs.mkdirSync(folder, { recursive: true });
+  for (let i = 0; i < 8000; i++) fs.writeFileSync(path.join(folder, `file-${i}`), '');
+  const target = path.join(root, 'big-restored');
+  await restoreBackupArchive(pack('big.tar.gz', source, ['.']), target, 'full');
+  expect(fs.readdirSync(path.join(target, 'config', path.basename(folder))).length).toBe(8000);
+}, 20_000);
+
+test('should refuse a damaged backup without touching the server or naming paths', async () => {
+  write('world/level.dat', 'mine');
+  const broken = path.join(root, 'broken.tar.gz');
+  fs.writeFileSync(broken, 'not a backup');
+  await expect(restoreBackupArchive(broken, serverDir, 'full')).rejects.toThrow('This backup is damaged or not a .tar.gz file');
+  expect(read('world/level.dat')).toBe('mine');
+});
+
+test('should refuse paths that leave the folder but allow dots in names', async () => {
+  const source = path.join(root, 'dots');
+  fs.mkdirSync(path.join(source, 'inner'), { recursive: true });
+  fs.writeFileSync(path.join(source, 'my..mod.jar'), 'x');
+  await restoreBackupArchive(pack('dots.tar.gz', source, ['my..mod.jar']), path.join(root, 'dots-restored'), 'full');
+  expect(fs.existsSync(path.join(root, 'dots-restored', 'my..mod.jar'))).toBe(true);
+  const unsafe = pack('unsafe.tar.gz', path.join(source, 'inner'), ['-P', '../my..mod.jar']);
+  await expect(restoreBackupArchive(unsafe, serverDir, 'full')).rejects.toThrow('unsafe paths');
+});
+
+test('should keep the rest of the server when a world backup was packed from "."', async () => {
+  const source = path.join(root, 'dot-world');
+  fs.mkdirSync(path.join(source, 'world'), { recursive: true });
+  fs.writeFileSync(path.join(source, 'world', 'level.dat'), 'restored');
+  write('keep.txt', 'keep');
+  await restoreBackupArchive(pack('dot-world.tar.gz', source, ['.']), serverDir, 'world');
+  expect([read('world/level.dat'), read('keep.txt')]).toEqual(['restored', 'keep']);
+});

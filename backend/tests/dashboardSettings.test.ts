@@ -130,3 +130,21 @@ test('should send the console history in one message on subscribing', async () =
   expect(await message).toEqual({ type: 'console_history', serverId: id, lines: [] });
   socket.close();
 });
+
+test('should leave nothing behind when an imported backup is broken', async () => {
+  const form = new FormData();
+  form.append('backup', new File(['not a backup'], 'broken.tar.gz'));
+  const before = fs.readdirSync(path.join(dataDir, 'servers'));
+  const res = await fetch(`${base}/api/backups/import-as-server`, { method: 'POST', body: form });
+  expect([res.status, (await res.json()).error.message]).toEqual([400, 'This backup is damaged or not a .tar.gz file']);
+  expect(fs.readdirSync(path.join(dataDir, 'servers'))).toEqual(before);
+});
+
+test('should add an uploaded backup to a server', async () => {
+  const { id } = await addServer({ name: 'Upload' });
+  const form = new FormData();
+  form.append('file', new File(['content'], 'mine.tar.gz'));
+  const res = await fetch(`${base}/api/servers/${id}/backups/upload`, { method: 'POST', body: form });
+  const { data } = await res.json();
+  expect([res.status, data.label, fs.readFileSync(data.filePath, 'utf8')]).toEqual([201, 'mine', 'content']);
+});

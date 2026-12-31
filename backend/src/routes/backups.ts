@@ -11,6 +11,8 @@ import { SERVERS_DIR, BACKUPS_DIR } from '../config';
 import { getTimeZone } from '../models/DashboardSettings';
 import { getWallClock } from '../utils/getWallClock';
 import { removeBackup } from '../services/removeBackup';
+import { moveFile } from '../utils/moveFile';
+import { removeUploadsAfter } from '../utils/removeUploadsAfter';
 import { ApiError } from '../errors';
 
 const upload = multer({ dest: '/tmp/mc-backups/' });
@@ -102,7 +104,7 @@ router.post('/:backupId/restore', async (req: Request, res: Response, next: Next
   } catch (err) { next(err); }
 });
 
-router.post('/upload', upload.single('file'), (req: Request, res: Response, next: NextFunction) => {
+router.post('/upload', upload.single('file'), removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {
   try {
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
@@ -111,13 +113,12 @@ router.post('/upload', upload.single('file'), (req: Request, res: Response, next
 
     const originalName = req.file.originalname;
     if (!originalName.endsWith('.tar.gz')) {
-      fs.unlinkSync(req.file.path);
       return next(new ApiError('Only .tar.gz backup files are accepted', 400));
     }
 
     const id = nanoid(10);
     const destPath = path.join(BACKUPS_DIR, `${server.id}-${id}.tar.gz`);
-    fs.renameSync(req.file.path, destPath);
+    await moveFile(req.file.path, destPath);
 
     const type: 'full' | 'world' = originalName.includes('_world_') ? 'world' : 'full';
     const label = originalName.replace(/\.tar\.gz$/, '');
@@ -126,7 +127,7 @@ router.post('/upload', upload.single('file'), (req: Request, res: Response, next
     const record = createBackup({ id, serverId: server.id, label, filePath: destPath, sizeBytes, type });
     res.status(201).json({ success: true, data: record });
   } catch (err) { next(err); }
-});
+}));
 
 router.delete('/:backupId', (req: Request, res: Response, next: NextFunction) => {
   try {

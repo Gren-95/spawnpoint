@@ -111,6 +111,10 @@ Change its settings in `server.toml`, in the Files tab.
 | `OIDC_ALLOWED_GROUPS` | — | Groups that may sign in, comma-separated |
 | `CORS_ORIGIN` | — | Allowed CORS origin(s), comma-separated, or `*`. Unset = same-origin only |
 
+## Large uploads
+
+Spawnpoint has no upload limit of its own. If large files fail, the limit is usually in a proxy in front of it. In nginx, raise `client_max_body_size`. Cloudflare's free plan stops at 100 MB. You can also copy files straight into `servers/<id>` in your data folder.
+
 ## Single sign-on
 
 Spawnpoint can sign people in through any OpenID Connect provider, such as Authentik, Authelia, Keycloak or Google. This replaces the username and password.

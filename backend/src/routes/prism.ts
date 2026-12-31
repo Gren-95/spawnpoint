@@ -13,24 +13,24 @@ import { enqueueInstallModrinth, enqueueInstallCurseForge } from '../services/Jo
 import { SERVERS_DIR } from '../config';
 import { getDefaultFlags, getDefaultOptions, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
 import { getHostDataDir } from '../services/hostDataDir';
+import { removeUploadsAfter } from '../utils/removeUploadsAfter';
 import { ApiError } from '../errors';
 
 const router = Router();
 const upload = multer({ dest: '/tmp/mc-prism-uploads/' });
 
-router.post('/import', upload.single('export'), async (req: Request, res: Response, next: NextFunction) => {
+router.post('/import', upload.single('export'), removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {
+  const id = nanoid(10);
+  const serverLocalDir = path.join(SERVERS_DIR, id);
   try {
     const file = req.file;
     if (!file) return next(new ApiError('No export file uploaded', 400));
 
-    const id = nanoid(10);
-    const serverLocalDir = path.join(SERVERS_DIR, id);
     const hostDirectory = path.join(await getHostDataDir(), 'servers', id);
 
     fs.mkdirSync(serverLocalDir, { recursive: true });
 
     const result = await importPrismExport(file.path, serverLocalDir);
-    fs.unlinkSync(file.path);
 
     // Override name if user provided one; javaVersion falls back to auto-detected value from instance.cfg
     const name = (req.body.name as string) || result.name;
@@ -72,20 +72,22 @@ router.post('/import', upload.single('export'), async (req: Request, res: Respon
         },
       },
     });
-  } catch (err) { next(err); }
-});
+  } catch (err) {
+    fs.rmSync(serverLocalDir, { recursive: true, force: true });
+    next(err);
+  }
+}));
 
-router.post('/import-mrpack', upload.single('export'), async (req: Request, res: Response, next: NextFunction) => {
+router.post('/import-mrpack', upload.single('export'), removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {
+  const id = nanoid(10);
+  const serverLocalDir = path.join(SERVERS_DIR, id);
   try {
     const file = req.file;
     if (!file) return next(new ApiError('No file uploaded', 400));
     if (!file.originalname.endsWith('.mrpack')) {
-      fs.unlinkSync(file.path);
-      return next(new ApiError('Only .mrpack files are accepted', 400));
+        return next(new ApiError('Only .mrpack files are accepted', 400));
     }
 
-    const id = nanoid(10);
-    const serverLocalDir = path.join(SERVERS_DIR, id);
     const hostDirectory = path.join(await getHostDataDir(), 'servers', id);
 
     fs.mkdirSync(serverLocalDir, { recursive: true });
@@ -133,8 +135,11 @@ router.post('/import-mrpack', upload.single('export'), async (req: Request, res:
         },
       },
     });
-  } catch (err) { next(err); }
-});
+  } catch (err) {
+    fs.rmSync(serverLocalDir, { recursive: true, force: true });
+    next(err);
+  }
+}));
 
 // ── Modrinth modpack browser (for new-server flow) ───────────────────────────
 

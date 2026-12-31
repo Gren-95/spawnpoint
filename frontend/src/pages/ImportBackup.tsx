@@ -51,14 +51,12 @@ export default function ImportBackup({ defaults }: { defaults: NewServerDefaults
       form.append('memoryMb', String(memoryMb));
       form.append('javaVersion', javaVersion);
 
-      const res = await fetch('/api/backups/import-as-server', { method: 'POST', body: form });
-      const json = await res.json();
-      if (!json.success) throw new Error(json.error?.message ?? 'Import failed');
+      const data = await api.post<{ server: { id: string }; detected: Detected }>('/backups/import-as-server', form);
 
-      setDetected(json.data.detected);
+      setDetected(data.detected);
       const servers = await api.get<Server[]>('/servers');
       setServers(servers);
-      setTimeout(() => navigate(`/servers/${json.data.server.id}`), 1500);
+      setTimeout(() => navigate(`/servers/${data.server.id}`), 1500);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Import failed');
     } finally {

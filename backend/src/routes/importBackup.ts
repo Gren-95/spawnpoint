@@ -8,6 +8,7 @@ import { restoreBackupArchive, detectModpackInfo } from '../services/BackupServi
 import { SERVERS_DIR } from '../config';
 import { getDefaultFlags, getDefaultOptions, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
 import { getHostDataDir } from '../services/hostDataDir';
+import { removeUploadsAfter } from '../utils/removeUploadsAfter';
 import { ApiError } from '../errors';
 
 const router = Router();
@@ -21,23 +22,21 @@ const LOADER_TO_TYPE: Record<string, string> = {
   paper: 'paper',
 };
 
-router.post('/import-as-server', upload.single('backup'), async (req: Request, res: Response, next: NextFunction) => {
+router.post('/import-as-server', upload.single('backup'), removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {
+  const id = nanoid(10);
+  const serverLocalDir = path.join(SERVERS_DIR, id);
   try {
     const file = req.file;
     if (!file) return next(new ApiError('No file uploaded', 400));
     if (!file.originalname.endsWith('.tar.gz')) {
-      fs.unlinkSync(file.path);
       return next(new ApiError('Only .tar.gz backup files are accepted', 400));
     }
 
-    const id = nanoid(10);
-    const serverLocalDir = path.join(SERVERS_DIR, id);
     const hostDirectory = path.join(await getHostDataDir(), 'servers', id);
 
     fs.mkdirSync(serverLocalDir, { recursive: true });
 
     await restoreBackupArchive(file.path, serverLocalDir, 'full');
-    fs.unlinkSync(file.path);
 
     const modpackInfo = detectModpackInfo(serverLocalDir);
 
@@ -78,7 +77,10 @@ router.post('/import-as-server', upload.single('backup'), async (req: Request, r
         detected: modpackInfo,
       },
     });
-  } catch (err) { next(err); }
-});
+  } catch (err) {
+    fs.rmSync(serverLocalDir, { recursive: true, force: true });
+    next(err);
+  }
+}));
 
 export default router;
