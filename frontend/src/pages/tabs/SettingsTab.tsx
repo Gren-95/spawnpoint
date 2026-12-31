@@ -301,7 +301,7 @@ export default function SettingsTab({ server }: { server: Server }) {
 
       {/* Scrollable form */}
       <div className="flex-1 overflow-y-auto">
-        <form onSubmit={save} className="max-w-2xl mx-auto px-6 pb-24 pt-2">
+        <form onSubmit={save} className="max-w-2xl px-4 pb-24 pt-2 md:px-6">
 
           {/* ── General ──────────────────────────────────────── */}
           <SectionHeader label="General" />
@@ -452,7 +452,7 @@ export default function SettingsTab({ server }: { server: Server }) {
 
 function StatChip({ label, value, icon }: { label: string; value: React.ReactNode; icon?: React.ReactNode }) {
   return (
-    <div className="px-4 py-2.5 border-r border-mc-border flex items-center gap-2 shrink-0">
+    <div className="px-4 md:first:pl-6 py-2.5 border-r border-mc-border flex items-center gap-2 shrink-0">
       <span className="text-xs text-mc-muted">{label}</span>
       <span className="flex items-center gap-1 text-xs font-medium text-gray-100">{icon}{value}</span>
     </div>
