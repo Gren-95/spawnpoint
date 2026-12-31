@@ -11,10 +11,10 @@ afterAll(() => fs.rmSync(dataDir, { recursive: true }));
 
 test('should explain what to do until the game files are prepared', () => {
   const gameFiles = path.join(dataDir, 'horizon', HORIZON_MC_VERSION);
-  expect(() => assertGameFiles(dataDir)).toThrow('horizon-prepare.mjs');
+  expect(() => assertGameFiles(dataDir)).toThrow('setupHorizon.ts');
 
   fs.mkdirSync(gameFiles, { recursive: true });
-  expect(() => assertGameFiles(dataDir)).toThrow('horizon-prepare.mjs');
+  expect(() => assertGameFiles(dataDir)).toThrow('setupHorizon.ts');
 
   fs.writeFileSync(path.join(gameFiles, 'registries.json'), '{}');
   expect(() => assertGameFiles(dataDir)).not.toThrow();
