@@ -38,10 +38,11 @@ const browser = await chromium.launch();
 const ctx     = await browser.newContext({ viewport: { width: 1400, height: 860 } });
 const page    = await ctx.newPage();
 
-async function shot(url, file, waitMs = 800) {
+async function shot(url, file, tab) {
   await page.goto(`${BASE}${url}`);
   await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(waitMs);
+  if (tab) await page.getByRole('button', { name: tab }).click();
+  await page.waitForTimeout(2500);
   await page.screenshot({ path: join(OUT, file) });
   console.log(`✓ ${file}`);
 }
@@ -49,7 +50,7 @@ async function shot(url, file, waitMs = 800) {
 await shot('/',                             'dashboard.png');
 await shot(`/servers/${SERVER}`,            'console.png');
 await shot(`/servers/${SERVER}/files`,      'files.png');
-await shot(`/servers/${SERVER}/mods`,       'mods.png');
+await shot(`/servers/${SERVER}/mods`,       'mods.png', 'Suggested');
 await shot('/servers/new',                  'new-server.png');
 
 await browser.close();
