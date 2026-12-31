@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { api, uploadFiles } from '../../api/client';
 import { DiskSpaceWarning } from '../../components/DiskSpaceWarning';
+import { Dialog } from '../../components/ui/Dialog';
 
 const FileEditor = lazy(() => import('./FileEditor'));
 
@@ -403,8 +404,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
 
       {/* Upload conflict modal */}
       {conflictModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="bg-mc-panel border border-mc-border rounded-lg shadow-xl w-full max-w-sm mx-4 p-5 space-y-4">
+        <Dialog label="File conflict" onClose={() => setConflictModal(null)} className="max-w-sm space-y-4 p-5">
             <div className="text-sm font-medium text-gray-200">File conflict</div>
             <p className="text-xs text-mc-muted">
               {conflictModal.conflicts.length === 1
@@ -425,28 +425,24 @@ export default function FilesTab({ serverId }: { serverId: string }) {
               <button className="btn-ghost w-full text-xs" onClick={() => { const p = conflictModal.pending; setConflictModal(null); doUpload(p, 'skip'); }}>Skip conflicting files</button>
               <button className="text-mc-muted hover:text-gray-300 text-xs py-1" onClick={() => setConflictModal(null)}>Cancel</button>
             </div>
-          </div>
-        </div>
+        </Dialog>
       )}
 
       {folderConflict && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div role="dialog" aria-modal="true" aria-labelledby="folder-conflict" className="bg-mc-panel border border-mc-border rounded-lg shadow-xl w-full max-w-sm mx-4 p-5 space-y-4">
-            <p id="folder-conflict" className="text-sm text-gray-200">
+        <Dialog label="Folder conflict" onClose={() => setFolderConflict(null)} className="max-w-sm space-y-4 p-5">
+            <p className="text-sm text-gray-200">
               Files in <span className="font-mono">{folderConflict.name}</span> with the same name will be replaced.
             </p>
             <div className="flex justify-end gap-2">
-              <button type="button" autoFocus className="btn-ghost text-xs" onClick={() => setFolderConflict(null)}>Cancel</button>
+              <button type="button" data-autofocus className="btn-ghost text-xs" onClick={() => setFolderConflict(null)}>Cancel</button>
               <button type="button" className="btn-primary text-xs" onClick={() => { setFolderConflict(null); void uploadFolder(folderConflict.pending); }}>Upload</button>
             </div>
-          </div>
-        </div>
+        </Dialog>
       )}
 
       {/* File action modal */}
       {actionEntry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={closeModal}>
-          <div className="bg-mc-panel border border-mc-border rounded-lg shadow-xl w-full max-w-sm mx-4 p-5" onClick={(e) => e.stopPropagation()}>
+        <Dialog label={`Actions for ${actionEntry.name}`} onClose={closeModal} className="max-w-sm p-5">
             {/* Header */}
             <div className="flex items-start gap-3 mb-5">
               {actionEntry.isDir ? <Folder size={18} className="mt-0.5 shrink-0 text-yellow-400" /> : <FileText size={18} className={`mt-0.5 shrink-0 ${isZip(actionEntry.name) ? 'text-orange-400' : isTextFile(actionEntry.name) ? 'text-mc-green' : 'text-mc-muted'}`} />}
@@ -458,7 +454,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
             </div>
 
             {actionError && (
-              <div className="mb-3 text-xs text-red-400 bg-red-900/20 border border-red-800 rounded-sm px-2 py-1.5">{actionError}</div>
+              <div role="alert" className="mb-3 text-xs text-red-400 bg-red-900/20 border border-red-800 rounded-sm px-2 py-1.5">{actionError}</div>
             )}
 
             {/* Rename inline */}
@@ -466,10 +462,11 @@ export default function FilesTab({ serverId }: { serverId: string }) {
               <div className="mb-4">
                 <input
                   ref={renameInputRef}
+                  aria-label="New name"
                   className="input w-full text-sm font-mono"
                   value={renameValue}
                   onChange={(e) => setRenameValue(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') modalRename(); if (e.key === 'Escape') setActionRenaming(false); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') modalRename(); if (e.key === 'Escape') { e.preventDefault(); setActionRenaming(false); } }}
                 />
                 <div className="flex gap-2 mt-2">
                   <button className="btn-primary flex-1 text-xs" onClick={modalRename}>Save</button>
@@ -525,8 +522,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                 </button>
               </div>
             )}
-          </div>
-        </div>
+        </Dialog>
       )}
 
       {/* File listing */}
@@ -540,7 +536,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                 <th className="text-left px-4 py-2">Name</th>
                 <th className="text-right px-4 py-2 hidden sm:table-cell">Size</th>
                 <th className="text-right px-4 py-2 hidden md:table-cell">Modified</th>
-                <th className="py-2 md:w-20 md:px-4" />
+                <th className="py-2 md:w-20 md:px-4"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>
@@ -554,6 +550,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                     }
                     <input
                       ref={createInputRef}
+                      aria-label={creating === 'folder' ? 'Folder name' : 'File name'}
                       className="bg-transparent border-b border-mc-green outline-hidden text-sm text-gray-100 flex-1"
                       placeholder={creating === 'folder' ? 'folder-name' : 'filename.txt'}
                       value={createName}
@@ -576,7 +573,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                 >
                   <td className="px-4 py-2 flex items-center gap-2 text-mc-muted">
                     <Folder size={14} className="shrink-0" />
-                    <span>..</span>
+                    <button type="button" aria-label="Parent folder" className="max-md:justify-start">..</button>
                   </td>
                   <td className="hidden sm:table-cell" />
                   <td className="hidden md:table-cell" />
@@ -607,6 +604,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                         }
                         <input
                           ref={rowRenameRef}
+                          aria-label={`New name for ${entry.name}`}
                           className="bg-transparent border-b border-mc-green outline-hidden text-sm text-gray-100 flex-1"
                           value={rowRenameValue}
                           onChange={(e) => setRowRenameValue(e.target.value)}
@@ -621,9 +619,9 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                       <div className="flex items-center gap-2">
                         {entry.isDir
                           ? <Folder size={14} className="text-yellow-400 shrink-0" />
-                          : <FileText size={14} className={`shrink-0 ${isZip(entry.name) ? 'text-orange-400' : isTextFile(entry.name) ? 'text-mc-muted' : 'text-slate-500'}`} />
+                          : <FileText size={14} className={`shrink-0 ${isZip(entry.name) ? 'text-orange-400' : isTextFile(entry.name) ? 'text-mc-muted' : 'text-mc-muted'}`} />
                         }
-                        <span className="truncate">{entry.name}</span>
+                        <button type="button" className="min-w-0 truncate text-left max-md:min-h-0">{entry.name}</button>
                       </div>
                     )}
                   </td>

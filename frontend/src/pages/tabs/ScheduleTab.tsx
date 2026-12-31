@@ -37,7 +37,7 @@ function fmtAmPm(hour: number) {
 const twoDigits = (value: number) => ({ value, label: String(value).padStart(2, '0') });
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, hour) => twoDigits(hour));
 const MINUTE_OPTIONS = [0, 15, 30, 45].map(twoDigits);
-const TIME_SELECT = 'rounded-sm bg-transparent px-1 text-xl font-bold text-gray-100 outline-hidden';
+const TIME_SELECT = 'rounded-sm bg-transparent px-1 text-xl font-bold text-gray-100';
 
 function DayDots({ days, action, onChange }: {
   days: number[];
@@ -57,9 +57,9 @@ function DayDots({ days, action, onChange }: {
             aria-label={label}
             aria-pressed={active}
             onClick={() => onChange && onChange(active ? days.filter(d => d !== i) : [...days, i].sort())}
-            className={`flex flex-col items-center justify-center gap-0.5 group max-md:min-w-0 max-md:flex-1 ${onChange ? 'cursor-pointer' : 'cursor-default'}`}
+            className={`flex flex-col items-center justify-center gap-0.5 group min-w-6 max-md:min-w-0 max-md:flex-1 ${onChange ? 'cursor-pointer' : 'cursor-default'}`}
           >
-            <span className={`text-[10px] font-medium transition-colors ${active ? cfg.text : 'text-mc-muted/40'}`}>
+            <span className={`text-xs font-medium transition-colors ${active ? cfg.text : 'text-mc-muted'}`}>
               {label[0]}
             </span>
             <span className={`w-4 h-4 rounded-full transition-all ${
@@ -107,7 +107,7 @@ function ScheduleCard({ schedule, serverId, onChanged, timeZone }: {
   }
 
   return (
-    <div className={`bg-mc-dark border rounded-xl p-4 transition-all ${!schedule.enabled ? 'opacity-40' : `hover:bg-mc-panel/30`} ${cfg.border}`}>
+    <div className={`bg-mc-dark border rounded-xl p-4 transition-all ${!schedule.enabled ? 'opacity-70' : `hover:bg-mc-panel/30`} ${cfg.border}`}>
       {/* Top row */}
       <div className="flex flex-wrap items-center gap-x-3 mb-3">
         {/* Action pill */}
@@ -244,7 +244,7 @@ function AddForm({ serverId, onAdded }: { serverId: string; onAdded: () => void 
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1.5 bg-mc-panel border border-mc-border rounded-lg px-3 py-2">
           <Select label="Hour" className={TIME_SELECT} value={hour} options={HOUR_OPTIONS} onChange={setHour} />
-          <span className="text-gray-500 text-xl font-mono font-bold">:</span>
+          <span className="text-gray-300 text-xl font-mono font-bold">:</span>
           <Select label="Minute" className={TIME_SELECT} value={minute} options={MINUTE_OPTIONS} onChange={setMinute} />
           <span className="text-mc-muted text-xs font-mono ml-1">{fmtAmPm(hour)}</span>
         </div>
@@ -269,7 +269,7 @@ function AddForm({ serverId, onAdded }: { serverId: string; onAdded: () => void 
         </div>
       </div>
 
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
 
       <button
         type="button"
@@ -307,7 +307,7 @@ export default function ScheduleTab({ serverId }: { serverId: string }) {
   return (
     <div className="p-4 max-w-xl space-y-3">
       {error && (
-        <div className="bg-red-900/30 border border-red-700/50 text-red-400 rounded-lg px-3 py-2 text-sm">{error}</div>
+        <div role="alert" className="bg-red-900/30 border border-red-700/50 text-red-400 rounded-lg px-3 py-2 text-sm">{error}</div>
       )}
 
       {timeZone && (
@@ -323,7 +323,7 @@ export default function ScheduleTab({ serverId }: { serverId: string }) {
           <CalendarX size={36} className="text-mc-muted opacity-20" />
           <div>
             <p className="text-sm text-mc-muted">No schedules yet</p>
-            <p className="text-xs text-mc-muted/50 mt-1">Start, stop or restart this server every week.</p>
+            <p className="text-xs text-mc-muted mt-1">Start, stop or restart this server every week.</p>
           </div>
         </div>
       )}

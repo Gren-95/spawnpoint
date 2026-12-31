@@ -134,7 +134,7 @@ export default function ServerDetail() {
           </div>
         )}
         {error && (
-          <div className="mt-2 text-red-400 text-xs bg-red-900/20 border border-red-800 rounded-sm px-2 py-1">{error}</div>
+          <div role="alert" className="mt-2 text-red-400 text-xs bg-red-900/20 border border-red-800 rounded-sm px-2 py-1">{error}</div>
         )}
 
         {/* Tab nav */}

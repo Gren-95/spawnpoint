@@ -87,7 +87,7 @@ export function ModResults({
                 <p className="text-xs text-mc-muted mt-0.5 line-clamp-2">{getDesc(hit)}</p>
                 <div className="flex items-center gap-3 mt-1.5">
                   <span className="text-xs text-mc-muted flex items-center gap-1">
-                    <Download size={10} className="text-mc-muted/60" />
+                    <Download size={10} className="text-mc-muted" />
                     {fmtDownloads(getDownloads(hit))}
                   </span>
                 </div>

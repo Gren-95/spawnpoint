@@ -49,17 +49,17 @@ export function NewForm({ defaults, onBack, onDone }: { defaults: NewServerDefau
 
       <form onSubmit={submit} className="space-y-5">
         <div>
-          <label className="label">Server Name</label>
-          <input className="input" value={form.name} onChange={e => set('name', e.target.value)} placeholder="My Survival Server" required />
+          <label htmlFor="server-name" className="label">Server Name</label>
+          <input id="server-name" className="input" value={form.name} onChange={e => set('name', e.target.value)} placeholder="My Survival Server" required />
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
           <div>
-            <label className="label">Server Type</label>
+            <span className="label">Server Type</span>
             <Select label="Server type" value={form.type} options={TYPE_OPTIONS} onChange={changeType} />
           </div>
           <div>
-            <label className="label">Minecraft Version</label>
+            <span className="label">Minecraft Version</span>
             <Select
               label="Minecraft version" value={form.mcVersion} options={VERSION_OPTIONS} disabled={isHorizon}
               onChange={version => set('mcVersion', version)} toCustomValue={version => version}
@@ -77,26 +77,26 @@ export function NewForm({ defaults, onBack, onDone }: { defaults: NewServerDefau
 
         <div className="grid gap-4 md:grid-cols-3">
           <div>
-            <label className="label">Port</label>
+            <span className="label">Port</span>
             <NumberInput label="port" min={1} max={65535} value={form.port} onChange={port => set('port', port)} />
           </div>
           <div>
-            <label className="label">Memory (MB)</label>
+            <span className="label">Memory (MB)</span>
             <NumberInput label="memory" min={512} step={512} value={form.memoryMb} onChange={memory => set('memoryMb', memory)} />
           </div>
           {!isHorizon && <div>
-            <label className="label">Java Version</label>
+            <span className="label">Java Version</span>
             <Select label="Java version" value={form.javaVersion} options={JAVA_VERSIONS} onChange={version => set('javaVersion', version)} />
           </div>}
         </div>
 
         {!isHorizon && <div>
-          <label className="label">JVM Flags</label>
-          <input className="input" aria-label="JVM flags" value={form.jvmFlags} onChange={e => set('jvmFlags', e.target.value)} />
+          <label htmlFor="jvm-flags" className="label">JVM Flags</label>
+          <input id="jvm-flags" className="input" value={form.jvmFlags} onChange={e => set('jvmFlags', e.target.value)} />
           <JvmFlagGuide flags={form.jvmFlags} javaVersion={form.javaVersion} onChange={flags => set('jvmFlags', flags)} />
         </div>}
 
-        {error && <div className="bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm">{error}</div>}
+        {error && <div role="alert" className="bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm">{error}</div>}
 
         <button type="submit" className="btn-primary w-full" disabled={loading}>
           {loading ? 'Creating…' : 'Create Server'}

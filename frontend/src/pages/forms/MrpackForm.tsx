@@ -1,7 +1,8 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { api } from '../../api/client';
 import type { NewServerDefaults } from '../../api/settings';
 import { Package } from 'lucide-react';
+import { FilePicker } from '../../components/ui/FilePicker';
 import { JAVA_VERSIONS, BackButton } from './shared';
 import { NumberInput } from '../../components/ui/NumberInput';
 import { Select } from '../../components/ui/Select';
@@ -17,7 +18,6 @@ interface ImportInfo {
 }
 
 export function MrpackForm({ defaults, onBack, onDone }: { defaults: NewServerDefaults; onBack: () => void; onDone: (id: string) => void }) {
-  const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [name, setName] = useState('');
   const [port, setPort] = useState(defaults.port);
@@ -66,40 +66,24 @@ export function MrpackForm({ defaults, onBack, onDone }: { defaults: NewServerDe
       </p>
 
       <form onSubmit={submit} className="space-y-5">
-        <div
-          onClick={() => fileRef.current?.click()}
-          className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${file ? 'border-mc-green/60 bg-mc-green/5' : 'border-mc-border hover:border-gray-500'}`}
-        >
-          <input ref={fileRef} type="file" accept=".mrpack" className="hidden" onChange={onFile} />
-          <Package size={32} className="mx-auto mb-2 text-mc-muted" />
-          {file ? (
-            <div>
-              <div className="font-medium text-mc-green">{file.name}</div>
-              <div className="text-xs text-mc-muted mt-1">{(file.size / 1024 / 1024).toFixed(1)} MB</div>
-            </div>
-          ) : (
-            <div>
-              <div className="text-gray-300">Click to select a .mrpack file</div>
-            </div>
-          )}
-        </div>
+        <FilePicker prompt="Choose a .mrpack file" accept=".mrpack" Icon={Package} file={file} onChange={onFile} />
 
         <div>
-          <label className="label">Server Name (optional)</label>
-          <input className="input" value={name} onChange={e => setName(e.target.value)} placeholder="Auto-detected from pack" />
+          <label htmlFor="server-name" className="label">Server Name (optional)</label>
+          <input id="server-name" className="input" value={name} onChange={e => setName(e.target.value)} placeholder="Auto-detected from pack" />
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
           <div>
-            <label className="label">Port</label>
+            <span className="label">Port</span>
             <NumberInput label="port" min={1} max={65535} value={port} onChange={port => setPort(port)} />
           </div>
           <div>
-            <label className="label">Memory (MB)</label>
+            <span className="label">Memory (MB)</span>
             <NumberInput label="memory" min={512} step={512} value={memoryMb} onChange={memory => setMemoryMb(memory)} />
           </div>
           <div>
-            <label className="label">Java Version</label>
+            <span className="label">Java Version</span>
             <Select label="Java version" value={javaVersion} options={JAVA_VERSIONS} onChange={version => setJavaVersion(version)} />
           </div>
         </div>
@@ -117,7 +101,7 @@ export function MrpackForm({ defaults, onBack, onDone }: { defaults: NewServerDe
           </div>
         )}
 
-        {error && <div className="bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm">{error}</div>}
+        {error && <div role="alert" className="bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm">{error}</div>}
 
         <button type="submit" className="btn-primary w-full" disabled={!file || loading}>
           {loading ? 'Importing…' : 'Import Pack'}

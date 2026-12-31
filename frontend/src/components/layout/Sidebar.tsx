@@ -66,7 +66,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
       <div className="px-4 py-3.5 border-b border-mc-border flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <img src="/favicon.svg" alt="Spawnpoint" className="w-5 h-5 shrink-0" />
+            <img src="/favicon.svg" alt="" className="w-5 h-5 shrink-0" />
             <span className="font-bold text-mc-green tracking-tight leading-none">Spawnpoint</span>
           </div>
         </div>
@@ -110,11 +110,11 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
           </div>
 
           {servers.length > SEARCH_THRESHOLD && (
-            <div className="flex items-center gap-1.5 bg-mc-dark border border-mc-border rounded-sm px-2 py-1.5">
+            <div className="flex items-center gap-1.5 field-group bg-mc-dark border border-mc-field rounded-sm px-2 py-1.5">
               <Search size={11} className="text-mc-muted shrink-0" />
               <input
                 type="text"
-                placeholder="Filter…"
+                aria-label="Filter servers" placeholder="Filter…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="bg-transparent text-xs text-gray-300 placeholder-mc-muted outline-hidden flex-1 min-w-0"
@@ -138,7 +138,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
               >
                 <StatusBadge status={sv.runtime.status} dot />
                 <span className="truncate flex-1 min-w-0 text-xs" title={sv.name}>{sv.name}</span>
-                <span className="text-xs font-mono text-mc-muted shrink-0 opacity-0 group-hover:opacity-60 transition-opacity duration-150">
+                <span className="text-xs font-mono text-mc-muted shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                   {sv.type}
                 </span>
               </NavLink>
@@ -179,7 +179,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
           <div className="relative shrink-0">
             <Bell size={13} />
             {unseenCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[13px] h-[13px] bg-mc-green rounded-full text-[8px] font-bold text-black flex items-center justify-center px-0.5 leading-none">
+              <span className="absolute -top-2 -right-2 min-w-4 h-4 bg-mc-green rounded-full text-[11px] font-bold text-black flex items-center justify-center px-0.5 leading-none">
                 {unseenCount > 9 ? '9+' : unseenCount}
               </span>
             )}

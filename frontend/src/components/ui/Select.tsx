@@ -92,7 +92,7 @@ export function Select<T extends string | number>({
         ref={trigger} type="button" disabled={disabled}
         aria-label={`${label}: ${selected?.label ?? value}`} aria-haspopup="listbox" aria-expanded={isOpen}
         onClick={() => (isOpen ? close() : open())} onKeyDown={onTriggerKey}
-        className={`${className} flex items-center justify-between gap-2 text-left focus-visible:ring-1 focus-visible:ring-mc-green disabled:opacity-50 disabled:cursor-not-allowed`}
+        className={`${className} flex items-center justify-between gap-2 text-left disabled:opacity-50 disabled:cursor-not-allowed`}
       >
         <span className="truncate">{selected?.label ?? value}</span>
         <ChevronDown size={14} className={`shrink-0 text-mc-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
@@ -100,7 +100,7 @@ export function Select<T extends string | number>({
 
       {isOpen && createPortal(
         <div ref={panel} style={position} className="fixed z-100 flex flex-col overflow-hidden rounded-sm border border-mc-border bg-mc-panel font-mono shadow-xl shadow-black/50">
-          <div className="flex shrink-0 items-center gap-2 border-b border-mc-border px-3">
+          <div className="field-group flex shrink-0 items-center gap-2 border-b border-mc-border px-3">
             <Search size={13} className="shrink-0 text-mc-muted" />
             <input
               autoFocus value={query} placeholder={toCustomValue ? 'Search or type your own' : 'Search'}

@@ -73,6 +73,7 @@ function AddForm({ type, serverId, onAdded }: {
   return (
     <div className="card p-3.5 mt-2 space-y-3 border-mc-green/20">
       <textarea
+        aria-label="Message"
         className="input w-full font-mono text-xs resize-none"
         rows={3}
         placeholder={type === 'join' ? 'Welcome to the server!\nPlease read the rules.' : 'Remember to vote at vote.example.com!'}
@@ -140,11 +141,12 @@ function MessageCard({ msg, serverId, onUpdated, onDeleted }: {
   }
 
   return (
-    <div className={`card p-3.5 transition-opacity ${!msg.enabled ? 'opacity-50' : ''}`}>
+    <div className={`card p-3.5 transition-opacity ${!msg.enabled ? 'opacity-70' : ''}`}>
       <div className="flex flex-wrap items-start justify-end gap-2 md:flex-nowrap md:justify-between">
         <div className="min-w-0 flex-1 max-md:basis-full">
           {editing ? (
             <textarea
+              aria-label="Message"
               className="input w-full font-mono text-xs resize-none"
               rows={3}
               value={content}
@@ -234,11 +236,11 @@ export default function MessagesTab({ serverId }: { serverId: string }) {
   return (
     <div className="p-4 space-y-6 max-w-2xl">
       {/* Login messages */}
-      <div className="card border-l-2 border-mc-green overflow-visible">
+      <div className="card overflow-visible">
         <div className="p-4 border-b border-mc-border/40">
           <div className="flex items-center gap-2 mb-0.5">
             <MessageSquare size={14} className="text-mc-green" />
-            <h3 className="text-sm font-medium text-gray-200">Login Messages</h3>
+            <h2 className="text-sm font-medium text-gray-200">Login Messages</h2>
             {joinMsgs.length > 0 && (
               <span className="text-xs bg-mc-green/20 text-mc-green px-1.5 py-0.5 rounded-sm ml-auto">{joinMsgs.length}</span>
             )}
@@ -249,7 +251,7 @@ export default function MessagesTab({ serverId }: { serverId: string }) {
         </div>
         <div className="p-4 space-y-2">
           {joinMsgs.length === 0 && (
-            <div className="text-xs text-mc-muted/60 italic py-2">No login messages yet.</div>
+            <div className="text-xs text-mc-muted italic py-2">No login messages yet.</div>
           )}
           {joinMsgs.map((m) => (
             <MessageCard key={m.id} msg={m} serverId={serverId} onUpdated={load} onDeleted={load} />
@@ -259,11 +261,11 @@ export default function MessagesTab({ serverId }: { serverId: string }) {
       </div>
 
       {/* Timed messages */}
-      <div className="card border-l-2 border-blue-500 overflow-visible">
+      <div className="card overflow-visible">
         <div className="p-4 border-b border-mc-border/40">
           <div className="flex items-center gap-2 mb-0.5">
             <Clock size={14} className="text-blue-400" />
-            <h3 className="text-sm font-medium text-gray-200">Timed Messages</h3>
+            <h2 className="text-sm font-medium text-gray-200">Timed Messages</h2>
             {timedMsgs.length > 0 && (
               <span className="text-xs bg-blue-900/30 text-blue-300 border border-blue-700/30 px-1.5 py-0.5 rounded-sm ml-auto">{timedMsgs.length}</span>
             )}
@@ -274,7 +276,7 @@ export default function MessagesTab({ serverId }: { serverId: string }) {
         </div>
         <div className="p-4 space-y-2">
           {timedMsgs.length === 0 && (
-            <div className="text-xs text-mc-muted/60 italic py-2">No timed messages yet.</div>
+            <div className="text-xs text-mc-muted italic py-2">No timed messages yet.</div>
           )}
           {timedMsgs.map((m) => (
             <MessageCard key={m.id} msg={m} serverId={serverId} onUpdated={load} onDeleted={load} />

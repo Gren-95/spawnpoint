@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useEffect, useState, lazy, Suspense } from 'react';
 import Layout from './components/layout/Layout';
 import Login, { type LoginMethod } from './pages/Login';
@@ -15,12 +15,14 @@ import { initWs, onWsConnect } from './hooks/useServerSocket';
 import { useServersStore } from './stores/serversStore';
 import { useJobStore } from './stores/jobStore';
 import { api } from './api/client';
+import { getPageTitle } from './utils/getPageTitle';
 import type { Server } from './stores/serversStore';
 import type { JobRecord } from './stores/jobStore';
 
 type AuthState = 'loading' | 'unauthenticated' | 'authenticated';
 
 export default function App() {
+  const { pathname } = useLocation();
   const setServers = useServersStore((s) => s.setServers);
   const syncJobs = useJobStore((s) => s.syncJobs);
   const servers = useServersStore((s) => s.servers);
@@ -70,11 +72,11 @@ export default function App() {
 
   useEffect(() => {
     const live = servers.filter((s) => s.runtime.status === 'running').length;
-    document.title = live > 0 ? `(${live} live) Spawnpoint` : 'Spawnpoint';
-  }, [servers]);
+    document.title = auth === 'authenticated' ? getPageTitle(pathname, servers, live) : 'Sign in | Spawnpoint';
+  }, [servers, pathname, auth]);
 
   if (auth === 'loading') {
-    return <div className="min-h-screen bg-mc-dark" />;
+    return <div className="min-h-dvh bg-mc-dark" />;
   }
 
   if (auth === 'unauthenticated') {
@@ -88,7 +90,7 @@ export default function App() {
 
   return (
     <>
-      <Suspense fallback={<div className="min-h-screen bg-mc-dark" />}>
+      <Suspense fallback={<div className="min-h-dvh bg-mc-dark" />}>
         <Routes>
           <Route path="/login" element={<Navigate to="/" replace />} />
           <Route element={<Layout />}>

@@ -34,11 +34,11 @@ export default function Login({ method }: { method: LoginMethod }) {
   }
 
   return (
-    <div className="min-h-screen bg-mc-dark flex items-center justify-center p-4 max-md:items-start max-md:pt-8">
+    <main className="min-h-dvh bg-mc-dark flex items-center justify-center p-4 max-md:items-start max-md:pt-8">
       <div className="w-full max-w-sm">
         <div className="flex items-center justify-center gap-3 mb-8">
-          <img src="/favicon.svg" alt="Spawnpoint" className="w-9 h-9" />
-          <span className="text-2xl font-bold text-mc-green tracking-tight">Spawnpoint</span>
+          <img src="/favicon.svg" alt="" className="w-9 h-9" />
+          <h1 className="text-2xl font-bold text-mc-green tracking-tight">Spawnpoint</h1>
         </div>
 
         {method === 'oidc' ? <OidcSignIn /> : <form onSubmit={handleSubmit} className="bg-mc-panel border border-mc-border rounded-lg p-6 space-y-4">
@@ -74,7 +74,7 @@ export default function Login({ method }: { method: LoginMethod }) {
           </div>
 
           {error && (
-            <p className="text-red-400 text-sm">{error}</p>
+            <p role="alert" className="text-red-400 text-sm">{error}</p>
           )}
 
           <button
@@ -86,6 +86,6 @@ export default function Login({ method }: { method: LoginMethod }) {
           </button>
         </form>}
       </div>
-    </div>
+    </main>
   );
 }

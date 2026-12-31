@@ -1,11 +1,12 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-mc-green: #5da832;
+  --color-mc-green: #68b63a;
   --color-mc-dark: #1a1a1a;
   --color-mc-panel: #242424;
   --color-mc-border: #333333;
-  --color-mc-muted: #888888;
+  --color-mc-muted: #a0a0a0;
+  --color-mc-field: #707070; /* Borders of fields: 3:1 against the panel. */
 
   --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
 }
@@ -77,11 +78,11 @@
 }
 
 @utility btn-primary {
-  @apply btn bg-mc-green hover:bg-green-600 text-white;
+  @apply btn bg-mc-green hover:bg-[#7cc850] text-mc-dark;
 }
 
 @utility btn-danger {
-  @apply btn bg-red-700 hover:bg-red-600 text-white;
+  @apply btn bg-red-700 hover:bg-red-800 text-white;
 }
 
 @utility btn-ghost {
@@ -93,7 +94,18 @@
 }
 
 @utility input {
-  @apply bg-mc-dark border border-mc-border rounded-sm px-3 py-1.5 text-sm text-gray-100 focus:outline-hidden focus:border-mc-green transition-colors w-full;
+  @apply bg-mc-dark border border-mc-field rounded-sm px-3 py-1.5 text-sm text-gray-100 focus:border-mc-green transition-colors w-full;
+}
+
+/* A box around a field without a border of its own: the box shows the focus. */
+@utility field-group {
+  & input {
+    outline: none;
+  }
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--color-mc-green);
+    outline-offset: -1px;
+  }
 }
 
 @utility label {
@@ -101,13 +113,27 @@
 }
 
 @layer base {
+  html { color-scheme: dark; }
+  :focus-visible { outline: 2px solid var(--color-mc-green); outline-offset: 2px; }
+  /* Tabs sit in a scrolling row that would cut the ring off. */
+  nav :focus-visible { outline-offset: -2px; }
+  button, a, input, label { touch-action: manipulation; }
   button:not(:disabled) { cursor: pointer; }
   body {
     @apply bg-mc-dark text-gray-100 font-mono;
   }
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { @apply bg-mc-dark; }
-  ::-webkit-scrollbar-thumb { @apply bg-mc-border rounded-sm; }
+  ::-webkit-scrollbar-thumb { @apply bg-mc-field rounded-sm; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @layer utilities {
@@ -123,6 +149,6 @@
     button, .icon-link { min-width: 44px; min-height: 44px; }
     /* Only an icon, or an icon followed by plain text. */
     .icon-link, button:has(> svg:only-child) { display: inline-flex; align-items: center; justify-content: center; }
-    .touch-rows button { justify-content: flex-start; }
+    .touch-rows button, .touch-rows button:has(> svg) { justify-content: flex-start; }
   }
 }

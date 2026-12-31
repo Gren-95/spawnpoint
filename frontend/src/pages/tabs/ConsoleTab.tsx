@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Send, Copy, Check, Trash2, Star, X, Download, Search, ChevronRight, BookOpen } from 'lucide-react';
+import { Dialog } from '../../components/ui/Dialog';
 import { useConsole } from '../../hooks/useServerSocket';
 import { ConnectionBanner } from '../../components/ConnectionBanner';
 import { MAX_CONSOLE_LINES, mergeConsoleHistory, type ConsoleLine } from '../../utils/mergeConsoleHistory';
@@ -122,9 +123,8 @@ function CommandsModal({ onClose, onUse }: { onClose: () => void; onUse: (cmd: s
     : (displayCategory?.commands ?? []);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-xs" onClick={onClose} />
-      <div className="relative z-10 bg-mc-panel border border-mc-border rounded-lg shadow-2xl w-full max-w-2xl max-h-[80vh] flex flex-col">
+    <Dialog label="Command reference" onClose={onClose} className="max-w-2xl overflow-hidden">
+      <div className="flex max-h-[80dvh] flex-col">
 
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-mc-border shrink-0">
@@ -139,7 +139,7 @@ function CommandsModal({ onClose, onUse }: { onClose: () => void; onUse: (cmd: s
 
         {/* Search */}
         <div className="px-4 py-2.5 border-b border-mc-border shrink-0">
-          <div className="flex items-center gap-2 bg-mc-dark border border-mc-border rounded-sm px-3 py-1.5">
+          <div className="flex items-center gap-2 field-group bg-mc-dark border border-mc-field rounded-sm px-3 py-1.5">
             <Search size={12} className="text-mc-muted shrink-0" />
             <input
               autoFocus
@@ -147,7 +147,8 @@ function CommandsModal({ onClose, onUse }: { onClose: () => void; onUse: (cmd: s
               placeholder="Search commands…"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              onKeyDown={e => e.key === 'Escape' && (search ? setSearch('') : onClose())}
+              data-autofocus aria-label="Search commands"
+              onKeyDown={e => { if (e.key === 'Escape' && search) { e.preventDefault(); setSearch(''); } }}
               className="flex-1 bg-transparent text-xs text-gray-200 placeholder-mc-muted outline-hidden font-mono"
             />
             {search && <button aria-label="Clear search" onClick={() => setSearch('')} className="text-mc-muted hover:text-gray-300 transition-colors"><X size={11} /></button>}
@@ -169,7 +170,7 @@ function CommandsModal({ onClose, onUse }: { onClose: () => void; onUse: (cmd: s
                   }`}
                 >
                   {cat.label}
-                  <span className="ml-1 opacity-50">{cat.commands.length}</span>
+                  <span className="ml-1 text-mc-muted">{cat.commands.length}</span>
                 </button>
               ))}
             </div>
@@ -192,7 +193,7 @@ function CommandsModal({ onClose, onUse }: { onClose: () => void; onUse: (cmd: s
                   <code className="text-xs text-mc-green font-mono leading-snug group-hover:text-mc-green break-all">
                     {c.syntax}
                   </code>
-                  <span className="text-xs text-mc-muted opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-0.5">
+                  <span className="text-xs text-mc-muted opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity shrink-0 mt-0.5">
                     use ↵
                   </span>
                 </div>
@@ -205,7 +206,7 @@ function CommandsModal({ onClose, onUse }: { onClose: () => void; onUse: (cmd: s
           </div>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -338,12 +339,12 @@ export default function ConsoleTab({ serverId }: { serverId: string }) {
       <ConnectionBanner />
       {/* Search bar */}
       {searchOpen && (
-        <div className="flex items-center gap-2 border-b border-mc-border px-3 py-2 bg-mc-panel/80 backdrop-blur-xs">
+        <div className="field-group flex items-center gap-2 border-b border-mc-border px-3 py-2 bg-mc-panel">
           <Search size={12} className="text-mc-green shrink-0" />
           <input
             autoFocus
             className="flex-1 bg-transparent text-xs font-mono text-gray-200 outline-hidden placeholder-mc-muted"
-            placeholder="Filter output…"
+            aria-label="Filter output" placeholder="Filter output…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Escape' && (setSearchOpen(false), setSearch(''))}
@@ -366,7 +367,7 @@ export default function ConsoleTab({ serverId }: { serverId: string }) {
       >
         {visibleLines.length === 0 && !q && (
           <div className="flex items-center justify-center h-full">
-            <p className="text-mc-muted text-xs opacity-50">No console output yet</p>
+            <p className="text-mc-muted text-xs">No console output yet</p>
           </div>
         )}
         {visibleLines.map((l, i) => (
@@ -436,11 +437,11 @@ export default function ConsoleTab({ serverId }: { serverId: string }) {
             <BookOpen size={13} />
           </button>
           <div className="flex-1" />
-          <span className="text-xs text-mc-muted font-mono opacity-40 pr-1">
+          <span className="text-xs text-mc-muted font-mono pr-1">
             {lines.length > 0 ? `${lines.length} lines` : ''}
           </span>
         </div>
-        <div className="flex items-center gap-2 px-3 py-2">
+        <div className="field-group flex items-center gap-2 px-3 py-2">
           <ChevronRight size={14} className="text-mc-green shrink-0" />
           <input
             ref={inputRef}
@@ -448,7 +449,7 @@ export default function ConsoleTab({ serverId }: { serverId: string }) {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Enter command…"
+            aria-label="Command" placeholder="Enter command…"
             autoFocus
           />
           <button
@@ -473,7 +474,12 @@ export default function ConsoleTab({ serverId }: { serverId: string }) {
       {cmdRefOpen && (
         <CommandsModal
           onClose={() => setCmdRefOpen(false)}
-          onUse={(cmd) => { setInput(cmd); setCmdRefOpen(false); inputRef.current?.focus(); }}
+          onUse={(cmd) => {
+            setInput(cmd);
+            setCmdRefOpen(false);
+            // After the pop-up has given the focus back to its button.
+            setTimeout(() => inputRef.current?.focus());
+          }}
         />
       )}
     </div>

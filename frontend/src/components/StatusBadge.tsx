@@ -5,7 +5,7 @@ const colors: Record<ServerStatus, string> = {
   starting: 'text-yellow-400',
   stopping: 'text-orange-400',
   stopped: 'text-mc-muted',
-  crashed: 'text-red-500',
+  crashed: 'text-red-400',
 };
 
 const bgColors: Record<ServerStatus, string> = {
@@ -25,7 +25,7 @@ export default function StatusBadge({ status, dot }: Props) {
   if (dot) {
     return (
       <span className={`w-2 h-2 rounded-full shrink-0 ${
-        status === 'running' ? 'bg-mc-green shadow-[0_0_6px_#5da832]' :
+        status === 'running' ? 'bg-mc-green shadow-[0_0_6px_var(--color-mc-green)]' :
         status === 'starting' ? 'bg-yellow-400 animate-pulse' :
         status === 'stopping' ? 'bg-orange-400' :
         status === 'crashed' ? 'bg-red-500' : 'bg-gray-600'
@@ -36,7 +36,7 @@ export default function StatusBadge({ status, dot }: Props) {
   return (
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium ${bgColors[status]}`}>
       <span className={`w-1.5 h-1.5 rounded-full ${
-        status === 'running' ? 'bg-mc-green shadow-[0_0_4px_#5da832]' :
+        status === 'running' ? 'bg-mc-green shadow-[0_0_4px_var(--color-mc-green)]' :
         status === 'starting' ? 'bg-yellow-400 animate-pulse' :
         status === 'crashed' ? 'bg-red-500' : 'bg-current opacity-60'
       }`} />
