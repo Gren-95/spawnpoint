@@ -7,7 +7,7 @@ const BASE: ServerConfig = {
   id: 'abc', name: 'Test', type: 'fabric', mcVersion: '1.21.1', port: 25565,
   jvmFlags: '-XX:+UseG1GC', memoryMb: 4096, javaVersion: '21', rconPassword: 'secret',
   hostDirectory: '/data/abc', tags: [], backupEnabled: false, backupIntervalHours: 24,
-  backupRetainCount: 5, backupLastAt: null, loaderVersion: '0.16.9', pauseWhenEmpty: true,
+  backupRetainCount: 5, backupLastAt: null, loaderVersion: '0.16.9', pauseWhenEmpty: true, restartOnCrash: false,
   createdAt: '', updatedAt: '',
 };
 

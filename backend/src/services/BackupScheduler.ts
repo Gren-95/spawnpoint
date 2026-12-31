@@ -5,7 +5,11 @@ import { listServers, updateServer } from '../models/Server';
 import { listBackups, createBackup, deleteBackup } from '../models/Backup';
 import { createBackupArchive } from './BackupService';
 import { setBackingUp } from './DockerManager';
+import { DISCORD_COLORS } from './discord';
+import { notify } from './notify';
 import { SERVERS_DIR, BACKUPS_DIR } from '../config';
+
+const failing = new Set<string>(); // Told about already. It retries every few minutes, and one message is enough.
 
 let interval: NodeJS.Timeout | null = null;
 
@@ -31,8 +35,16 @@ async function tick(): Promise<void> {
     setBackingUp(server.id, true);
     try {
       await runAutoBackup(server);
+      failing.delete(server.id);
     } catch (err) {
       console.error(`[BackupScheduler] Auto-backup failed for "${server.name}":`, err);
+      if (!failing.has(server.id)) {
+        failing.add(server.id);
+        void notify('backupFailed', {
+          title: `Backup of ${server.name} failed`, color: DISCORD_COLORS.bad,
+          description: 'Spawnpoint keeps trying. You get no more messages about this until a backup has worked again.',
+        });
+      }
     } finally {
       setBackingUp(server.id, false);
     }

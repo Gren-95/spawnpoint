@@ -5,9 +5,10 @@ import path from 'path';
 import fs from 'fs';
 import { initDb } from './db/database';
 import { listServers } from './models/Server';
-import { syncContainerStates, setBroadcast, checkDockerAvailable, sendCommand, isPaused } from './services/DockerManager';
+import { syncContainerStates, setBroadcast, setCrashHandler, checkDockerAvailable, sendCommand, isPaused } from './services/DockerManager';
 import { init as initMessageScheduler } from './services/MessageScheduler';
 import { startServerScheduler } from './services/ServerScheduler';
+import { handleCrash } from './services/crashRecovery';
 import { startBackupScheduler } from './services/BackupScheduler';
 import { broadcastToServer, createWsServer } from './ws/wsServer';
 import { errorHandler } from './middleware/errorHandler';
@@ -102,6 +103,7 @@ async function main(): Promise<void> {
   createWsServer(server);
 
   setBroadcast(broadcastToServer);
+  setCrashHandler(handleCrash);
   initMessageScheduler(sendCommand, isPaused);
   startServerScheduler();
   startBackupScheduler();

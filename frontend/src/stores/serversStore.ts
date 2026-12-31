@@ -37,6 +37,7 @@ export interface Server {
   jvmFlags: string;
   javaVersion: string;
   pauseWhenEmpty: boolean;
+  restartOnCrash: boolean;
   tags: string[];
   createdAt: string;
   hostDirectory: string;

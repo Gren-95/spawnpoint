@@ -236,6 +236,7 @@ export default function SettingsTab({ server }: { server: Server }) {
     jvmFlags: server.jvmFlags,
     javaVersion: server.javaVersion ?? '21',
     pauseWhenEmpty: server.pauseWhenEmpty,
+    restartOnCrash: server.restartOnCrash,
     tags: server.tags ?? [] as string[],
   });
   const [tagInput, setTagInput] = useState('');
@@ -383,6 +384,10 @@ export default function SettingsTab({ server }: { server: Server }) {
               <Switch label="Pause when empty" checked={form.pauseWhenEmpty} onChange={checked => set('pauseWhenEmpty', checked)} />
               Pause after 5 minutes
             </div>
+          </SettingRow>
+
+          <SettingRow label="Restart after a crash" hint="Starts the server again 10 seconds after it crashes. Gives up after 3 crashes in a row.">
+            <Switch label="Restart after a crash" checked={form.restartOnCrash} onChange={checked => set('restartOnCrash', checked)} />
           </SettingRow>
 
           {/* ── Modpack ──────────────────────────────────────── */}

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Settings, Key, CheckCircle2, AlertCircle, Eye, EyeOff, ExternalLink, Trash2 } from 'lucide-react';
 import { api } from '../api/client';
 import { fetchSettings, type DashboardSettings } from '../api/settings';
+import { DiscordSection } from './settings/DiscordSection';
 import { ServerDefaultsSection } from './settings/ServerDefaultsSection';
 import { TimeZoneSection } from './settings/TimeZoneSection';
 
@@ -62,6 +63,8 @@ export default function AppSettings() {
         {hasFailed && <p role="alert" className="text-sm text-red-400">Could not load the settings. Reload the page to try again.</p>}
         {data && <ServerDefaultsSection initialDefaults={data.server_defaults} />}
         {data && <TimeZoneSection initialTimeZone={data.time_zone} />}
+
+        {data && <DiscordSection isInitiallyConnected={data.discord_webhook_set} initialEvents={data.discord_events} />}
 
         {/* CurseForge Integration */}
         <section>

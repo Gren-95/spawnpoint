@@ -2,7 +2,7 @@ import Dockerode from 'dockerode';
 import path from 'path';
 import fs from 'fs';
 import { execFileSync } from 'child_process';
-import { ServerConfig, ServerRuntime, ServerMetrics, ServerStatus, WsOutbound } from '../types';
+import { CrashIssue, ServerConfig, ServerRuntime, ServerMetrics, ServerStatus, WsOutbound } from '../types';
 import { MC_IMAGE, CONSOLE_BUFFER_SIZE, SERVERS_DIR } from '../config';
 import { getHostDataDir } from './hostDataDir';
 import { analyzeCrash } from './CrashAnalyzer';
@@ -25,6 +25,13 @@ let broadcast: BroadcastFn = () => {};
 
 export function setBroadcast(fn: BroadcastFn): void {
   broadcast = fn;
+}
+
+type CrashHandler = (serverId: string, uptimeMs: number, issues: CrashIssue[]) => void;
+let onCrash: CrashHandler = () => {};
+
+export function setCrashHandler(fn: CrashHandler): void {
+  onCrash = fn;
 }
 
 function containerName(serverId: string): string {
@@ -112,6 +119,45 @@ function pushLine(serverId: string, line: string, skipStatusInference = false): 
   }
 }
 
+/** Docker can close the log a moment before it marks the container as stopped, so look more than once. */
+async function isStillRunning(container: Dockerode.Container): Promise<boolean> {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (!(await container.inspect()).State.Running) return false;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  return true;
+}
+
+async function handleLogsClosed(serverId: string, container: Dockerode.Container): Promise<void> {
+  const rt = getRuntime(serverId);
+  const uptimeMs = rt.startedAt ? Date.now() - rt.startedAt : 0;
+  const isStopping = () => rt.status === 'stopping' || rt.status === 'stopped';
+
+  let hasStopped = true;
+  if (!isStopping()) {
+    try {
+      if (await isStillRunning(container)) {
+        await attachLogs(serverId, container, true); // Only the connection to Docker broke, not the server.
+        return;
+      }
+    } catch {
+      hasStopped = false; // Docker cannot say, and restarting could kill a server that is fine.
+    }
+  }
+
+  stopScheduler(serverId);
+  stopMetrics(serverId);
+  if (isStopping()) {
+    rt.crashDiagnosis = undefined;
+    setStatus(serverId, 'stopped');
+    return;
+  }
+  rt.crashDiagnosis = analyzeCrash(rt.consoleBuf, path.join(SERVERS_DIR, serverId));
+  broadcast(serverId, { type: 'crash_diagnosis', serverId, issues: rt.crashDiagnosis });
+  setStatus(serverId, 'crashed');
+  if (hasStopped) onCrash(serverId, uptimeMs, rt.crashDiagnosis);
+}
+
 async function attachLogs(serverId: string, container: Dockerode.Container, skipStatusInference = false): Promise<void> {
   if (logStreams.has(serverId)) return;
 
@@ -143,27 +189,13 @@ async function attachLogs(serverId: string, container: Dockerode.Container, skip
     }
   });
 
-  stream.on('end', () => {
+  const onClosed = () => {
+    if (logStreams.get(serverId) !== stream) return; // An error is followed by an end.
     logStreams.delete(serverId);
-    stopScheduler(serverId);
-    const rt = getRuntime(serverId);
-    if (rt.status !== 'stopping' && rt.status !== 'stopped') {
-      const serverDir = path.join(SERVERS_DIR, serverId);
-      rt.crashDiagnosis = analyzeCrash(rt.consoleBuf, serverDir);
-      broadcast(serverId, { type: 'crash_diagnosis', serverId, issues: rt.crashDiagnosis });
-      setStatus(serverId, 'crashed');
-    } else {
-      rt.crashDiagnosis = undefined;
-      setStatus(serverId, 'stopped');
-    }
-    stopMetrics(serverId);
-  });
-
-  stream.on('error', () => {
-    logStreams.delete(serverId);
-    setStatus(serverId, 'crashed');
-    stopMetrics(serverId);
-  });
+    void handleLogsClosed(serverId, container);
+  };
+  stream.on('end', onClosed);
+  stream.on('error', onClosed);
 }
 
 function startMetrics(serverId: string, container: Dockerode.Container): void {
@@ -364,7 +396,12 @@ export async function startServer(config: ServerConfig): Promise<void> {
   }
 
   try {
-    await container.start();
+    try {
+      await container.start();
+    } catch (err) {
+      setStatus(config.id, 'stopped');
+      throw err;
+    }
     getRuntime(config.id).containerId = container.id;
     await attachLogs(config.id, container);
     startMetrics(config.id, container);
@@ -408,8 +445,15 @@ export async function stopServer(serverId: string): Promise<void> {
     inProgress.delete(serverId);
   }
 
+  releaseLogs(serverId);
   stopMetrics(serverId);
   setStatus(serverId, 'stopped');
+}
+
+/** A log that closes late must not be read as a crash of the server that starts next. */
+function releaseLogs(serverId: string): void {
+  logStreams.delete(serverId);
+  stopScheduler(serverId);
 }
 
 export async function restartServer(config: ServerConfig): Promise<void> {
@@ -418,12 +462,13 @@ export async function restartServer(config: ServerConfig): Promise<void> {
 }
 
 export async function killServer(serverId: string): Promise<void> {
+  setStatus(serverId, 'stopping'); // Otherwise the sudden end looks like a crash.
   try {
     const container = docker.getContainer(containerName(serverId));
     await container.kill();
   } catch { /* ignore */ }
+  releaseLogs(serverId);
   stopMetrics(serverId);
-  stopScheduler(serverId);
   setStatus(serverId, 'stopped');
 }
 

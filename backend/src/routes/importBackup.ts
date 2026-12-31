@@ -59,6 +59,7 @@ router.post('/import-as-server', upload.single('backup'), async (req: Request, r
       mcVersion,
       loaderVersion,
       pauseWhenEmpty: defaults.pauseWhenEmpty,
+      restartOnCrash: defaults.restartOnCrash,
       port,
       memoryMb,
       jvmFlags: getDefaultFlags(javaVersion),

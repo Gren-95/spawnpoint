@@ -19,6 +19,8 @@ import { stopServer, startServer, getServerRuntime } from './DockerManager';
 import { SERVERS_DIR, BACKUPS_DIR } from '../config';
 import { getDefaultFlags, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
 import { getHostDataDir } from './hostDataDir';
+import { DISCORD_COLORS } from './discord';
+import { notify } from './notify';
 import { getModsDir } from '../utils/getModsDir';
 import type { JobType } from '../types';
 
@@ -39,11 +41,17 @@ async function run(jobId: string, fn: (progress: Progress) => Promise<unknown>):
     };
     const result = await fn(progress);
     const done = updateJob(jobId, { status: 'done', progress: 100, step: 'Complete', result });
-    if (done) emit(done);
+    if (done) {
+      emit(done);
+      void notify('install', { title: `${done.label}: done`, color: DISCORD_COLORS.good });
+    }
   } catch (err) {
     const error = err instanceof Error ? err.message : String(err);
     const failed = updateJob(jobId, { status: 'failed', step: 'Failed', error });
-    if (failed) emit(failed);
+    if (failed) {
+      emit(failed);
+      void notify('install', { title: `${failed.label}: failed`, description: error, color: DISCORD_COLORS.bad });
+    }
   }
 }
 
@@ -90,6 +98,7 @@ export function enqueueInstallModrinth(params: {
       mcVersion: result.mcVersion,
       loaderVersion: result.loaderVersion ?? null,
       pauseWhenEmpty: defaults.pauseWhenEmpty,
+      restartOnCrash: defaults.restartOnCrash,
       port: params.port ?? getNextFreePort(),
       memoryMb: params.memoryMb ?? 4096,
       jvmFlags: getDefaultFlags(javaVersion),
@@ -160,6 +169,7 @@ export function enqueueInstallCurseForge(params: {
       mcVersion: result.mcVersion,
       loaderVersion: result.loaderVersion ?? null,
       pauseWhenEmpty: defaults.pauseWhenEmpty,
+      restartOnCrash: defaults.restartOnCrash,
       port: params.port ?? getNextFreePort(),
       memoryMb: params.memoryMb ?? 4096,
       jvmFlags: getDefaultFlags(javaVersion),

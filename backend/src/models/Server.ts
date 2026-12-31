@@ -23,6 +23,7 @@ interface ServerRow {
   modpack_slug: string | null;
   loader_version: string | null;
   pause_when_empty: number;
+  restart_on_crash: number;
   created_at: string;
   updated_at: string;
 }
@@ -50,6 +51,7 @@ function rowToConfig(row: ServerRow): ServerConfig {
     modpackSlug: row.modpack_slug ?? null,
     loaderVersion: row.loader_version,
     pauseWhenEmpty: row.pause_when_empty === 1,
+    restartOnCrash: row.restart_on_crash === 1,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -72,8 +74,8 @@ export function createServer(config: Omit<ServerConfig, 'createdAt' | 'updatedAt
   backupLastAt?: string | null;
 }): ServerConfig {
   getDb().query(`
-    INSERT INTO servers (id, name, type, mc_version, port, jvm_flags, memory_mb, java_version, rcon_password, host_directory, modpack_source, modpack_project_id, modpack_version_id, modpack_slug, loader_version, pause_when_empty)
-    VALUES ($id, $name, $type, $mcVersion, $port, $jvmFlags, $memoryMb, $javaVersion, $rconPassword, $hostDirectory, $modpackSource, $modpackProjectId, $modpackVersionId, $modpackSlug, $loaderVersion, $pauseWhenEmpty)
+    INSERT INTO servers (id, name, type, mc_version, port, jvm_flags, memory_mb, java_version, rcon_password, host_directory, modpack_source, modpack_project_id, modpack_version_id, modpack_slug, loader_version, pause_when_empty, restart_on_crash)
+    VALUES ($id, $name, $type, $mcVersion, $port, $jvmFlags, $memoryMb, $javaVersion, $rconPassword, $hostDirectory, $modpackSource, $modpackProjectId, $modpackVersionId, $modpackSlug, $loaderVersion, $pauseWhenEmpty, $restartOnCrash)
   `).run({
     $id: config.id,
     $name: config.name,
@@ -91,6 +93,7 @@ export function createServer(config: Omit<ServerConfig, 'createdAt' | 'updatedAt
     $modpackSlug: config.modpackSlug ?? null,
     $loaderVersion: config.loaderVersion,
     $pauseWhenEmpty: config.pauseWhenEmpty ? 1 : 0,
+    $restartOnCrash: config.restartOnCrash ? 1 : 0,
   });
   return getServer(config.id)!;
 }
@@ -100,7 +103,7 @@ type ServerPatch = Partial<Pick<ServerConfig,
   'backupEnabled' | 'backupIntervalHours' | 'backupRetainCount' | 'backupLastAt' |
   'rconPassword' |
   'modpackSource' | 'modpackProjectId' | 'modpackVersionId' | 'modpackSlug' |
-  'mcVersion' | 'type' | 'loaderVersion' | 'pauseWhenEmpty'
+  'mcVersion' | 'type' | 'loaderVersion' | 'pauseWhenEmpty' | 'restartOnCrash'
 >>;
 
 export function updateServer(id: string, patch: ServerPatch): ServerConfig | undefined {
@@ -126,6 +129,7 @@ export function updateServer(id: string, patch: ServerPatch): ServerConfig | und
   if (patch.type !== undefined) { fields.push('type = $type'); params.$type = patch.type; }
   if (patch.loaderVersion !== undefined) { fields.push('loader_version = $loaderVersion'); params.$loaderVersion = patch.loaderVersion; }
   if (patch.pauseWhenEmpty !== undefined) { fields.push('pause_when_empty = $pauseWhenEmpty'); params.$pauseWhenEmpty = patch.pauseWhenEmpty ? 1 : 0; }
+  if (patch.restartOnCrash !== undefined) { fields.push('restart_on_crash = $restartOnCrash'); params.$restartOnCrash = patch.restartOnCrash ? 1 : 0; }
 
   if (fields.length === 0) return getServer(id);
 

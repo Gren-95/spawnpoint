@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { Database } from 'bun:sqlite';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -7,7 +8,7 @@ import { freePort, spawnApp, untilReady } from './spawnApp';
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'spawnpoint-settings-'));
 const STANDARD_FLAGS = '-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200';
 const ZGC_FLAGS = '-XX:+UseZGC -XX:+ZGenerational';
-const DEFAULTS = { memoryMb: 6144, javaVersion: '21', jvmFlags: ZGC_FLAGS, pauseWhenEmpty: false };
+const DEFAULTS = { memoryMb: 6144, javaVersion: '21', jvmFlags: ZGC_FLAGS, pauseWhenEmpty: false, restartOnCrash: false };
 let app: ReturnType<typeof spawnApp>;
 let base: string;
 
@@ -30,7 +31,7 @@ afterAll(() => {
 
 test('should start with the standard defaults and the container time zone', async () => {
   expect((await call('GET', '/settings')).data).toMatchObject({
-    time_zone: 'UTC', server_defaults: { memoryMb: 2048, javaVersion: '21', jvmFlags: STANDARD_FLAGS, pauseWhenEmpty: true },
+    time_zone: 'UTC', server_defaults: { memoryMb: 2048, javaVersion: '21', jvmFlags: STANDARD_FLAGS, pauseWhenEmpty: true, restartOnCrash: true },
   });
 });
 
@@ -57,4 +58,37 @@ test.each([
 ])('should refuse %s', async (_name, change) => {
   expect((await call('PUT', '/settings/server_defaults', { value: { ...DEFAULTS, ...change } })).status).toBe(400);
   expect((await call('GET', '/settings')).data.server_defaults).toEqual(DEFAULTS);
+});
+
+test('should save a webhook without ever showing it again', async () => {
+  const webhook = 'https://discord.com/api/webhooks/123/secret-token';
+  expect((await call('GET', '/settings')).data).toMatchObject({ discord_webhook_set: false, discord_events: { crash: true, backupFailed: true, install: true } });
+  expect((await call('PUT', '/settings/discord_webhook', { value: 'https://192.168.0.1/api/webhooks/1/a' })).status).toBe(400);
+  expect((await call('PUT', '/settings/discord_webhook', { value: webhook })).status).toBe(200);
+  const { data } = await call('GET', '/settings');
+  expect(data.discord_webhook_set).toBe(true);
+  expect(JSON.stringify(data)).not.toContain('secret-token');
+  await call('DELETE', '/settings/discord_webhook');
+  expect((await call('POST', '/settings/discord_webhook/test')).status).toBe(400);
+});
+
+test('should save which events to send', async () => {
+  const events = { crash: true, backupFailed: false, install: false };
+  expect((await call('PUT', '/settings/discord_events', { value: events })).status).toBe(200);
+  expect((await call('PUT', '/settings/discord_events', { value: { crash: 'yes' } })).status).toBe(400);
+  expect((await call('GET', '/settings')).data.discord_events).toEqual(events);
+});
+
+test('should switch restarting after a crash per server', async () => {
+  const { id } = await addServer({ name: 'Crashy' });
+  expect((await call('PATCH', `/servers/${id}`, { restartOnCrash: true })).data.restartOnCrash).toBe(true);
+  expect((await call('PATCH', `/servers/${id}`, { restartOnCrash: 'yes' })).status).toBe(400);
+});
+
+test('should fill in what defaults saved by version 0.8.0 are missing', async () => {
+  const { restartOnCrash: _, ...older } = DEFAULTS;
+  const db = new Database(path.join(dataDir, 'mc.db'));
+  db.run("UPDATE settings SET value = ? WHERE key = 'server_defaults'", [JSON.stringify(older)]);
+  db.close();
+  expect((await call('GET', '/settings')).data.server_defaults).toEqual({ ...older, restartOnCrash: true });
 });

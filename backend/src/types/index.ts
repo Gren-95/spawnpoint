@@ -29,6 +29,7 @@ export interface ServerConfig {
   backupLastAt: string | null;
   loaderVersion: string | null; // null lets the server image pick one
   pauseWhenEmpty: boolean;
+  restartOnCrash: boolean;
   modpackSource?: 'modrinth' | 'curseforge' | null;
   modpackProjectId?: string | null;
   modpackVersionId?: string | null;

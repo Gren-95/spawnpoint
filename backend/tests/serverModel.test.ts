@@ -16,7 +16,7 @@ test('should upgrade an existing database and store the new launch settings', as
   try {
     initDb();
     const existing = getServer('old')!;
-    expect(existing).toMatchObject({ loaderVersion: null, pauseWhenEmpty: true });
+    expect(existing).toMatchObject({ loaderVersion: null, pauseWhenEmpty: true, restartOnCrash: false });
 
     createServer({ ...existing, id: 'copy', loaderVersion: '47.2.0', pauseWhenEmpty: false });
     expect(getServer('copy')).toMatchObject({ loaderVersion: '47.2.0', pauseWhenEmpty: false });

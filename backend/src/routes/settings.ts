@@ -3,6 +3,10 @@ import { getSetting, setSetting, deleteSetting } from '../models/Setting';
 import {
   getNextFreePort, getServerDefaults, getTimeZone, isServerDefaults, setServerDefaults, setTimeZone,
 } from '../models/DashboardSettings';
+import {
+  getDiscordEvents, getDiscordWebhook, isDiscordEvents, removeDiscordWebhook, setDiscordEvents, setDiscordWebhook,
+} from '../models/DiscordSettings';
+import { DISCORD_COLORS, isDiscordWebhook, sendDiscordMessage } from '../services/discord';
 import { ApiError } from '../errors';
 import { isTimeZone } from '../utils/getWallClock';
 import { cfEnabled } from '../services/CurseForgeClient';
@@ -23,6 +27,8 @@ router.get('/', (_req: Request, res: Response) => {
       curseforge_enabled: cfEnabled(),
       time_zone: getTimeZone(),
       server_defaults: getServerDefaults(),
+      discord_webhook_set: getDiscordWebhook() !== null,
+      discord_events: getDiscordEvents(),
     },
   });
 });
@@ -42,6 +48,38 @@ router.put('/server_defaults', (req: Request, res: Response, next: NextFunction)
   const { value } = req.body;
   if (!isServerDefaults(value)) return next(new ApiError('Those defaults are not valid', 400));
   setServerDefaults(value);
+  res.json({ success: true });
+});
+
+router.put('/discord_webhook', (req: Request, res: Response, next: NextFunction) => {
+  const { value } = req.body;
+  if (!isDiscordWebhook(value)) return next(new ApiError('That is not a Discord webhook address', 400));
+  setDiscordWebhook(value);
+  res.json({ success: true });
+});
+
+router.delete('/discord_webhook', (_req: Request, res: Response) => {
+  removeDiscordWebhook();
+  res.json({ success: true });
+});
+
+router.post('/discord_webhook/test', async (_req: Request, res: Response, next: NextFunction) => {
+  const webhook = getDiscordWebhook();
+  if (!webhook) return next(new ApiError('Save a webhook address first', 400));
+  try {
+    await sendDiscordMessage(webhook, {
+      title: 'Spawnpoint is connected', description: 'Messages about your servers will show up here.', color: DISCORD_COLORS.good,
+    });
+    res.json({ success: true });
+  } catch (err) {
+    next(new ApiError(`${(err as Error).message}. Check the address and try again.`, 502));
+  }
+});
+
+router.put('/discord_events', (req: Request, res: Response, next: NextFunction) => {
+  const { value } = req.body;
+  if (!isDiscordEvents(value)) return next(new ApiError('Those events are not valid', 400));
+  setDiscordEvents(value);
   res.json({ success: true });
 });
 

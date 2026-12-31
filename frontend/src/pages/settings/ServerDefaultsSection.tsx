@@ -60,6 +60,10 @@ export function ServerDefaultsSection({ initialDefaults }: { initialDefaults: Se
           <Switch label="Pause when empty" checked={defaults.pauseWhenEmpty} onChange={(pauseWhenEmpty) => change({ pauseWhenEmpty })} />
           Pause after 5 minutes without players
         </div>
+        <div className="flex items-center gap-3 text-sm text-gray-300">
+          <Switch label="Restart after a crash" checked={defaults.restartOnCrash} onChange={(restartOnCrash) => change({ restartOnCrash })} />
+          Restart after a crash, up to 3 crashes in a row
+        </div>
         <div className="flex items-center gap-3">
           <button type="submit" disabled={state === 'saving'} className="btn-primary">{state === 'saving' ? 'Saving…' : 'Save defaults'}</button>
           <SaveStatus state={state} />

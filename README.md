@@ -31,6 +31,8 @@ A self-hosted Minecraft server management dashboard. Run and manage multiple Min
 - Import servers from Prism Launcher exports
 - Supports NeoForge, Fabric, Forge, and vanilla via [itzg/minecraft-server](https://github.com/itzg/docker-minecraft-server)
 - Vanilla servers in Rust with [Horizon](https://github.com/horizon-rust/horizon), which use far less memory than Java
+- Discord messages when a server crashes, a backup fails or a modpack install finishes
+- Restarts a server after a crash, and gives up after 3 crashes in a row (can be turned off per server)
 - Pauses empty servers so they use almost no CPU until someone joins (can be turned off per server)
 
 ## Requirements

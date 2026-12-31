@@ -5,10 +5,17 @@ export interface ServerDefaults {
   javaVersion: string;
   jvmFlags: string;
   pauseWhenEmpty: boolean;
+  restartOnCrash: boolean;
 }
 
 export interface NewServerDefaults extends ServerDefaults {
   port: number; // The next one no other server uses.
+}
+
+export interface DiscordEvents {
+  crash: boolean;
+  backupFailed: boolean;
+  install: boolean;
 }
 
 export interface DashboardSettings {
@@ -16,9 +23,15 @@ export interface DashboardSettings {
   curseforge_enabled: boolean;
   time_zone: string;
   server_defaults: ServerDefaults;
+  discord_webhook_set: boolean;
+  discord_events: DiscordEvents;
 }
 
 export const fetchSettings = () => api.get<DashboardSettings>('/settings');
 export const fetchNewServerDefaults = () => api.get<NewServerDefaults>('/settings/new-server');
 export const saveTimeZone = (value: string) => api.put('/settings/time_zone', { value });
 export const saveServerDefaults = (value: ServerDefaults) => api.put('/settings/server_defaults', { value });
+export const saveDiscordWebhook = (value: string) => api.put('/settings/discord_webhook', { value });
+export const removeDiscordWebhook = () => api.delete('/settings/discord_webhook');
+export const testDiscordWebhook = () => api.post('/settings/discord_webhook/test');
+export const saveDiscordEvents = (value: DiscordEvents) => api.put('/settings/discord_events', { value });
