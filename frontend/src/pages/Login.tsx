@@ -34,7 +34,7 @@ export default function Login({ method }: { method: LoginMethod }) {
   }
 
   return (
-    <div className="min-h-screen bg-mc-dark flex items-center justify-center p-4">
+    <div className="min-h-screen bg-mc-dark flex items-center justify-center p-4 max-md:items-start max-md:pt-8">
       <div className="w-full max-w-sm">
         <div className="flex items-center justify-center gap-3 mb-8">
           <img src="/favicon.svg" alt="Spawnpoint" className="w-9 h-9" />
