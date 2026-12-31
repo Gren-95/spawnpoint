@@ -283,6 +283,7 @@ export default function SettingsTab({ server }: { server: Server }) {
     setTagInput('');
   }
 
+  const isHorizon = server.type === 'horizon';
   const javaSuggested = suggestJava(server.mcVersion);
   const selectedBase = form.javaVersion.replace('-graal', '');
   const javaWarning = javaSuggested && selectedBase !== javaSuggested;
@@ -354,13 +355,16 @@ export default function SettingsTab({ server }: { server: Server }) {
           {/* ── Performance ──────────────────────────────────── */}
           <SectionHeader label="Performance" />
 
-          <SettingRow label="Memory" hint="Maximum heap size in MB. The server starts smaller and grows as needed. Requires restart. 4096+ MB recommended for modpacks.">
+          <SettingRow label="Memory" hint={isHorizon
+            ? 'Most memory the server may use, in MB. Requires restart.'
+            : 'Maximum heap size in MB. The server starts smaller and grows as needed. Requires restart. 4096+ MB recommended for modpacks.'}>
             <div className="flex items-center gap-2">
               <input className="input flex-1" type="number" min={512} step={512} value={form.memoryMb} onChange={e => set('memoryMb', parseInt(e.target.value))} />
               <span className="text-xs text-mc-muted flex-shrink-0">MB</span>
             </div>
           </SettingRow>
 
+          {!isHorizon && <>
           <SettingRow label="Java Version" hint={javaWarning ? undefined : 'Requires restart.'}>
             <div className="space-y-1.5">
               <select className="input w-full" value={form.javaVersion} onChange={e => set('javaVersion', e.target.value)}>
@@ -378,6 +382,7 @@ export default function SettingsTab({ server }: { server: Server }) {
           <SettingRow label="JVM Flags" hint="Advanced garbage collection and memory tuning flags.">
             <input className="input w-full font-mono text-xs" value={form.jvmFlags} onChange={e => set('jvmFlags', e.target.value)} />
           </SettingRow>
+          </>}
 
           <SettingRow label="Pause when empty" hint="Uses almost no CPU while nobody is online. Farms and machines stop until someone joins. Requires restart.">
             <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">

@@ -10,12 +10,14 @@ export const JAVA_VERSIONS = [
   { value: '25',       label: 'Java 25 (latest)' },
 ];
 
-export const SERVER_TYPES = ['vanilla', 'paper', 'spigot', 'purpur', 'fabric', 'forge', 'neoforge', 'quilt', 'bungeecord', 'velocity'] as const;
+export const SERVER_TYPES = ['vanilla', 'paper', 'spigot', 'purpur', 'fabric', 'forge', 'neoforge', 'quilt', 'bungeecord', 'velocity', 'horizon'] as const;
+
+export const HORIZON_MC_VERSION = '26.4.1';
 
 export const TYPE_LABELS: Record<string, string> = {
   vanilla: 'Vanilla', paper: 'Paper', spigot: 'Spigot', purpur: 'Purpur',
   fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge', quilt: 'Quilt',
-  bungeecord: 'BungeeCord', velocity: 'Velocity',
+  bungeecord: 'BungeeCord', velocity: 'Velocity', horizon: 'Horizon (vanilla in Rust)',
 };
 
 export const POPULAR_VERSIONS = ['1.21.4', '1.21.3', '1.21.1', '1.20.6', '1.20.4', '1.20.1', '1.19.4', '1.18.2', '1.16.5', '1.12.2', '1.8.9'];

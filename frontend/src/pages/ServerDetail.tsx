@@ -24,6 +24,9 @@ const TABS = [
   { path: 'settings', label: 'Settings', icon: Settings },
 ];
 
+// Horizon keeps its settings in server.toml and has its own mod format.
+const JAVA_ONLY_TABS = new Set(['properties', 'mods']);
+
 export default function ServerDetail() {
   const { id } = useParams<{ id: string }>();
   const servers = useServersStore((s) => s.servers);
@@ -43,6 +46,7 @@ export default function ServerDetail() {
   }
 
   const status = server.runtime.status;
+  const tabs = server.type === 'horizon' ? TABS.filter(({ path }) => !JAVA_ONLY_TABS.has(path)) : TABS;
 
   // Check if another server is already active on the same port
   const portConflict = servers.find(
@@ -131,7 +135,7 @@ export default function ServerDetail() {
         {/* Tab nav */}
         <div className="relative mt-4 -mb-4">
         <nav className="flex gap-0.5 overflow-x-auto scrollbar-none">
-          {TABS.map(({ path, label, icon: Icon }) => (
+          {tabs.map(({ path, label, icon: Icon }) => (
             <NavLink
               key={path}
               to={path ? `${baseUrl}/${path}` : baseUrl}

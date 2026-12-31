@@ -11,6 +11,7 @@ import { SERVER_TYPES, CrashIssue } from '../types';
 import { SERVERS_DIR, BACKUPS_DIR, DEFAULT_JVM_FLAGS } from '../config';
 import { getHostDataDir } from '../services/hostDataDir';
 import { safePath, dirSizeSync, readFile, writeFile, parseProperties, stringifyProperties } from '../services/FileService';
+import { HORIZON_MC_VERSION } from '../services/horizon';
 import { ApiError } from '../errors';
 
 const router = Router();
@@ -48,6 +49,10 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
     }
     if (!SERVER_TYPES.includes(type as typeof SERVER_TYPES[number])) {
       return next(new ApiError(`Invalid server type: ${type}`, 400));
+    }
+
+    if (type === 'horizon' && mcVersion !== HORIZON_MC_VERSION) {
+      return next(new ApiError(`Horizon only runs Minecraft ${HORIZON_MC_VERSION}`, 400));
     }
 
     const id = nanoid(10);

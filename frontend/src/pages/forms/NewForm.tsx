@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../../api/client';
 import type { Server as ServerType } from '../../stores/serversStore';
-import { JAVA_VERSIONS, SERVER_TYPES, TYPE_LABELS, POPULAR_VERSIONS, BackButton } from './shared';
+import { JAVA_VERSIONS, SERVER_TYPES, TYPE_LABELS, POPULAR_VERSIONS, HORIZON_MC_VERSION, BackButton } from './shared';
 
 export function NewForm({ onBack, onDone }: { onBack: () => void; onDone: (id: string) => void }) {
   const [form, setForm] = useState({
@@ -13,6 +13,13 @@ export function NewForm({ onBack, onDone }: { onBack: () => void; onDone: (id: s
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const set = (k: string, v: unknown) => setForm(f => ({ ...f, [k]: v }));
+
+  const isHorizon = form.type === 'horizon';
+
+  function changeType(type: string) {
+    if (type === 'horizon') setForm(f => ({ ...f, type, mcVersion: HORIZON_MC_VERSION }));
+    else set('type', type);
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -41,18 +48,25 @@ export function NewForm({ onBack, onDone }: { onBack: () => void; onDone: (id: s
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="label">Server Type</label>
-            <select className="input" value={form.type} onChange={e => set('type', e.target.value)}>
+            <select className="input" value={form.type} onChange={e => changeType(e.target.value)}>
               {SERVER_TYPES.map(t => <option key={t} value={t}>{TYPE_LABELS[t]}</option>)}
             </select>
           </div>
           <div>
             <label className="label">Minecraft Version</label>
-            <input className="input" list="mc-versions" value={form.mcVersion} onChange={e => set('mcVersion', e.target.value)} placeholder="1.21.4" required />
+            <input className="input" list="mc-versions" value={form.mcVersion} onChange={e => set('mcVersion', e.target.value)} placeholder="1.21.4" required disabled={isHorizon} />
             <datalist id="mc-versions">
               {POPULAR_VERSIONS.map(v => <option key={v} value={v} />)}
             </datalist>
           </div>
         </div>
+
+        {isHorizon && (
+          <p className="text-xs text-mc-muted">
+            Uses far less memory than Java servers, but cannot run Forge, NeoForge or Fabric mods.
+            Needs game files from your own copy of Minecraft: run <code>node scripts/horizon-prepare.mjs</code> once.
+          </p>
+        )}
 
         <div className="grid grid-cols-3 gap-4">
           <div>
@@ -63,19 +77,19 @@ export function NewForm({ onBack, onDone }: { onBack: () => void; onDone: (id: s
             <label className="label">Memory (MB)</label>
             <input className="input" type="number" min={512} step={512} value={form.memoryMb} onChange={e => set('memoryMb', parseInt(e.target.value))} required />
           </div>
-          <div>
+          {!isHorizon && <div>
             <label className="label">Java Version</label>
             <select className="input" value={form.javaVersion} onChange={e => set('javaVersion', e.target.value)}>
               {JAVA_VERSIONS.map(j => <option key={j.value} value={j.value}>{j.label}</option>)}
             </select>
-          </div>
+          </div>}
         </div>
 
-        <div>
+        {!isHorizon && <div>
           <label className="label">JVM Flags</label>
           <input className="input" value={form.jvmFlags} onChange={e => set('jvmFlags', e.target.value)} />
           <p className="text-xs text-mc-muted mt-1">Additional JVM arguments passed to Java</p>
-        </div>
+        </div>}
 
         {error && <div className="bg-red-900/30 border border-red-700 text-red-400 rounded px-3 py-2 text-sm">{error}</div>}
 
