@@ -16,7 +16,8 @@ import { createServer, getServer, updateServer } from '../models/Server';
 import { createBackup } from '../models/Backup';
 import { createBackupArchive } from './BackupService';
 import { stopServer, startServer, getServerRuntime } from './DockerManager';
-import { SERVERS_DIR, BACKUPS_DIR, DEFAULT_JVM_FLAGS } from '../config';
+import { SERVERS_DIR, BACKUPS_DIR } from '../config';
+import { getDefaultFlags, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
 import { getHostDataDir } from './hostDataDir';
 import { getModsDir } from '../utils/getModsDir';
 import type { JobType } from '../types';
@@ -80,17 +81,19 @@ export function enqueueInstallModrinth(params: {
 
     progress(90, 'Creating server…');
     const serverName = params.name || result.name;
+    const defaults = getServerDefaults();
+    const javaVersion = params.javaVersion ?? defaults.javaVersion;
     const server = createServer({
       id,
       name: serverName,
       type: result.serverType,
       mcVersion: result.mcVersion,
       loaderVersion: result.loaderVersion ?? null,
-      pauseWhenEmpty: true,
-      port: params.port ?? 25565,
+      pauseWhenEmpty: defaults.pauseWhenEmpty,
+      port: params.port ?? getNextFreePort(),
       memoryMb: params.memoryMb ?? 4096,
-      jvmFlags: DEFAULT_JVM_FLAGS,
-      javaVersion: params.javaVersion ?? '21',
+      jvmFlags: getDefaultFlags(javaVersion),
+      javaVersion,
       rconPassword: nanoid(24),
       hostDirectory,
       modpackSource: 'modrinth',
@@ -148,17 +151,19 @@ export function enqueueInstallCurseForge(params: {
 
     progress(90, 'Creating server…');
     const serverName = params.name || result.name;
+    const defaults = getServerDefaults();
+    const javaVersion = params.javaVersion ?? defaults.javaVersion;
     const server = createServer({
       id,
       name: serverName,
       type: result.serverType,
       mcVersion: result.mcVersion,
       loaderVersion: result.loaderVersion ?? null,
-      pauseWhenEmpty: true,
-      port: params.port ?? 25565,
+      pauseWhenEmpty: defaults.pauseWhenEmpty,
+      port: params.port ?? getNextFreePort(),
       memoryMb: params.memoryMb ?? 4096,
-      jvmFlags: DEFAULT_JVM_FLAGS,
-      javaVersion: params.javaVersion ?? '21',
+      jvmFlags: getDefaultFlags(javaVersion),
+      javaVersion,
       rconPassword: nanoid(24),
       hostDirectory,
       modpackSource: 'curseforge',

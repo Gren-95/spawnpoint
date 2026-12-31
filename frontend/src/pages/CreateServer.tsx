@@ -4,6 +4,7 @@ import { Server, Upload, Archive, ChevronRight, Package, Search, Lock } from 'lu
 import { api } from '../api/client';
 import { useServersStore } from '../stores/serversStore';
 import type { Server as ServerType } from '../stores/serversStore';
+import WithServerDefaults from '../components/WithServerDefaults';
 import { NewForm } from './forms/NewForm';
 import { PrismForm } from './forms/PrismForm';
 import { MrpackForm } from './forms/MrpackForm';
@@ -12,6 +13,15 @@ import { CurseForgePackForm } from './forms/CurseForgePackForm';
 import { BackupForm } from './forms/BackupForm';
 
 type Mode = 'pick' | 'new' | 'prism' | 'mrpack' | 'modrinth-pack' | 'cf-pack' | 'backup';
+
+const FORMS = {
+  new: NewForm,
+  prism: PrismForm,
+  mrpack: MrpackForm,
+  'modrinth-pack': ModrinthPackForm,
+  'cf-pack': CurseForgePackForm,
+  backup: BackupForm,
+} satisfies Record<Exclude<Mode, 'pick'>, unknown>;
 
 export default function CreateServer() {
   const navigate = useNavigate();
@@ -30,12 +40,16 @@ export default function CreateServer() {
     setServers(servers);
   }
 
-  if (mode === 'new')           return <NewForm           onBack={() => setMode('pick')} onDone={async (id) => { await refresh(); navigate(`/servers/${id}`); }} />;
-  if (mode === 'prism')         return <PrismForm         onBack={() => setMode('pick')} onDone={async (id) => { await refresh(); navigate(`/servers/${id}`); }} />;
-  if (mode === 'mrpack')        return <MrpackForm        onBack={() => setMode('pick')} onDone={async (id) => { await refresh(); navigate(`/servers/${id}`); }} />;
-  if (mode === 'modrinth-pack') return <ModrinthPackForm  onBack={() => setMode('pick')} onDone={async (id) => { await refresh(); navigate(`/servers/${id}`); }} />;
-  if (mode === 'cf-pack')       return <CurseForgePackForm onBack={() => setMode('pick')} onDone={async (id) => { await refresh(); navigate(`/servers/${id}`); }} />;
-  if (mode === 'backup')        return <BackupForm        onBack={() => setMode('pick')} onDone={async (id) => { await refresh(); navigate(`/servers/${id}`); }} />;
+  if (mode !== 'pick') {
+    const Form = FORMS[mode];
+    return (
+      <WithServerDefaults>
+        {(defaults) => (
+          <Form defaults={defaults} onBack={() => setMode('pick')} onDone={async (id) => { await refresh(); navigate(`/servers/${id}`); }} />
+        )}
+      </WithServerDefaults>
+    );
+  }
 
   return (
     <div className="p-6 max-w-2xl">

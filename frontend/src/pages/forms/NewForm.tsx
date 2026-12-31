@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { NewServerDefaults } from '../../api/settings';
 import { api } from '../../api/client';
 import type { Server as ServerType } from '../../stores/serversStore';
 import { JAVA_VERSIONS, SERVER_TYPES, TYPE_LABELS, TYPE_DESCRIPTIONS, POPULAR_VERSIONS, HORIZON_MC_VERSION, BackButton } from './shared';
@@ -10,12 +11,12 @@ import type { SelectOption } from '../../components/ui/filterOptions';
 const TYPE_OPTIONS = SERVER_TYPES.map((type): SelectOption<string> => ({ value: type, label: TYPE_LABELS[type], hint: TYPE_DESCRIPTIONS[type] }));
 const VERSION_OPTIONS = POPULAR_VERSIONS.map((version) => ({ value: version, label: version }));
 
-export function NewForm({ onBack, onDone }: { onBack: () => void; onDone: (id: string) => void }) {
+export function NewForm({ defaults, onBack, onDone }: { defaults: NewServerDefaults; onBack: () => void; onDone: (id: string) => void }) {
   const [form, setForm] = useState({
     name: '', type: 'paper', mcVersion: '1.21.4',
-    port: 25565, memoryMb: 2048,
-    jvmFlags: '-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200',
-    javaVersion: '21',
+    port: defaults.port, memoryMb: defaults.memoryMb,
+    jvmFlags: defaults.jvmFlags,
+    javaVersion: defaults.javaVersion,
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);

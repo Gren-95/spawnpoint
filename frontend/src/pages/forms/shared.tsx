@@ -11,6 +11,9 @@ export const JAVA_VERSIONS = [
 
 export const SERVER_TYPES = ['vanilla', 'paper', 'spigot', 'purpur', 'fabric', 'forge', 'neoforge', 'quilt', 'bungeecord', 'velocity', 'horizon'] as const;
 
+/** Where a modpack starts before its mods have been counted. */
+export const MODPACK_MEMORY_MB = 4096;
+
 export const HORIZON_MC_VERSION = '26.4.1';
 
 export const TYPE_LABELS: Record<string, string> = {

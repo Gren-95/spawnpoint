@@ -8,7 +8,8 @@ import {
   getServerRuntime, syncContainerStates
 } from '../services/DockerManager';
 import { SERVER_TYPES, CrashIssue } from '../types';
-import { SERVERS_DIR, BACKUPS_DIR, DEFAULT_JVM_FLAGS } from '../config';
+import { SERVERS_DIR, BACKUPS_DIR } from '../config';
+import { getDefaultFlags, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
 import { getHostDataDir } from '../services/hostDataDir';
 import { safePath, dirSizeSync, readFile, writeFile, parseProperties, stringifyProperties } from '../services/FileService';
 import { HORIZON_MC_VERSION } from '../services/horizon';
@@ -59,17 +60,19 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
     const hostDirectory = path.join(await getHostDataDir(), 'servers', id);
     fs.mkdirSync(path.join(SERVERS_DIR, id), { recursive: true });
 
+    const defaults = getServerDefaults();
+    const chosenJava = javaVersion ?? defaults.javaVersion;
     const server = createServer({
       id,
       name,
       type: type as typeof SERVER_TYPES[number],
       mcVersion,
       loaderVersion: null,
-      pauseWhenEmpty: true,
-      port: port ?? 25565,
-      memoryMb: memoryMb ?? 2048,
-      jvmFlags: jvmFlags ?? DEFAULT_JVM_FLAGS,
-      javaVersion: javaVersion ?? '21',
+      pauseWhenEmpty: defaults.pauseWhenEmpty,
+      port: port ?? getNextFreePort(),
+      memoryMb: memoryMb ?? defaults.memoryMb,
+      jvmFlags: jvmFlags ?? getDefaultFlags(chosenJava),
+      javaVersion: chosenJava,
       rconPassword: nanoid(24),
       hostDirectory,
       modpackSource: null,

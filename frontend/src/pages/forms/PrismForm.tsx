@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import type { NewServerDefaults } from '../../api/settings';
 import { Upload } from 'lucide-react';
 import { uploadPrismExport } from '../../api/client';
 import type { Server as ServerType } from '../../stores/serversStore';
@@ -6,12 +7,12 @@ import { JAVA_VERSIONS, BackButton } from './shared';
 import { NumberInput } from '../../components/ui/NumberInput';
 import { Select } from '../../components/ui/Select';
 
-export function PrismForm({ onBack, onDone }: { onBack: () => void; onDone: (id: string) => void }) {
+export function PrismForm({ defaults, onBack, onDone }: { defaults: NewServerDefaults; onBack: () => void; onDone: (id: string) => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [name, setName] = useState('');
-  const [port, setPort] = useState(25565);
-  const [memoryMb, setMemoryMb] = useState(2048);
+  const [port, setPort] = useState(defaults.port);
+  const [memoryMb, setMemoryMb] = useState(defaults.memoryMb);
   const [javaVersion, setJavaVersion] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);

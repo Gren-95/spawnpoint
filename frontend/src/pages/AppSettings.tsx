@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Settings, Key, CheckCircle2, AlertCircle, Eye, EyeOff, ExternalLink, Trash2 } from 'lucide-react';
 import { api } from '../api/client';
-
-interface SettingsData {
-  curseforge_api_key_set: boolean;
-  curseforge_enabled: boolean;
-}
+import { fetchSettings, type DashboardSettings } from '../api/settings';
+import { ServerDefaultsSection } from './settings/ServerDefaultsSection';
+import { TimeZoneSection } from './settings/TimeZoneSection';
 
 export default function AppSettings() {
-  const [data, setData] = useState<SettingsData | null>(null);
+  const [data, setData] = useState<DashboardSettings | null>(null);
+  const [hasFailed, setHasFailed] = useState(false);
   const [cfKey, setCfKey] = useState('');
   const [showKey, setShowKey] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -16,7 +15,7 @@ export default function AppSettings() {
   const [removing, setRemoving] = useState(false);
 
   useEffect(() => {
-    api.get<SettingsData>('/settings').then(setData).catch(console.error);
+    fetchSettings().then(setData).catch(() => setHasFailed(true));
   }, []);
 
   async function saveKey() {
@@ -59,6 +58,10 @@ export default function AppSettings() {
       </div>
 
       <div className="max-w-2xl mx-auto px-6 py-8 space-y-6">
+
+        {hasFailed && <p role="alert" className="text-sm text-red-400">Could not load the settings. Reload the page to try again.</p>}
+        {data && <ServerDefaultsSection initialDefaults={data.server_defaults} />}
+        {data && <TimeZoneSection initialTimeZone={data.time_zone} />}
 
         {/* CurseForge Integration */}
         <section>

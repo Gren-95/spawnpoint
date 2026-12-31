@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
+import type { NewServerDefaults } from '../../api/settings';
 import { Search, Package, Download, ExternalLink, ChevronLeft, ChevronRight, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { api, imgProxy } from '../../api/client';
 import { useJobStore } from '../../stores/jobStore';
 import type { JobRecord } from '../../stores/jobStore';
-import { JAVA_VERSIONS, fmtDownloads, BackButton } from './shared';
+import { JAVA_VERSIONS, MODPACK_MEMORY_MB, fmtDownloads, BackButton } from './shared';
 import { NumberInput } from '../../components/ui/NumberInput';
 import { Select } from '../../components/ui/Select';
 
@@ -30,7 +31,7 @@ const RELEASE_LABEL: Record<number, string> = { 1: 'Release', 2: 'Beta', 3: 'Alp
 
 const CF_PACK_PAGE_SIZE = 20;
 
-export function CurseForgePackForm({ onBack, onDone }: { onBack: () => void; onDone: (id: string) => void }) {
+export function CurseForgePackForm({ defaults, onBack, onDone }: { defaults: NewServerDefaults; onBack: () => void; onDone: (id: string) => void }) {
   const [step, setStep] = useState<'search' | 'configure'>('search');
   const upsertJob = useJobStore((s) => s.upsertJob);
   const jobs = useJobStore((s) => s.jobs);
@@ -48,10 +49,10 @@ export function CurseForgePackForm({ onBack, onDone }: { onBack: () => void; onD
   const [selectedFileId, setSelectedFileId] = useState<number | null>(null);
 
   const [name, setName] = useState('');
-  const [port, setPort] = useState(25565);
-  const [memoryMb, setMemoryMb] = useState(4096);
+  const [port, setPort] = useState(defaults.port);
+  const [memoryMb, setMemoryMb] = useState(Math.max(defaults.memoryMb, MODPACK_MEMORY_MB));
   const [memoryHint, setMemoryHint] = useState('');
-  const [javaVersion, setJavaVersion] = useState('21');
+  const [javaVersion, setJavaVersion] = useState(defaults.javaVersion);
   const [jobId, setJobId] = useState<string | null>(null);
   const [installError, setInstallError] = useState('');
 

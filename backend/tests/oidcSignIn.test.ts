@@ -1,28 +1,17 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import fs from 'fs';
-import net from 'net';
 import os from 'os';
 import path from 'path';
 import { startFakeProvider } from './fakeOidcProvider';
+import { freePort, spawnApp, untilReady } from './spawnApp';
 
 const CLIENT_ID = 'spawnpoint';
 const provider = startFakeProvider(CLIENT_ID);
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'spawnpoint-oidc-'));
-let app: ReturnType<typeof startApp>;
+const startApp = (env: Record<string, string>) => spawnApp(dataDir, { DASHBOARD_USER: 'admin', DASHBOARD_PASSWORD: 'old', ...env });
+let app: ReturnType<typeof spawnApp>;
 let base: string;
 let visitors = 0;
-
-const freePort = () => new Promise<number>((resolve) => {
-  const probe = net.createServer().listen(0, () => {
-    const { port } = probe.address() as net.AddressInfo;
-    probe.close(() => resolve(port));
-  });
-});
-
-const startApp = (env: Record<string, string>) => Bun.spawn(['bun', 'src/index.ts'], {
-  cwd: path.resolve(import.meta.dir, '..'), stdout: 'ignore', stderr: 'pipe',
-  env: { PATH: process.env.PATH!, HOME: dataDir, DATA_DIR: dataDir, HOST_DATA_DIR: dataDir, DASHBOARD_USER: 'admin', DASHBOARD_PASSWORD: 'old', ...env },
-});
 
 const readCookie = (res: Response, name: string) => res.headers.getSetCookie().find((c) => c.startsWith(`${name}=`))?.split(';')[0];
 
@@ -57,7 +46,7 @@ beforeAll(async () => {
     PORT: String(port), PUBLIC_URL: base, OIDC_ISSUER: provider.issuer, OIDC_CLIENT_ID: CLIENT_ID, OIDC_CLIENT_SECRET: 'secret',
     OIDC_ALLOWED_EMAILS: 'ann@example.com', OIDC_ALLOWED_GROUPS: 'mc-admins',
   });
-  for (let i = 0; i < 100 && !await fetch(`${base}/api/health`).catch(() => null); i++) await Bun.sleep(50);
+  await untilReady(base);
 });
 
 afterAll(() => {

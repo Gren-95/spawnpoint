@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import type { NewServerDefaults } from '../api/settings';
 import { useNavigate } from 'react-router-dom';
 import { Upload, Archive } from 'lucide-react';
 import { api } from '../api/client';
@@ -16,16 +17,16 @@ interface Detected {
   loaderVersion?: string;
 }
 
-export default function ImportBackup() {
+export default function ImportBackup({ defaults }: { defaults: NewServerDefaults }) {
   const navigate = useNavigate();
   const setServers = useServersStore((s) => s.setServers);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [file, setFile] = useState<File | null>(null);
   const [name, setName] = useState('');
-  const [port, setPort] = useState(25565);
-  const [memoryMb, setMemoryMb] = useState(2048);
-  const [javaVersion, setJavaVersion] = useState('21');
+  const [port, setPort] = useState(defaults.port);
+  const [memoryMb, setMemoryMb] = useState(defaults.memoryMb);
+  const [javaVersion, setJavaVersion] = useState(defaults.javaVersion);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [detected, setDetected] = useState<Detected | null>(null);

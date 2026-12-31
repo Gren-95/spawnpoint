@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Plus, Clock, CalendarX, Play, Square, RotateCw, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { api } from '../../api/client';
+import { fetchSettings } from '../../api/settings';
 import { Select } from '../../components/ui/Select';
 import { Switch } from '../../components/ui/Switch';
+import { describeNextRun, formatTimeZone, getBrowserTimeZone, getWallClock, isSameTime } from '../../utils/wallClock';
 
 interface Schedule {
   id: string;
@@ -29,26 +32,6 @@ function fmt24(hour: number, minute: number) {
 
 function fmtAmPm(hour: number) {
   return hour >= 12 ? 'PM' : 'AM';
-}
-
-function nextRun(schedule: Schedule): string {
-  const now = new Date();
-  for (let daysAhead = 0; daysAhead <= 7; daysAhead++) {
-    const candidate = new Date(now);
-    candidate.setDate(candidate.getDate() + daysAhead);
-    const dayOfWeek = candidate.getDay();
-    if (!schedule.days.includes(dayOfWeek)) continue;
-    candidate.setHours(schedule.hour, schedule.minute, 0, 0);
-    if (candidate <= now) continue;
-    const diffMs = candidate.getTime() - now.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMins / 60);
-    if (diffMins < 60) return `in ${diffMins}m`;
-    if (diffHours < 24) return `in ${diffHours}h ${diffMins % 60}m`;
-    if (daysAhead === 1) return `tomorrow`;
-    return DAY_LABELS[dayOfWeek];
-  }
-  return '';
 }
 
 const twoDigits = (value: number) => ({ value, label: String(value).padStart(2, '0') });
@@ -89,14 +72,13 @@ function DayDots({ days, action, onChange }: {
   );
 }
 
-function ScheduleCard({ schedule, serverId, onChanged }: {
-  schedule: Schedule; serverId: string; onChanged: () => void;
-}) {
+function ScheduleCard({ schedule, serverId, onChanged, timeZone }: {
+  schedule: Schedule; serverId: string; onChanged: () => void; timeZone: string }) {
   const [toggling, setToggling] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const cfg = ACTION_CONFIG[schedule.action];
   const Icon = cfg.Icon;
-  const next = schedule.enabled ? nextRun(schedule) : null;
+  const next = schedule.enabled ? describeNextRun(schedule, getWallClock(new Date(), timeZone)) : null;
 
   async function toggle() {
     setToggling(true);
@@ -290,13 +272,15 @@ function AddForm({ serverId, onAdded }: { serverId: string; onAdded: () => void 
 
 export default function ScheduleTab({ serverId }: { serverId: string }) {
   const [schedules, setSchedules] = useState<Schedule[]>([]);
+  const [timeZone, setTimeZone] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   async function load() {
     try {
-      const data = await api.get<Schedule[]>(`/servers/${serverId}/schedules`);
+      const [data, settings] = await Promise.all([api.get<Schedule[]>(`/servers/${serverId}/schedules`), fetchSettings()]);
       setSchedules(data);
+      setTimeZone(settings.time_zone);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to load schedules');
     }
@@ -313,6 +297,14 @@ export default function ScheduleTab({ serverId }: { serverId: string }) {
         <div className="bg-red-900/30 border border-red-700/50 text-red-400 rounded-lg px-3 py-2 text-sm">{error}</div>
       )}
 
+      {timeZone && (
+        <p className={`text-xs ${isSameTime(timeZone, getBrowserTimeZone()) ? 'text-gray-400' : 'text-yellow-400'}`}>
+          Times are in {formatTimeZone(timeZone)}.
+          {!isSameTime(timeZone, getBrowserTimeZone()) && ' That is not the time on this device.'}{' '}
+          <Link to="/settings" className="underline hover:text-white">Change time zone</Link>
+        </p>
+      )}
+
       {schedules.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-12 text-center">
           <CalendarX size={36} className="text-mc-muted opacity-20" />
@@ -324,7 +316,7 @@ export default function ScheduleTab({ serverId }: { serverId: string }) {
       )}
 
       {schedules.map(s => (
-        <ScheduleCard key={s.id} schedule={s} serverId={serverId} onChanged={load} />
+        <ScheduleCard key={s.id} schedule={s} serverId={serverId} onChanged={load} timeZone={timeZone} />
       ))}
 
       <AddForm serverId={serverId} onAdded={load} />

@@ -1,16 +1,17 @@
 import { useState, useRef } from 'react';
+import type { NewServerDefaults } from '../../api/settings';
 import { Archive } from 'lucide-react';
 import { JAVA_VERSIONS, BackButton } from './shared';
 import { NumberInput } from '../../components/ui/NumberInput';
 import { Select } from '../../components/ui/Select';
 
-export function BackupForm({ onBack, onDone }: { onBack: () => void; onDone: (id: string) => void }) {
+export function BackupForm({ defaults, onBack, onDone }: { defaults: NewServerDefaults; onBack: () => void; onDone: (id: string) => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [name, setName] = useState('');
-  const [port, setPort] = useState(25565);
-  const [memoryMb, setMemoryMb] = useState(2048);
-  const [javaVersion, setJavaVersion] = useState('21');
+  const [port, setPort] = useState(defaults.port);
+  const [memoryMb, setMemoryMb] = useState(defaults.memoryMb);
+  const [javaVersion, setJavaVersion] = useState(defaults.javaVersion);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [detected, setDetected] = useState<{ mcVersion?: string; loader?: string; loaderVersion?: string; name?: string; version?: string } | null>(null);

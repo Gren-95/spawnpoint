@@ -10,7 +10,8 @@ import { importMrpack } from '../services/MrpackImporter';
 import { cfEnabled } from '../services/CurseForgeClient';
 import { createServer } from '../models/Server';
 import { enqueueInstallModrinth, enqueueInstallCurseForge } from '../services/JobRunner';
-import { SERVERS_DIR, DEFAULT_JVM_FLAGS } from '../config';
+import { SERVERS_DIR } from '../config';
+import { getDefaultFlags, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
 import { getHostDataDir } from '../services/hostDataDir';
 import { ApiError } from '../errors';
 
@@ -33,8 +34,9 @@ router.post('/import', upload.single('export'), async (req: Request, res: Respon
 
     // Override name if user provided one; javaVersion falls back to auto-detected value from instance.cfg
     const name = (req.body.name as string) || result.name;
-    const port = parseInt(req.body.port ?? '25565', 10);
-    const memoryMb = parseInt(req.body.memoryMb ?? '2048', 10);
+    const defaults = getServerDefaults();
+    const port = parseInt(req.body.port ?? getNextFreePort(), 10);
+    const memoryMb = parseInt(req.body.memoryMb ?? defaults.memoryMb, 10);
     const javaVersion = (req.body.javaVersion as string) || result.javaVersion;
 
     const server = createServer({
@@ -43,10 +45,10 @@ router.post('/import', upload.single('export'), async (req: Request, res: Respon
       type: result.serverType,
       mcVersion: result.mcVersion,
       loaderVersion: result.loaderVersion ?? null,
-      pauseWhenEmpty: true,
+      pauseWhenEmpty: defaults.pauseWhenEmpty,
       port,
       memoryMb,
-      jvmFlags: DEFAULT_JVM_FLAGS,
+      jvmFlags: getDefaultFlags(javaVersion),
       javaVersion,
       rconPassword: nanoid(24),
       hostDirectory,
@@ -92,9 +94,10 @@ router.post('/import-mrpack', upload.single('export'), async (req: Request, res:
     fs.unlinkSync(file.path);
 
     const name = (req.body.name as string) || result.name;
-    const port = parseInt(req.body.port ?? '25565', 10);
-    const memoryMb = parseInt(req.body.memoryMb ?? '2048', 10);
-    const javaVersion = (req.body.javaVersion as string) || '21';
+    const defaults = getServerDefaults();
+    const port = parseInt(req.body.port ?? getNextFreePort(), 10);
+    const memoryMb = parseInt(req.body.memoryMb ?? defaults.memoryMb, 10);
+    const javaVersion = (req.body.javaVersion as string) || defaults.javaVersion;
 
     const server = createServer({
       id,
@@ -102,10 +105,10 @@ router.post('/import-mrpack', upload.single('export'), async (req: Request, res:
       type: result.serverType,
       mcVersion: result.mcVersion,
       loaderVersion: result.loaderVersion ?? null,
-      pauseWhenEmpty: true,
+      pauseWhenEmpty: defaults.pauseWhenEmpty,
       port,
       memoryMb,
-      jvmFlags: DEFAULT_JVM_FLAGS,
+      jvmFlags: getDefaultFlags(javaVersion),
       javaVersion,
       rconPassword: nanoid(24),
       hostDirectory,

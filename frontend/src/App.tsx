@@ -3,6 +3,7 @@ import { useEffect, useState, lazy, Suspense } from 'react';
 import Layout from './components/layout/Layout';
 import Login, { type LoginMethod } from './pages/Login';
 import JobsPanel from './components/JobsPanel';
+import WithServerDefaults from './components/WithServerDefaults';
 
 const Dashboard    = lazy(() => import('./pages/Dashboard'));
 const ServerDetail = lazy(() => import('./pages/ServerDetail'));
@@ -89,8 +90,8 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<Dashboard />} />
             <Route path="servers/new" element={<CreateServer />} />
-            <Route path="servers/import" element={<ImportPrism />} />
-            <Route path="servers/import-backup" element={<ImportBackup />} />
+            <Route path="servers/import" element={<WithServerDefaults>{(defaults) => <ImportPrism defaults={defaults} />}</WithServerDefaults>} />
+            <Route path="servers/import-backup" element={<WithServerDefaults>{(defaults) => <ImportBackup defaults={defaults} />}</WithServerDefaults>} />
             <Route path="servers/:id/*" element={<ServerDetail />} />
             <Route path="settings" element={<AppSettings />} />
           </Route>

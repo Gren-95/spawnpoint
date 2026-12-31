@@ -5,7 +5,8 @@ import fs from 'fs';
 import { nanoid } from 'nanoid';
 import { createServer } from '../models/Server';
 import { restoreBackupArchive, detectModpackInfo } from '../services/BackupService';
-import { SERVERS_DIR, DEFAULT_JVM_FLAGS } from '../config';
+import { SERVERS_DIR } from '../config';
+import { getDefaultFlags, getNextFreePort, getServerDefaults } from '../models/DashboardSettings';
 import { getHostDataDir } from '../services/hostDataDir';
 import { ApiError } from '../errors';
 
@@ -43,9 +44,10 @@ router.post('/import-as-server', upload.single('backup'), async (req: Request, r
     const type = (req.body.type as string) || LOADER_TO_TYPE[modpackInfo.loader ?? ''] || 'vanilla';
     const mcVersion = (req.body.mcVersion as string) || modpackInfo.mcVersion || '1.21';
     const name = (req.body.name as string) || modpackInfo.name || file.originalname.replace(/\.tar\.gz$/, '');
-    const port = parseInt(req.body.port ?? '25565', 10);
-    const memoryMb = parseInt(req.body.memoryMb ?? '2048', 10);
-    const javaVersion = (req.body.javaVersion as string) || '21';
+    const defaults = getServerDefaults();
+    const port = parseInt(req.body.port ?? getNextFreePort(), 10);
+    const memoryMb = parseInt(req.body.memoryMb ?? defaults.memoryMb, 10);
+    const javaVersion = (req.body.javaVersion as string) || defaults.javaVersion;
 
     const isDetectedLoader = type === LOADER_TO_TYPE[modpackInfo.loader ?? ''];
     const loaderVersion = (isDetectedLoader && modpackInfo.loaderVersion) || null;
@@ -56,10 +58,10 @@ router.post('/import-as-server', upload.single('backup'), async (req: Request, r
       type,
       mcVersion,
       loaderVersion,
-      pauseWhenEmpty: true,
+      pauseWhenEmpty: defaults.pauseWhenEmpty,
       port,
       memoryMb,
-      jvmFlags: DEFAULT_JVM_FLAGS,
+      jvmFlags: getDefaultFlags(javaVersion),
       javaVersion,
       rconPassword: nanoid(24),
       hostDirectory,
