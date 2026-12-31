@@ -71,7 +71,7 @@ export function NewForm({ defaults, onBack, onDone }: { defaults: NewServerDefau
 
         {isHorizon && (
           <p className="text-xs text-gray-400">
-            Run <code>node scripts/horizon-prepare.mjs</code> once first.
+            Run <code>docker exec -it spawnpoint bun src/scripts/setupHorizon.ts</code> once first.
           </p>
         )}
 

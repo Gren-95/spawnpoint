@@ -7,18 +7,23 @@ import { ServerConfig } from '../types';
 
 export const HORIZON_MC_VERSION = '26.4.1'; // The only version Horizon runs.
 export const HORIZON_IMAGE = 'spawnpoint-horizon';
+export const HORIZON_SETUP_COMMAND = 'docker exec -it spawnpoint bun src/scripts/setupHorizon.ts';
 
 const BUILD_CONTEXT = path.join(import.meta.dir, '../horizon');
 const GAME_FILES = path.join('horizon', HORIZON_MC_VERSION);
 const GAME_FILES_IN_CONTAINER = `/opt/horizon/game-files/horizon-client/${HORIZON_MC_VERSION}`;
 const PAUSE_AFTER_EMPTY_SECONDS = 300;
 
+export function hasGameFiles(dataDir = DATA_DIR): boolean {
+  const dir = path.join(dataDir, GAME_FILES);
+  return fs.existsSync(dir) && fs.readdirSync(dir).length > 0;
+}
+
 /** Horizon reads game files prepared from the owner's copy of Minecraft and cannot start without them. */
 export function assertGameFiles(dataDir = DATA_DIR): void {
-  const dir = path.join(dataDir, GAME_FILES);
-  if (fs.existsSync(dir) && fs.readdirSync(dir).length > 0) return;
+  if (hasGameFiles(dataDir)) return;
   throw new ApiError(
-    `Horizon needs game files from your own copy of Minecraft ${HORIZON_MC_VERSION}. Run "node scripts/horizon-prepare.mjs" in the Spawnpoint folder, then start the server again.`,
+    `Horizon needs game files from your own copy of Minecraft ${HORIZON_MC_VERSION}. Run "${HORIZON_SETUP_COMMAND}" on the host, then start the server again.`,
     409,
   );
 }
@@ -40,10 +45,11 @@ export function gameFilesBind(hostDataDir: string): string {
 export async function ensureHorizonImage(docker: Dockerode): Promise<void> {
   const existing = await docker.listImages({ filters: { reference: [HORIZON_IMAGE] } });
   if (existing.length > 0) return;
-  const stream = await docker.buildImage(
-    { context: BUILD_CONTEXT, src: ['Dockerfile', 'start.sh'] },
-    { t: HORIZON_IMAGE, target: 'server' },
-  );
+  await buildHorizonImage(docker, { t: HORIZON_IMAGE, target: 'server' });
+}
+
+export async function buildHorizonImage(docker: Dockerode, options: Dockerode.ImageBuildOptions): Promise<void> {
+  const stream = await docker.buildImage({ context: BUILD_CONTEXT, src: ['Dockerfile', 'start.sh', 'setup.sh'] }, options);
   await new Promise<void>((resolve, reject) => {
     docker.modem.followProgress(stream, (err: Error | null, output: { error?: string }[]) => {
       const failure = err?.message ?? output.find((step) => step.error)?.error;

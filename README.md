@@ -59,11 +59,17 @@ docker compose up -d --build
 
 ## Horizon
 
-Horizon is limited to Minecraft 26.4.1 on x86-64 and can't load mods. It also needs game files from your own copy of Minecraft, so there is some setup:
+Horizon is limited to Minecraft 26.4.1 on x86-64 and can't load mods. It also needs game files from your own copy of Minecraft. Run this once:
 
-1. In Prism Launcher, create a 26.4.1 instance and start it once.
-2. Clone this repository and run `node scripts/horizon-prepare.mjs`. If it can't find Prism, add the path to Prism's folder.
-3. Create a server with the type Horizon. The first start is slow because it builds a Docker image.
+```sh
+docker exec -it spawnpoint bun src/scripts/setupHorizon.ts
+```
+
+It gives you a link and a code to sign in with the Microsoft account that owns Minecraft. Horizon's launcher then downloads the game from Mojang, and your sign-in is deleted when it's done.
+
+After that, create a server with the type Horizon.
+
+If you'd rather not sign in, start Minecraft 26.4.1 once in Prism Launcher, clone this repository and run `node scripts/horizon-prepare.mjs`.
 
 To change its settings, edit `server.toml` in the Files tab.
 
