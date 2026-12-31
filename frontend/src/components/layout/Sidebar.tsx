@@ -209,8 +209,8 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
           </button>
         )}
 
-        <div className="pt-1 border-t border-mc-border mt-1 flex flex-wrap items-center justify-between px-1">
-          <div className="flex items-center gap-1">
+        <div className="pt-1 border-t border-mc-border mt-1">
+          <div className="flex items-center justify-center gap-2">
             <a
               href="https://github.com/Gren-95/spawnpoint"
               target="_blank"
@@ -240,7 +240,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
             </a>
           </div>
           {version && (
-            <span className="text-xs font-mono text-mc-muted px-1">{version}</span>
+            <p className="text-xs font-mono text-mc-muted py-1 text-center">{version}</p>
           )}
         </div>
       </div>
