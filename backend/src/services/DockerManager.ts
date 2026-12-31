@@ -6,9 +6,12 @@ import { ServerConfig, ServerRuntime, ServerMetrics, ServerStatus, WsOutbound } 
 import { MC_IMAGE, CONSOLE_BUFFER_SIZE, SERVERS_DIR } from '../config';
 import { getHostDataDir } from './hostDataDir';
 import { analyzeCrash } from './CrashAnalyzer';
+import { assertGameFiles, buildHorizonEnv, ensureHorizonImage, gameFilesBind, HORIZON_IMAGE } from './horizon';
 import { buildServerEnv, containerMemoryBytes } from './launchOptions';
 import { getServer } from '../models/Server';
 import { startScheduler, stopScheduler, onPlayerJoin } from './MessageScheduler';
+
+const STOP_TIMEOUT_SECONDS = 180; // Killing a server that is still saving can damage its world.
 
 const docker = new Dockerode({ socketPath: '/var/run/docker.sock' });
 
@@ -234,12 +237,48 @@ export function getConsoleBuf(serverId: string): string[] {
   return [...getRuntime(serverId).consoleBuf];
 }
 
+interface Launch {
+  image: string;
+  env: string[];
+  binds: string[];
+  memoryBytes: number;
+}
+
+async function prepareMinecraft(config: ServerConfig): Promise<Launch> {
+  // Select the Java-specific image tag to guarantee the correct JVM version.
+  // itzg/minecraft-server tags: java8, java11, java17, java21, java21-graalvm, java22
+  const javaTag = config.javaVersion === '21-graal' ? 'java21-graalvm' : `java${config.javaVersion}`;
+  const image = `${MC_IMAGE}:${javaTag}`;
+
+  // Pull image if not present locally
+  await new Promise<void>((resolve, reject) => {
+    docker.pull(image, (err: Error | null, stream: NodeJS.ReadableStream) => {
+      if (err) return reject(err);
+      docker.modem.followProgress(stream, (err: Error | null) => err ? reject(err) : resolve());
+    });
+  });
+
+  return { image, env: buildServerEnv(config), binds: [], memoryBytes: containerMemoryBytes(config.memoryMb) };
+}
+
+async function prepareHorizon(config: ServerConfig, hostDataDir: string): Promise<Launch> {
+  await ensureHorizonImage(docker);
+  return {
+    image: HORIZON_IMAGE,
+    env: buildHorizonEnv(config),
+    binds: [gameFilesBind(hostDataDir)],
+    memoryBytes: config.memoryMb * 1024 * 1024,
+  };
+}
+
 export async function startServer(config: ServerConfig): Promise<void> {
   if (inProgress.has(config.id)) throw new Error('Operation already in progress for this server');
   const rt = getRuntime(config.id);
   if (rt.status === 'running' || rt.status === 'starting') {
     throw new Error('Server is already running');
   }
+
+  if (config.type === 'horizon') assertGameFiles();
 
   inProgress.add(config.id);
   setStatus(config.id, 'starting');
@@ -299,33 +338,30 @@ export async function startServer(config: ServerConfig): Promise<void> {
     console.warn(`[startServer] chown failed: ${e}`);
   }
 
-  // Select the Java-specific image tag to guarantee the correct JVM version.
-  // itzg/minecraft-server tags: java8, java11, java17, java21, java21-graalvm, java22
-  const javaTag = (config.javaVersion ?? '21') === '21-graal' ? 'java21-graalvm' : `java${config.javaVersion ?? '21'}`;
-  const image = `${MC_IMAGE}:${javaTag}`;
-
-  // Pull image if not present locally
-  await new Promise<void>((resolve, reject) => {
-    docker.pull(image, (err: Error | null, stream: NodeJS.ReadableStream) => {
-      if (err) return reject(err);
-      docker.modem.followProgress(stream, (err: Error | null) => err ? reject(err) : resolve());
-    });
-  });
-
-  const container = await docker.createContainer({
-    name,
-    Image: image,
-    Env: buildServerEnv(config),
-    HostConfig: {
-      PortBindings: {
-        '25565/tcp': [{ HostPort: `${config.port}` }],
+  let container: Dockerode.Container;
+  try {
+    const launch = config.type === 'horizon'
+      ? await prepareHorizon(config, hostDataDir)
+      : await prepareMinecraft(config);
+    container = await docker.createContainer({
+      name,
+      Image: launch.image,
+      Env: launch.env,
+      HostConfig: {
+        PortBindings: {
+          '25565/tcp': [{ HostPort: `${config.port}` }],
+        },
+        Binds: [`${hostDir}:/data`, ...launch.binds],
+        RestartPolicy: { Name: 'no' },
+        Memory: launch.memoryBytes,
       },
-      Binds: [`${hostDir}:/data`],
-      RestartPolicy: { Name: 'no' },
-      Memory: containerMemoryBytes(config.memoryMb),
-    },
-    ExposedPorts: { '25565/tcp': {} },
-  });
+      ExposedPorts: { '25565/tcp': {} },
+    });
+  } catch (err) {
+    inProgress.delete(config.id);
+    setStatus(config.id, 'stopped');
+    throw err;
+  }
 
   try {
     await container.start();
@@ -364,7 +400,7 @@ export async function stopServer(serverId: string): Promise<void> {
   try {
     const container = docker.getContainer(containerName(serverId));
     await wakeServer(serverId, container);
-    await container.stop({ t: 30 });
+    await container.stop({ t: STOP_TIMEOUT_SECONDS });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     if (!msg.includes('not running')) throw err;
@@ -397,7 +433,9 @@ export async function sendCommand(config: ServerConfig, command: string): Promis
 
   const container = docker.getContainer(containerName(config.id));
   const exec = await container.exec({
-    Cmd: ['rcon-cli', '--password', config.rconPassword, command],
+    Cmd: config.type === 'horizon'
+      ? ['horizon-server', 'cmd', command]
+      : ['rcon-cli', '--password', config.rconPassword, command],
     AttachStdout: true,
     AttachStderr: true,
     Tty: true, // plain stream — no 8-byte mux headers

@@ -30,6 +30,7 @@ A self-hosted Minecraft server management dashboard. Run and manage multiple Min
 - Player list with online count
 - Import servers from Prism Launcher exports
 - Supports NeoForge, Fabric, Forge, and vanilla via [itzg/minecraft-server](https://github.com/itzg/docker-minecraft-server)
+- Vanilla servers in Rust with [Horizon](https://github.com/horizon-rust/horizon), which use far less memory than Java
 - Pauses empty servers so they use almost no CPU until someone joins (can be turned off per server)
 
 ## Requirements
@@ -79,6 +80,16 @@ cd spawnpoint
 cp .env.example .env  # edit as needed
 docker compose up -d --build
 ```
+
+## Horizon servers
+
+Horizon only runs Minecraft 26.4.1, on x86-64 hosts, and cannot load Forge, NeoForge or Fabric mods. It reads game files from your own copy of Minecraft, so prepare them once:
+
+1. Create a 26.4.1 instance in Prism Launcher and start it once.
+2. On the machine that runs Spawnpoint, run `node scripts/horizon-prepare.mjs` from a checkout of this repository. If Prism is not in its usual place, add the path to its folder.
+3. Create a server with the type Horizon. The first start takes a little longer while its Docker image is built.
+
+Change its settings in `server.toml`, in the Files tab.
 
 ## Environment Variables
 
