@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
-import { Plus, LayoutDashboard, X, LogOut, Search, Github, Bell, Settings } from 'lucide-react';
+import { Plus, LayoutDashboard, X, LogOut, Search, Github, Bell, Settings, Heart } from 'lucide-react';
 import { useServersStore } from '../../stores/serversStore';
 import { useJobStore } from '../../stores/jobStore';
 import StatusBadge from '../StatusBadge';
@@ -209,13 +209,13 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
           </button>
         )}
 
-        <div className="pt-1 border-t border-mc-border mt-1 flex items-center justify-between px-1">
+        <div className="pt-1 border-t border-mc-border mt-1 flex flex-wrap items-center justify-between px-1">
           <div className="flex items-center gap-1">
             <a
               href="https://github.com/Gren-95/spawnpoint"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1.5 px-2 py-1.5 rounded text-xs text-mc-muted hover:text-gray-200 hover:bg-white/5 transition-all duration-150"
+              className="flex items-center gap-1 px-1 py-1.5 rounded text-xs text-mc-muted hover:text-gray-200 hover:bg-white/5 transition-all duration-150"
             >
               <Github size={13} />
               <span>GitHub</span>
@@ -224,10 +224,19 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
               href="https://hub.docker.com/r/fossfrog/spawnpoint"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1.5 px-2 py-1.5 rounded text-xs text-mc-muted hover:text-gray-200 hover:bg-white/5 transition-all duration-150"
+              className="flex items-center gap-1 px-1 py-1.5 rounded text-xs text-mc-muted hover:text-gray-200 hover:bg-white/5 transition-all duration-150"
             >
               <DockerIcon size={13} />
               <span>Docker</span>
+            </a>
+            <a
+              href="https://paypal.me/gren9559"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-1 px-1 py-1.5 rounded text-xs text-mc-muted hover:text-gray-200 hover:bg-white/5 transition-all duration-150"
+            >
+              <Heart size={13} />
+              <span>Fund</span>
             </a>
           </div>
           {version && (
