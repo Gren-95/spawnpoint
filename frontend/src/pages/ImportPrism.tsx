@@ -89,7 +89,7 @@ export default function ImportPrism({ defaults }: { defaults: NewServerDefaults 
           <input className="input" value={name} onChange={e => setName(e.target.value)} placeholder="Auto-detected from export" />
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid gap-4 md:grid-cols-3">
           <div>
             <label className="label">Port</label>
             <NumberInput label="port" min={1} max={65535} value={port} onChange={port => setPort(port)} />

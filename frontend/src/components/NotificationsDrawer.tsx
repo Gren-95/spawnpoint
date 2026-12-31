@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { X, CheckCircle2, AlertCircle, ArrowRight, Trash2 } from 'lucide-react';
 import { useJobStore, type JobNotification } from '../stores/jobStore';
@@ -20,7 +21,9 @@ function timeAgo(ts: string): string {
   }
 }
 
-function NotifItem({ notif, onDelete }: { notif: JobNotification; onDelete: () => void }) {
+const ITEM_BUTTON = 'flex items-center justify-center rounded p-1 text-mc-muted transition-colors max-md:h-11 max-md:w-11';
+
+function NotifItem({ notif, onDelete, onOpenServer }: { notif: JobNotification; onDelete: () => void; onOpenServer: () => void }) {
   const navigate = useNavigate();
   const sid = notif.resultServerId ?? notif.serverId;
   const isDone = notif.status === 'done';
@@ -42,11 +45,11 @@ function NotifItem({ notif, onDelete }: { notif: JobNotification; onDelete: () =
         <div className="text-xs text-mc-muted mt-0.5">{timeAgo(notif.timestamp)}</div>
       </div>
 
-      <div className="flex items-center gap-0.5 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="flex items-center gap-0.5 flex-shrink-0 transition-opacity max-md:-my-2 md:opacity-0 md:focus-within:opacity-100 md:group-hover:opacity-100">
         {isDone && sid && (
           <button
-            onClick={() => navigate(`/servers/${sid}`)}
-            className="text-mc-muted hover:text-mc-green transition-colors p-1 rounded"
+            onClick={() => { navigate(`/servers/${sid}`); onOpenServer(); }}
+            className={`${ITEM_BUTTON} hover:text-mc-green`}
             title="Go to server"
           >
             <ArrowRight size={12} />
@@ -54,7 +57,7 @@ function NotifItem({ notif, onDelete }: { notif: JobNotification; onDelete: () =
         )}
         <button
           onClick={onDelete}
-          className="text-mc-muted hover:text-red-400 transition-colors p-1 rounded"
+          className={`${ITEM_BUTTON} hover:text-red-400`}
           title="Remove"
         >
           <X size={12} />
@@ -66,10 +69,12 @@ function NotifItem({ notif, onDelete }: { notif: JobNotification; onDelete: () =
 
 interface Props {
   isOpen: boolean;
+  toggle: RefObject<HTMLButtonElement>; // The button that opens and closes this panel.
   onClose: () => void;
+  onOpenServer: () => void;
 }
 
-export default function NotificationsDrawer({ isOpen, onClose }: Props) {
+export default function NotificationsDrawer({ isOpen, toggle, onClose, onOpenServer }: Props) {
   const { notifications, unseenCount, clearNotifications, deleteNotification, markAllSeen } = useJobStore();
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -81,7 +86,8 @@ export default function NotificationsDrawer({ isOpen, onClose }: Props) {
   useEffect(() => {
     if (!isOpen) return;
     function handleClick(e: MouseEvent) {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (!panelRef.current?.contains(target) && !toggle.current?.contains(target)) {
         onClose();
       }
     }
@@ -90,33 +96,39 @@ export default function NotificationsDrawer({ isOpen, onClose }: Props) {
     return () => document.removeEventListener('mousedown', handleClick);
   }, [isOpen, onClose]);
 
-  return (
+  // Outside the sidebar, because its slide animation would make "fixed" relative to the sidebar.
+  return createPortal(
     <div
       ref={panelRef}
+      role="dialog"
+      aria-label="Notifications"
       className={`
-        fixed bottom-4 left-[232px] z-50 w-72
+        fixed inset-x-2 bottom-2 z-50 md:inset-x-auto md:bottom-4 md:left-[232px] md:w-72
         bg-mc-panel border border-mc-border rounded-lg shadow-2xl
         flex flex-col overflow-hidden
         transition-all duration-150 origin-bottom-left
-        ${isOpen ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-95 pointer-events-none'}
+        ${isOpen ? 'opacity-100 scale-100 pointer-events-auto' : 'invisible opacity-0 scale-95 pointer-events-none'}
       `}
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2.5 border-b border-mc-border">
-        <span className="text-xs font-semibold uppercase tracking-wider text-mc-muted">Notifications</span>
+      <div className="flex items-center gap-2 border-b border-mc-border px-3 max-md:pr-0 md:py-2.5">
+        <span className="mr-auto text-xs font-semibold max-md:py-3.5 uppercase tracking-wider text-mc-muted">Notifications</span>
         {notifications.length > 0 && (
           <button
             onClick={clearNotifications}
-            className="flex items-center gap-1 text-xs text-mc-muted hover:text-red-400 transition-colors"
+            className="flex items-center gap-1 text-xs text-mc-muted hover:text-red-400 transition-colors max-md:min-h-[44px] max-md:px-2"
           >
             <Trash2 size={10} />
             Clear all
           </button>
         )}
+        <button onClick={onClose} aria-label="Close notifications" className="flex h-11 w-11 items-center justify-center text-gray-300 hover:text-white md:hidden">
+          <X size={16} aria-hidden />
+        </button>
       </div>
 
       {/* List */}
-      <div className="overflow-y-auto max-h-80">
+      <div className="overflow-y-auto max-h-[60dvh] md:max-h-80">
         {notifications.length === 0 ? (
           <div className="px-3 py-8 text-center">
             <p className="text-sm text-mc-muted">No notifications</p>
@@ -128,11 +140,13 @@ export default function NotificationsDrawer({ isOpen, onClose }: Props) {
                 key={n.id}
                 notif={n}
                 onDelete={() => deleteNotification(n.id)}
+                onOpenServer={onOpenServer}
               />
             ))}
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

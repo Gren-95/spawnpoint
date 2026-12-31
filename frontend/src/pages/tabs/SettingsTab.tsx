@@ -64,7 +64,7 @@ function fmtRelDate(iso: string): string {
 
 function SettingRow({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-2 gap-x-8 gap-y-1 py-3.5 border-b border-mc-border/30 last:border-0 items-start">
+    <div className="grid gap-x-8 gap-y-2 py-3.5 md:grid-cols-2 md:gap-y-1 border-b border-mc-border/30 last:border-0 items-start">
       <div>
         <div className="text-sm text-gray-300">{label}</div>
         {hint && <div className="text-xs text-mc-muted mt-0.5 leading-snug">{hint}</div>}
@@ -336,7 +336,7 @@ export default function SettingsTab({ server }: { server: Server }) {
                       style={{ borderColor: tagColor(tag), color: tagColor(tag), backgroundColor: tagColor(tag) + '18' }}
                     >
                       {tag}
-                      <button type="button" onClick={() => set('tags', form.tags.filter((t: string) => t !== tag))} className="opacity-50 hover:opacity-100 transition-opacity">
+                      <button type="button" onClick={() => set('tags', form.tags.filter((t: string) => t !== tag))} aria-label={`Remove tag ${tag}`} className="opacity-50 hover:opacity-100 transition-opacity">
                         <X size={9} />
                       </button>
                     </span>
@@ -351,7 +351,7 @@ export default function SettingsTab({ server }: { server: Server }) {
                   onChange={e => setTagInput(e.target.value)}
                   onKeyDown={e => { if ((e.key === 'Enter' || e.key === ',') && tagInput.trim()) { e.preventDefault(); addTag(); } }}
                 />
-                <button type="button" className="btn-ghost px-3 flex-shrink-0" onClick={addTag}><Plus size={13} /></button>
+                <button type="button" className="btn-ghost px-3 flex-shrink-0" aria-label="Add tag" onClick={addTag}><Plus size={13} /></button>
               </div>
             </div>
           </SettingRow>
@@ -375,7 +375,7 @@ export default function SettingsTab({ server }: { server: Server }) {
               {javaWarning && (
                 <p className="text-xs text-yellow-400">
                   MC {server.mcVersion} recommends Java {javaSuggested}.{' '}
-                  <button type="button" className="underline hover:text-yellow-300 transition-colors" onClick={() => set('javaVersion', javaSuggested!)}>Switch</button>
+                  <button type="button" className="underline hover:text-yellow-300 transition-colors max-md:min-h-0" onClick={() => set('javaVersion', javaSuggested!)}>Switch</button>
                 </p>
               )}
             </div>
@@ -419,7 +419,7 @@ export default function SettingsTab({ server }: { server: Server }) {
       </div>
 
       {/* Sticky save bar */}
-      <div className="flex-shrink-0 border-t border-mc-border bg-mc-panel px-6 py-3 flex items-center gap-3">
+      <div className="flex-shrink-0 border-t border-mc-border bg-mc-panel px-4 py-3 flex flex-wrap items-center gap-3 md:px-6">
         <button type="submit" form="settings-form" className="btn-primary flex items-center gap-2 px-5" disabled={saving} onClick={save}>
           {saving ? <><Loader2 size={14} className="animate-spin" /> Saving…</> : saved ? <><CheckCircle2 size={14} /> Saved</> : <><Save size={14} /> Save</>}
         </button>

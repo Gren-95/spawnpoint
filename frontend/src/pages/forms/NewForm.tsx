@@ -43,7 +43,7 @@ export function NewForm({ defaults, onBack, onDone }: { defaults: NewServerDefau
   }
 
   return (
-    <div className="p-6 max-w-2xl">
+    <div className="max-w-2xl p-4 md:p-6">
       <BackButton onClick={onBack} />
       <h1 className="text-2xl font-bold mb-6">New Server</h1>
 
@@ -53,7 +53,7 @@ export function NewForm({ defaults, onBack, onDone }: { defaults: NewServerDefau
           <input className="input" value={form.name} onChange={e => set('name', e.target.value)} placeholder="My Survival Server" required />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <div>
             <label className="label">Server Type</label>
             <Select label="Server type" value={form.type} options={TYPE_OPTIONS} onChange={changeType} />
@@ -75,7 +75,7 @@ export function NewForm({ defaults, onBack, onDone }: { defaults: NewServerDefau
           </p>
         )}
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid gap-4 md:grid-cols-3">
           <div>
             <label className="label">Port</label>
             <NumberInput label="port" min={1} max={65535} value={form.port} onChange={port => set('port', port)} />

@@ -99,38 +99,43 @@ export default function Dashboard() {
 
   const totalPlayers = countPlayers(runningServers);
   const totalRam = runningServers.reduce((acc, s) => acc + s.runtime.metrics.ramMb, 0);
+  const ramUsed = totalRam >= 1024 ? `${(totalRam / 1024).toFixed(1)} GB` : `${totalRam} MB`;
 
   return (
-    <div className="p-4 md:p-6 space-y-5">
+    <div className={`space-y-3 p-4 md:space-y-5 md:p-6 ${selectedIds ? 'max-md:pb-40' : ''}`}>
       {!dockerAvailable && (
         <div className="flex items-center gap-3 bg-red-900/20 border border-red-800/60 rounded-lg px-4 py-3 text-sm text-red-400">
           <AlertTriangle size={15} className="flex-shrink-0" />
-          Docker daemon is unreachable. Check that <code className="font-mono text-xs bg-red-900/30 px-1 rounded">/var/run/docker.sock</code> is mounted.
+          <p className="min-w-0 break-words">Docker daemon is unreachable. Check that <code className="font-mono text-xs bg-red-900/30 px-1 rounded">/var/run/docker.sock</code> is mounted.</p>
         </div>
       )}
 
       <DiskSpaceWarning />
 
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="text-xs font-mono tracking-widest uppercase text-mc-muted mb-0.5">spawnpoint</div>
-          <h1 className="text-2xl font-bold text-gray-100 leading-tight">
+      <div className="flex flex-wrap items-center gap-2 md:justify-between md:gap-3">
+        <div className="max-md:order-[-2] max-md:min-w-0 max-md:flex-1">
+          <div className="mb-0.5 hidden text-xs font-mono uppercase tracking-widest text-mc-muted md:block">spawnpoint</div>
+          <h1 className="flex flex-wrap items-center gap-x-3 text-2xl font-bold leading-tight text-gray-100">
             Dashboard
             {servers.length > 0 && (
-              <span className="ml-3 text-sm font-mono font-normal text-mc-muted align-middle">
+              <span className="whitespace-nowrap text-sm font-normal text-mc-muted">
                 {running}/{servers.length} running
               </span>
             )}
           </h1>
+          {running > 0 && (
+            <p className="mt-1 text-sm text-gray-300 md:hidden">{totalPlayers} {totalPlayers === 1 ? 'player' : 'players'}, {ramUsed} RAM</p>
+          )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-md:contents">
           {servers.length > 0 && (
             <>
-              <div className="relative">
+              <div className="relative max-md:min-w-0 max-md:basis-full">
                 <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-mc-muted pointer-events-none" />
                 <input
-                  className="input pl-8 text-sm w-44"
+                  className="input pl-8 text-sm md:w-44"
+                  aria-label="Search servers"
                   placeholder="Search…"
                   value={search}
                   onChange={e => setSearch(e.target.value)}
@@ -148,7 +153,8 @@ export default function Dashboard() {
                     key={key}
                     onClick={() => changeLayout(key)}
                     title={title}
-                    className={`px-2.5 py-1.5 transition-colors ${
+                    aria-pressed={layout === key}
+                    className={`flex items-center justify-center px-2.5 py-1.5 transition-colors max-md:h-11 max-md:w-11 ${
                       layout === key
                         ? 'bg-mc-green/20 text-mc-green'
                         : 'text-mc-muted hover:text-gray-300 hover:bg-white/5'
@@ -165,8 +171,8 @@ export default function Dashboard() {
               <ListChecks size={12} aria-hidden /> {selectedIds ? 'Done' : 'Select'}
             </button>
           )}
-          <button onClick={() => navigate('/servers/new')} className="btn-primary text-sm">
-            <Plus size={14} /> Add Server
+          <button onClick={() => navigate('/servers/new')} className="btn-primary text-sm max-md:order-[-1]">
+            <Plus size={14} aria-hidden /> Add<span className="hidden md:inline"> Server</span>
           </button>
           <BulkActions servers={selectedIds ? visibleServers.filter(({ id }) => selectedIds.has(id)) : servers} isSelecting={selectedIds !== null} />
         </div>
@@ -174,23 +180,23 @@ export default function Dashboard() {
 
       {/* Stats bar */}
       {servers.length > 0 && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="hidden grid-cols-2 gap-3 md:grid lg:grid-cols-4">
           <StatCard label="Servers"        value={servers.length} icon={<Server size={15} />}     accent="green" />
           <StatCard label="Running"        value={running}        icon={<Server size={15} />}     accent="green"
             sub={servers.length > 0 ? `${Math.round(running / servers.length * 100)}%` : undefined} />
           <StatCard label="Players online" value={totalPlayers}   icon={<Users size={15} />}      accent="blue" />
           <StatCard label="RAM used"
-            value={totalRam >= 1024 ? `${(totalRam / 1024).toFixed(1)} GB` : `${totalRam} MB`}
+            value={ramUsed}
             icon={<MemoryStick size={15} />} accent="purple" />
         </div>
       )}
 
       {/* Tag filter */}
       {allTags.length > 0 && (
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 max-md:overflow-x-auto max-md:scrollbar-none md:flex-wrap">
           <button
             onClick={() => setActiveTag(null)}
-            className={`text-xs px-2.5 py-1 rounded-full border font-mono transition-colors ${!activeTag ? 'border-mc-green text-mc-green bg-mc-green/10' : 'border-mc-border text-mc-muted hover:border-gray-500'}`}
+            className={`flex-shrink-0 max-md:min-h-[44px] max-md:min-w-[44px] text-xs px-2.5 py-1 rounded-full border font-mono transition-colors ${!activeTag ? 'border-mc-green text-mc-green bg-mc-green/10' : 'border-mc-border text-mc-muted hover:border-gray-500'}`}
           >
             all
           </button>
@@ -198,7 +204,7 @@ export default function Dashboard() {
             <button
               key={tag}
               onClick={() => setActiveTag(activeTag === tag ? null : tag)}
-              className="text-xs px-2.5 py-1 rounded-full border font-mono transition-colors"
+              className="flex-shrink-0 text-xs px-2.5 py-1 rounded-full border font-mono transition-colors max-md:min-h-[44px] max-md:min-w-[44px]"
               style={activeTag === tag
                 ? { borderColor: tagColor(tag), color: tagColor(tag), backgroundColor: tagColor(tag) + '22' }
                 : { borderColor: '#333333', color: '#888888' }}
@@ -306,13 +312,13 @@ function ListLayout({ servers, selection, now, onNavigate }: { servers: SV[]; se
   return (
     <div className="card overflow-hidden p-0">
       {/* Table header */}
-      <div className="grid grid-cols-[1fr_auto_auto_auto_auto_auto] gap-4 px-4 py-2 border-b border-mc-border bg-mc-dark/40 text-xs font-mono text-mc-muted uppercase tracking-wider">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto_auto] lg:gap-4 px-4 py-2 border-b border-mc-border bg-mc-dark/40 text-xs font-mono text-mc-muted uppercase tracking-wider">
         <span>Server</span>
-        <span className="w-20 text-right">Uptime</span>
-        <span className="w-20 text-right">CPU</span>
-        <span className="w-20 text-right">RAM</span>
-        <span className="w-20 text-right">Players</span>
-        <span className="w-20 text-right">Status</span>
+        <span className="hidden w-20 text-right lg:block">Uptime</span>
+        <span className="hidden w-20 text-right lg:block">CPU</span>
+        <span className="hidden w-20 text-right lg:block">RAM</span>
+        <span className="w-16 text-right lg:w-20">Players</span>
+        <span className="w-24 text-right lg:w-20">Status</span>
       </div>
 
       {servers.length === 0 && (
@@ -327,7 +333,7 @@ function ListLayout({ servers, selection, now, onNavigate }: { servers: SV[]; se
         return (
           <ServerButton
             key={sv.id} id={sv.id} name={sv.name} selection={selection} onOpen={onNavigate}
-            className={`w-full grid grid-cols-[1fr_auto_auto_auto_auto_auto] gap-4 items-center px-4 py-3 text-left border-l-2 transition-colors hover:bg-white/5 group ${
+            className={`w-full grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto_auto] lg:gap-4 items-center px-4 py-3 text-left border-l-2 transition-colors hover:bg-white/5 group ${
               i > 0 ? 'border-t border-mc-border/40' : ''
             } ${STATUS_ROW[sv.runtime.status] ?? 'border-l-transparent'}`}
           >
@@ -349,12 +355,12 @@ function ListLayout({ servers, selection, now, onNavigate }: { servers: SV[]; se
             </div>
 
             {/* Uptime */}
-            <div className="w-20 text-right text-xs font-mono text-mc-muted">
+            <div className="hidden w-20 text-right lg:block text-xs font-mono text-mc-muted">
               {isRunning && sv.runtime.startedAt ? fmtDuration(now - sv.runtime.startedAt) : '—'}
             </div>
 
             {/* CPU */}
-            <div className="w-20 text-right">
+            <div className="hidden w-20 text-right lg:block">
               <span className={`text-xs font-mono ${
                 cpuPct > 80 ? 'text-red-400' : cpuPct > 50 ? 'text-yellow-400' : isRunning ? 'text-gray-300' : 'text-mc-muted'
               }`}>
@@ -363,7 +369,7 @@ function ListLayout({ servers, selection, now, onNavigate }: { servers: SV[]; se
             </div>
 
             {/* RAM */}
-            <div className="w-20 text-right">
+            <div className="hidden w-20 text-right lg:block">
               <span className={`text-xs font-mono ${
                 ramPct > 0.9 ? 'text-red-400' : ramPct > 0.7 ? 'text-yellow-400' : isRunning ? 'text-gray-300' : 'text-mc-muted'
               }`}>
@@ -372,12 +378,12 @@ function ListLayout({ servers, selection, now, onNavigate }: { servers: SV[]; se
             </div>
 
             {/* Players */}
-            <div className="w-20 text-right text-xs font-mono text-gray-300">
+            <div className="w-16 text-right lg:w-20 text-xs font-mono text-gray-300">
               {isRunning ? `${sv.runtime.metrics.playersOnline}/${sv.runtime.metrics.playersMax}` : '—'}
             </div>
 
             {/* Status */}
-            <div className="w-20 flex justify-end">
+            <div className="flex w-24 lg:w-20 justify-end">
               <StatusBadge status={sv.runtime.status} />
             </div>
           </ServerButton>
@@ -412,10 +418,10 @@ function CompactLayout({ servers, selection, now, onNavigate }: { servers: SV[];
             <div className="flex items-center gap-3 flex-shrink-0 text-xs font-mono text-mc-muted">
               {isRunning ? (
                 <>
-                  <span className={sv.runtime.metrics.cpuPercent > 80 ? 'text-red-400' : sv.runtime.metrics.cpuPercent > 50 ? 'text-yellow-400' : 'text-gray-400'}>
+                  <span className={`hidden sm:inline ${sv.runtime.metrics.cpuPercent > 80 ? 'text-red-400' : sv.runtime.metrics.cpuPercent > 50 ? 'text-yellow-400' : 'text-gray-400'}`}>
                     {sv.runtime.metrics.cpuPercent.toFixed(0)}%
                   </span>
-                  <span>{sv.runtime.metrics.ramMb}MB</span>
+                  <span className="hidden sm:inline">{sv.runtime.metrics.ramMb}MB</span>
                   <span className="text-mc-green">
                     {sv.runtime.metrics.playersOnline}/{sv.runtime.metrics.playersMax}
                   </span>

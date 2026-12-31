@@ -41,7 +41,7 @@ export function PrismForm({ defaults, onBack, onDone }: { defaults: NewServerDef
   }
 
   return (
-    <div className="p-6 max-w-2xl">
+    <div className="max-w-2xl p-4 md:p-6">
       <BackButton onClick={onBack} />
       <h1 className="text-2xl font-bold mb-2">Import from Prism Launcher</h1>
       <p className="text-mc-muted text-sm mb-6">
@@ -72,7 +72,7 @@ export function PrismForm({ defaults, onBack, onDone }: { defaults: NewServerDef
           <input className="input" value={name} onChange={e => setName(e.target.value)} placeholder="Auto-detected from export" />
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid gap-4 md:grid-cols-3">
           <div>
             <label className="label">Port</label>
             <NumberInput label="port" min={1} max={65535} value={port} onChange={port => setPort(port)} />

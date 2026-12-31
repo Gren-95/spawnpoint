@@ -46,7 +46,7 @@ function DayDots({ days, action, onChange }: {
 }) {
   const cfg = ACTION_CONFIG[action];
   return (
-    <div className="flex gap-1.5">
+    <div className="flex md:gap-1.5">
       {DAY_LABELS.map((label, i) => {
         const active = days.includes(i);
         return (
@@ -54,8 +54,10 @@ function DayDots({ days, action, onChange }: {
             key={i}
             type="button"
             disabled={!onChange}
+            aria-label={label}
+            aria-pressed={active}
             onClick={() => onChange && onChange(active ? days.filter(d => d !== i) : [...days, i].sort())}
-            className={`flex flex-col items-center gap-0.5 group ${onChange ? 'cursor-pointer' : 'cursor-default'}`}
+            className={`flex flex-col items-center justify-center gap-0.5 group max-md:min-w-0 max-md:flex-1 ${onChange ? 'cursor-pointer' : 'cursor-default'}`}
           >
             <span className={`text-[10px] font-medium transition-colors ${active ? cfg.text : 'text-mc-muted/40'}`}>
               {label[0]}
@@ -98,7 +100,7 @@ function ScheduleCard({ schedule, serverId, onChanged, timeZone }: {
   return (
     <div className={`bg-mc-dark border rounded-xl p-4 transition-all ${!schedule.enabled ? 'opacity-40' : `hover:bg-mc-panel/30`} ${cfg.border}`}>
       {/* Top row */}
-      <div className="flex items-center gap-3 mb-3">
+      <div className="flex flex-wrap items-center gap-x-3 mb-3">
         {/* Action pill */}
         <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border ${cfg.border} ${cfg.bg} ${cfg.text} flex-shrink-0`}>
           <Icon size={10} strokeWidth={2.5} />
@@ -113,20 +115,20 @@ function ScheduleCard({ schedule, serverId, onChanged, timeZone }: {
           <span className="text-xs text-mc-muted font-mono">{fmtAmPm(schedule.hour)}</span>
         </div>
 
-        <div className="flex-1" />
+        <div className="flex-1 max-md:hidden" />
 
         {/* Next run */}
         {next && (
-          <span className="text-xs text-mc-muted flex items-center gap-1 flex-shrink-0">
+          <span className="ml-auto flex flex-shrink-0 items-center gap-1 text-xs text-mc-muted">
             <Clock size={10} className="text-mc-green/50" />
             {next}
           </span>
         )}
 
-        {/* Toggle */}
+        {/* Toggle and delete */}
+        <div className="flex items-center gap-3 max-md:w-full max-md:justify-between">
         <Switch label="Schedule enabled" checked={schedule.enabled} onChange={toggle} disabled={toggling} />
 
-        {/* Delete */}
         {confirmDelete ? (
           <div className="flex items-center gap-1 flex-shrink-0">
             <button
@@ -135,7 +137,7 @@ function ScheduleCard({ schedule, serverId, onChanged, timeZone }: {
             >
               Delete?
             </button>
-            <button onClick={() => setConfirmDelete(false)} className="text-mc-muted hover:text-gray-300 p-1 transition-colors">
+            <button aria-label="Cancel" onClick={() => setConfirmDelete(false)} className="text-mc-muted hover:text-gray-300 p-1 transition-colors">
               <X size={11} />
             </button>
           </div>
@@ -148,6 +150,7 @@ function ScheduleCard({ schedule, serverId, onChanged, timeZone }: {
             <X size={13} />
           </button>
         )}
+        </div>
       </div>
 
       {/* Days */}
@@ -201,7 +204,7 @@ function AddForm({ serverId, onAdded }: { serverId: string; onAdded: () => void 
       {/* Header */}
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium text-gray-200">New schedule</span>
-        <button onClick={() => setOpen(false)} className="text-mc-muted hover:text-gray-300 transition-colors">
+        <button aria-label="Close" onClick={() => setOpen(false)} className="text-mc-muted hover:text-gray-300 transition-colors">
           <X size={14} />
         </button>
       </div>
@@ -228,7 +231,7 @@ function AddForm({ serverId, onAdded }: { serverId: string; onAdded: () => void 
       </div>
 
       {/* Time */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1.5 bg-mc-panel border border-mc-border rounded-lg px-3 py-2">
           <Select label="Hour" className={TIME_SELECT} value={hour} options={HOUR_OPTIONS} onChange={setHour} />
           <span className="text-gray-500 text-xl font-mono font-bold">:</span>
@@ -248,7 +251,7 @@ function AddForm({ serverId, onAdded }: { serverId: string; onAdded: () => void 
       {/* Days */}
       <div className="space-y-2">
         <DayDots days={days} action={action} onChange={setDays} />
-        <div className="flex gap-3 pt-1">
+        <div className="flex flex-wrap gap-x-3 pt-1">
           <button type="button" className="text-xs text-mc-muted hover:text-mc-green transition-colors" onClick={() => setDays(ALL_DAYS)}>Every day</button>
           <button type="button" className="text-xs text-mc-muted hover:text-mc-green transition-colors" onClick={() => setDays([1,2,3,4,5])}>Weekdays</button>
           <button type="button" className="text-xs text-mc-muted hover:text-mc-green transition-colors" onClick={() => setDays([0,6])}>Weekends</button>

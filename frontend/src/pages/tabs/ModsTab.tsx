@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Package, Upload, Trash2, X, Search, Download, ExternalLink, ChevronLeft, ChevronRight, Loader2, Lock, AlertTriangle, RefreshCw } from 'lucide-react';
 import { api, uploadFiles, imgProxy } from '../../api/client';
+import { ScrollableTabs } from '../../components/ScrollableTabs';
 import { useServersStore } from '../../stores/serversStore';
 import { getModBrowserNotice } from '../../utils/getModBrowserNotice';
 
@@ -344,10 +345,12 @@ export default function ModsTab({ serverId }: { serverId: string }) {
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {/* Tab bar */}
-      <div className="border-b border-mc-border bg-mc-panel/30 px-3 flex items-center gap-0.5 overflow-x-auto scrollbar-none flex-shrink-0">
+      <div className="flex flex-shrink-0 items-center gap-1 border-b border-mc-border bg-mc-panel/30 md:px-3">
+        <ScrollableTabs label="Mod sources" activeKey={view}>
         <button
           onClick={() => setView('installed')}
-          className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
+          aria-current={view === 'installed' || undefined}
+          className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
             view === 'installed' ? 'border-mc-green text-mc-green bg-mc-green/5' : 'border-transparent text-mc-muted hover:text-gray-300'
           }`}
         >
@@ -369,7 +372,8 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                 .catch(() => {});
             }
           }}
-          className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
+          aria-current={view === 'modrinth' || undefined}
+          className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
             view === 'modrinth' ? 'border-mc-green text-mc-green bg-mc-green/5' : 'border-transparent text-mc-muted hover:text-gray-300'
           }`}
         >
@@ -390,7 +394,8 @@ export default function ModsTab({ serverId }: { serverId: string }) {
             }
           }}
           title={!cfEnabled ? 'Add a CurseForge API key in Settings to unlock' : undefined}
-          className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
+          aria-current={view === 'curseforge' || undefined}
+          className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
             view === 'curseforge'
               ? 'border-mc-green text-mc-green bg-mc-green/5'
               : !cfEnabled
@@ -403,11 +408,12 @@ export default function ModsTab({ serverId }: { serverId: string }) {
           {!cfEnabled && <Lock size={10} className="text-mc-muted/40" />}
         </button>
 
-        <div className="ml-auto flex items-center gap-1 mb-1 flex-shrink-0">
+        </ScrollableTabs>
+        <div className="flex flex-shrink-0 items-center gap-1">
           <input ref={fileRef} type="file" multiple accept=".jar,.zip" className="hidden" onChange={onUpload} />
-          <button onClick={() => fileRef.current?.click()} className="btn-ghost text-xs" disabled={uploading}>
+          <button onClick={() => fileRef.current?.click()} aria-label="Upload .jar or .zip" className="btn-ghost text-xs" disabled={uploading}>
             {uploading ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
-            {uploading ? 'Uploading…' : 'Upload .jar/.zip'}
+            <span className="hidden md:inline">{uploading ? 'Uploading…' : 'Upload .jar/.zip'}</span>
           </button>
         </div>
       </div>
@@ -584,7 +590,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
               <div className="card p-6 text-center text-mc-muted text-sm">No mods match your filter</div>
             ) : (
               <div className="card overflow-hidden">
-                <table className="w-full text-sm">
+                <table className="phone-rows w-full text-sm">
                   <thead className="text-xs text-mc-muted border-b border-mc-border bg-mc-panel/60">
                     <tr>
                       <th className="text-left px-4 py-2.5">Name</th>
@@ -600,7 +606,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                         <td className="px-4 py-2.5">
                           <div className="flex items-center gap-2">
                             <Package size={13} className="text-mc-muted flex-shrink-0" />
-                            <span className="font-mono text-xs text-gray-200 truncate max-w-64">{mod.name}</span>
+                            <span className="font-mono text-xs text-gray-200 md:max-w-64 md:truncate">{mod.name}</span>
                           </div>
                         </td>
                         <td className="px-4 py-2.5 text-right text-mc-muted text-xs font-mono hidden sm:table-cell">
@@ -616,7 +622,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                               <button onClick={() => remove(mod)} className="text-xs text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded border border-red-700/50 hover:bg-red-900/30 transition-colors">
                                 Remove?
                               </button>
-                              <button onClick={() => setConfirmRemovePath(null)} className="p-1 text-mc-muted hover:text-gray-300 transition-colors">
+                              <button aria-label="Cancel" onClick={() => setConfirmRemovePath(null)} className="p-1 text-mc-muted hover:text-gray-300 transition-colors">
                                 <X size={11} />
                               </button>
                             </div>
@@ -784,7 +790,7 @@ function ModResults({
           const isInstalling = installing === id;
           const canDownload = getDownloadAvailable(hit);
           return (
-            <div key={id} className={`card p-3.5 flex items-start gap-3 transition-colors ${isInstalled ? 'border-mc-green/30 bg-mc-green/5' : 'hover:bg-mc-panel/40'}`}>
+            <div key={id} className={`card p-3.5 flex flex-wrap items-start gap-3 transition-colors md:flex-nowrap ${isInstalled ? 'border-mc-green/30 bg-mc-green/5' : 'hover:bg-mc-panel/40'}`}>
               {getIcon(hit) ? (
                 <img src={imgProxy(getIcon(hit))} alt="" className="w-10 h-10 rounded-lg flex-shrink-0 object-cover" />
               ) : (
@@ -809,7 +815,7 @@ function ModResults({
                   </span>
                 </div>
               </div>
-              <div className="flex items-center gap-1.5 flex-shrink-0">
+              <div className="flex flex-shrink-0 items-center justify-end gap-1.5 max-md:w-full">
                 <a href={getLinkHref(hit)} target="_blank" rel="noreferrer" className="btn-ghost p-1.5 text-xs" title="View page">
                   <ExternalLink size={13} />
                 </a>
@@ -839,11 +845,11 @@ function ModResults({
       </div>
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-3 pt-2">
-          <button className="btn-ghost p-1.5" disabled={page === 0 || loading} onClick={() => onPage(page - 1)}>
+          <button className="btn-ghost p-1.5" disabled={page === 0 || loading} onClick={() => onPage(page - 1)} aria-label="Previous page">
             <ChevronLeft size={14} />
           </button>
           <span className="text-xs text-mc-muted">Page {page + 1} of {totalPages}</span>
-          <button className="btn-ghost p-1.5" disabled={page >= totalPages - 1 || loading} onClick={() => onPage(page + 1)}>
+          <button className="btn-ghost p-1.5" disabled={page >= totalPages - 1 || loading} onClick={() => onPage(page + 1)} aria-label="Next page">
             <ChevronRight size={14} />
           </button>
         </div>

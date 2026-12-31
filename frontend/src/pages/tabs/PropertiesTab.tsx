@@ -127,7 +127,7 @@ function PropRow({ propKey, value, onChange }: {
   const error = validate(propKey, value);
 
   return (
-    <div className="grid grid-cols-2 gap-x-6 gap-y-1 py-2.5 border-b border-mc-border/30 last:border-0 items-start">
+    <div className="grid gap-x-6 gap-y-2 py-2.5 md:grid-cols-2 md:gap-y-1 border-b border-mc-border/30 last:border-0 items-start">
       {/* Left: key + description */}
       <div>
         <label className="text-xs text-gray-400 font-mono block" title={propKey}>{propKey}</label>

@@ -46,7 +46,7 @@ export function fmtDownloads(n: number) {
 
 export function BackButton({ onClick }: { onClick: () => void }) {
   return (
-    <button onClick={onClick} className="flex items-center gap-1.5 text-sm text-mc-muted hover:text-gray-200 mb-6 transition-colors">
+    <button onClick={onClick} className="flex items-center gap-1.5 text-sm text-mc-muted hover:text-gray-200 mb-2 md:mb-6 max-md:min-h-[44px] transition-colors">
       <ChevronLeft size={16} /> Back
     </button>
   );

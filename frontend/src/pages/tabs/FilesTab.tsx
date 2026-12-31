@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import {
   Folder, FileText, ChevronRight, Upload, Trash2, X, Download,
-  Plus, FolderPlus, RefreshCw, FilePen, FolderUp, ChevronDown, PackageOpen, Pencil,
+  Plus, FolderPlus, RefreshCw, FilePen, FolderUp, ChevronDown, PackageOpen, Pencil, MoreVertical,
 } from 'lucide-react';
 import { api, uploadFiles } from '../../api/client';
 import { DiskSpaceWarning } from '../../components/DiskSpaceWarning';
@@ -143,7 +143,11 @@ export default function FilesTab({ serverId }: { serverId: string }) {
   const MAX_EDIT_SIZE = 1 * 1024 * 1024; // 1 MB
 
   function openEntry(entry: Entry) {
-    if (entry.isDir) { loadDir(entry.path); return; }
+    if (entry.isDir) loadDir(entry.path);
+    else openActions(entry);
+  }
+
+  function openActions(entry: Entry) {
     setActionEntry(entry);
     setActionDelConfirm(false);
     setActionRenaming(false);
@@ -297,7 +301,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
   }
 
   const isZip = (name: string) => name.toLowerCase().endsWith('.zip');
-  const canEdit = (entry: Entry) => isTextFile(entry.name) && entry.size <= MAX_EDIT_SIZE;
+  const canEdit = (entry: Entry) => !entry.isDir && isTextFile(entry.name) && entry.size <= MAX_EDIT_SIZE;
 
   // ── Directory browser ────────────────────────────────────────────────────
   return (
@@ -355,7 +359,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
               <ChevronDown size={10} className="text-mc-muted" />
             </button>
             {uploadMenuOpen && (
-              <div className="absolute right-0 top-full mt-1 z-30 bg-mc-panel border border-mc-border rounded shadow-lg py-1 min-w-[130px]">
+              <div className="touch-rows absolute right-0 top-full mt-1 z-30 bg-mc-panel border border-mc-border rounded shadow-lg py-1 min-w-[130px]">
                 <button
                   onClick={() => { setUploadMenuOpen(false); fileInputRef.current?.click(); }}
                   className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 transition-colors"
@@ -377,7 +381,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
       {dirError && (
         <div className="mx-3 mt-2 text-red-400 text-xs bg-red-900/20 border border-red-800 rounded px-2 py-1 flex items-center justify-between">
           <span>{dirError}</span>
-          <button onClick={() => setDirError('')} className="ml-2 text-red-400 hover:text-red-300"><X size={11} /></button>
+          <button aria-label="Close" onClick={() => setDirError('')} className="ml-2 text-red-400 hover:text-red-300"><X size={11} /></button>
         </div>
       )}
       {uploadToast && (
@@ -420,12 +424,12 @@ export default function FilesTab({ serverId }: { serverId: string }) {
           <div className="bg-mc-panel border border-mc-border rounded-lg shadow-xl w-full max-w-sm mx-4 p-5" onClick={(e) => e.stopPropagation()}>
             {/* Header */}
             <div className="flex items-start gap-3 mb-5">
-              <FileText size={18} className={`mt-0.5 flex-shrink-0 ${isZip(actionEntry.name) ? 'text-orange-400' : isTextFile(actionEntry.name) ? 'text-mc-green' : 'text-mc-muted'}`} />
+              {actionEntry.isDir ? <Folder size={18} className="mt-0.5 flex-shrink-0 text-yellow-400" /> : <FileText size={18} className={`mt-0.5 flex-shrink-0 ${isZip(actionEntry.name) ? 'text-orange-400' : isTextFile(actionEntry.name) ? 'text-mc-green' : 'text-mc-muted'}`} />}
               <div className="flex-1 min-w-0">
                 <div className="font-mono text-sm text-gray-100 break-all">{actionEntry.name}</div>
-                <div className="text-xs text-mc-muted mt-0.5">{fmtSize(actionEntry.size)} · {fmtDate(actionEntry.mtime)}</div>
+                <div className="text-xs text-mc-muted mt-0.5">{actionEntry.isDir ? 'Folder' : fmtSize(actionEntry.size)} · {fmtDate(actionEntry.mtime)}</div>
               </div>
-              <button onClick={closeModal} className="text-mc-muted hover:text-gray-300 flex-shrink-0"><X size={14} /></button>
+              <button onClick={closeModal} aria-label="Close" className="-m-4 flex-shrink-0 p-4 text-mc-muted hover:text-gray-300"><X size={14} /></button>
             </div>
 
             {actionError && (
@@ -448,7 +452,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-2">
+              <div className="touch-rows grid grid-cols-2 gap-2">
                 {canEdit(actionEntry) && (
                   <button
                     onClick={() => { closeModal(); setEditPath(actionEntry.path); }}
@@ -457,7 +461,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                     <Pencil size={14} className="text-mc-green" /> Edit
                   </button>
                 )}
-                {isZip(actionEntry.name) && (
+                {!actionEntry.isDir && isZip(actionEntry.name) && (
                   <button
                     onClick={modalUnzip}
                     disabled={unzipping}
@@ -511,7 +515,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                 <th className="text-left px-4 py-2">Name</th>
                 <th className="text-right px-4 py-2 hidden sm:table-cell">Size</th>
                 <th className="text-right px-4 py-2 hidden md:table-cell">Modified</th>
-                <th className="px-4 py-2 w-20" />
+                <th className="py-2 md:w-20 md:px-4" />
               </tr>
             </thead>
             <tbody>
@@ -569,7 +573,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                   className="border-b border-mc-border/40 hover:bg-mc-panel/60 cursor-pointer group"
                   onClick={() => openEntry(entry)}
                 >
-                  <td className="px-4 py-2">
+                  <td className="w-full max-w-0 px-4 py-2">
                     {renamingPath === entry.path ? (
                       <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                         {entry.isDir
@@ -598,14 +602,19 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                       </div>
                     )}
                   </td>
-                  <td className="px-4 py-2 text-right text-mc-muted text-xs hidden sm:table-cell">
+                  <td className="px-4 py-2 whitespace-nowrap text-right text-mc-muted text-xs hidden sm:table-cell">
                     {entry.isDir ? '—' : fmtSize(entry.size)}
                   </td>
-                  <td className="px-4 py-2 text-right text-mc-muted text-xs hidden md:table-cell">
+                  <td className="px-4 py-2 whitespace-nowrap text-right text-mc-muted text-xs hidden md:table-cell">
                     {fmtDate(entry.mtime)}
                   </td>
-                  <td className="px-4 py-2" onClick={(e) => e.stopPropagation()}>
-                    <div className="flex items-center gap-0.5 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+                  <td className="py-2 md:px-4" onClick={(e) => e.stopPropagation()}>
+                    {entry.isDir && (
+                      <button onClick={() => openActions(entry)} aria-label={`Actions for ${entry.name}`} className="-my-2 text-gray-400 md:hidden">
+                        <MoreVertical size={16} aria-hidden />
+                      </button>
+                    )}
+                    <div className="hidden items-center justify-end gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 md:flex">
                       <button
                         onClick={(e) => { e.stopPropagation(); setRenamingPath(entry.path); setRowRenameValue(entry.name); }}
                         className="p-1.5 rounded hover:bg-mc-border text-mc-muted hover:text-gray-300"
@@ -630,7 +639,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
                           >
                             Delete?
                           </button>
-                          <button
+                          <button aria-label="Cancel"
                             onClick={(e) => { e.stopPropagation(); setConfirmDeletePath(null); }}
                             className="p-1 text-mc-muted hover:text-gray-300 transition-colors"
                           >

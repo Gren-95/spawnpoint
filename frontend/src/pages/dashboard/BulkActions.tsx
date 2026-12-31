@@ -60,24 +60,24 @@ export function BulkActions({ servers, isSelecting }: { servers: Server[]; isSel
   });
 
   return (
-    <>
+    <div className={`flex flex-wrap items-center gap-2 max-md:w-full md:contents ${isSelecting ? 'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:border-t max-md:border-mc-border max-md:bg-mc-panel max-md:p-3' : ''}`}>
       {ACTIONS.map(({ action, label, Icon }) => {
         const amount = pickTargets(action, servers).length;
         if (!isSelecting && amount === 0) return null;
         return (
-          <button key={action} type="button" className="btn-ghost text-xs" onClick={() => ask(action)} disabled={isBusy || amount === 0 || question !== undefined}>
-            <Icon size={12} aria-hidden /> {label} {isSelecting ? `(${amount})` : 'all'}
+          <button key={action} type="button" className="btn-ghost text-xs max-md:flex-1 max-md:gap-1 max-md:whitespace-nowrap max-md:px-1" onClick={() => ask(action)} disabled={isBusy || amount === 0 || question !== undefined}>
+            <Icon size={12} className="max-sm:hidden" aria-hidden /> {label} {isSelecting ? `(${amount})` : 'all'}
           </button>
         );
       })}
       {question && (
         <div role="alertdialog" aria-label="Players are online" className="flex w-full flex-wrap items-center gap-3 rounded-lg border border-yellow-700/60 bg-yellow-900/20 px-4 py-3 text-sm text-yellow-200">
           <AlertTriangle size={16} className="flex-shrink-0" aria-hidden />
-          <p className="flex-1">
+          <p className="flex-1 max-md:basis-3/4">
             {question.action === 'stop' ? 'Stop' : 'Restart'} {count(question.targets.length, 'server')}? {count(question.players, 'player')} online will be disconnected.
           </p>
-          <button type="button" autoFocus className="btn-ghost text-sm" onClick={() => setQuestion(undefined)}>Cancel</button>
-          <button type="button" className="btn-danger text-sm" onClick={() => guard(() => run(question.action, question.targets))}>Yes, {question.action}</button>
+          <button type="button" autoFocus className="btn-ghost text-sm max-md:flex-1" onClick={() => setQuestion(undefined)}>Cancel</button>
+          <button type="button" className="btn-danger text-sm max-md:flex-1" onClick={() => guard(() => run(question.action, question.targets))}>Yes, {question.action}</button>
         </div>
       )}
       {failures.length > 0 && (
@@ -86,9 +86,9 @@ export function BulkActions({ servers, isSelecting }: { servers: Server[]; isSel
           <ul className="flex-1 space-y-1">
             {failures.map(({ name, reason }, i) => <li key={i}><span className="font-semibold">{name}</span>: {reason}</li>)}
           </ul>
-          <button type="button" aria-label="Dismiss" onClick={() => setFailures([])}><X size={16} /></button>
+          <button type="button" aria-label="Dismiss" className="-m-3 p-3" onClick={() => setFailures([])}><X size={16} /></button>
         </div>
       )}
-    </>
+    </div>
   );
 }

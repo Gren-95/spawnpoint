@@ -126,8 +126,8 @@ function MessageCard({ msg, serverId, onUpdated, onDeleted }: {
 
   return (
     <div className={`card p-3.5 transition-opacity ${!msg.enabled ? 'opacity-50' : ''}`}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex-1 min-w-0">
+      <div className="flex flex-wrap items-start justify-end gap-2 md:flex-nowrap md:justify-between">
+        <div className="min-w-0 flex-1 max-md:basis-full">
           {editing ? (
             <textarea
               className="input w-full font-mono text-xs resize-none"
@@ -170,7 +170,7 @@ function MessageCard({ msg, serverId, onUpdated, onDeleted }: {
               <button onClick={remove} className="text-xs text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded border border-red-700/50 hover:bg-red-900/30 transition-colors">
                 Delete
               </button>
-              <button onClick={() => setConfirmDelete(false)} className="text-mc-muted hover:text-gray-300 p-1 transition-colors">
+              <button aria-label="Cancel" onClick={() => setConfirmDelete(false)} className="text-mc-muted hover:text-gray-300 p-1 transition-colors">
                 <X size={11} />
               </button>
             </div>

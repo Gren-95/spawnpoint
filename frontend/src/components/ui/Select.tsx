@@ -116,7 +116,7 @@ export function Select<T extends string | number>({
                 key={option.value} id={`${listId}-${index}`} role="option" aria-selected={option.value === value}
                 data-active={index === active || undefined}
                 onClick={() => choose(option)} onPointerMove={() => setActive(index)}
-                className={`flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm ${index === active ? 'bg-mc-green/15 text-white' : 'text-gray-300'}`}
+                className={`flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm max-md:py-3 ${index === active ? 'bg-mc-green/15 text-white' : 'text-gray-300'}`}
               >
                 <span className="min-w-0 flex-1">
                   <span className="block break-words">{option.label}</span>

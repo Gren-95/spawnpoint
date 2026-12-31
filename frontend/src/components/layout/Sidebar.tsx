@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Plus, LayoutDashboard, X, LogOut, Search, Github, Bell, Settings } from 'lucide-react';
 import { useServersStore } from '../../stores/serversStore';
 import { useJobStore } from '../../stores/jobStore';
@@ -24,6 +24,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
   const [version, setVersion] = useState<string | null>(null);
   const [authRequired, setAuthRequired] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const notifToggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     fetch('/api/health')
@@ -58,7 +59,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
   const running = servers.filter(s => s.runtime.status === 'running').length;
 
   return (
-    <aside className="w-56 h-full flex-shrink-0 bg-mc-panel border-r border-mc-border flex flex-col">
+    <aside className="touch-rows w-72 md:w-56 h-full flex-shrink-0 bg-mc-panel border-r border-mc-border flex flex-col">
 
       {/* Logo */}
       <div className="px-4 py-3.5 border-b border-mc-border flex items-center justify-between">
@@ -69,8 +70,8 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
           </div>
         </div>
         {onClose && (
-          <button onClick={onClose} className="md:hidden text-mc-muted hover:text-gray-200 -mr-1 flex-shrink-0">
-            <X size={16} />
+          <button onClick={onClose} aria-label="Close menu" className="-my-2 -mr-3 flex h-11 w-11 flex-shrink-0 items-center justify-center text-gray-300 hover:text-white md:hidden">
+            <X size={18} aria-hidden />
           </button>
         )}
       </div>
@@ -165,6 +166,8 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
 
         {/* Notifications */}
         <button
+          ref={notifToggle}
+          aria-expanded={notifOpen}
           onClick={() => setNotifOpen((v) => !v)}
           className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all duration-150 ${
             notifOpen
@@ -185,6 +188,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
 
         <NavLink
           to="/settings"
+          onClick={onClose}
           className={({ isActive }) =>
             `w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all duration-150 ${
               isActive ? 'bg-white/8 text-gray-200' : 'text-mc-muted hover:text-gray-200 hover:bg-white/5'
@@ -232,7 +236,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
         </div>
       </div>
 
-      <NotificationsDrawer isOpen={notifOpen} onClose={() => setNotifOpen(false)} />
+      <NotificationsDrawer isOpen={notifOpen} toggle={notifToggle} onClose={() => setNotifOpen(false)} onOpenServer={() => { setNotifOpen(false); onClose?.(); }} />
     </aside>
   );
 }

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Shield, ShieldOff, LogOut, Ban, RotateCw, UserPlus, Users, Crown, History, AlertTriangle, X } from 'lucide-react';
 import { api } from '../../api/client';
+import { ScrollableTabs } from '../../components/ScrollableTabs';
 
 interface OpsEntry { uuid: string; name: string; level: number; }
 interface WhitelistEntry { uuid: string; name: string; }
@@ -75,7 +76,7 @@ function BanButton({ name, disabled, onBan }: { name: string; disabled: boolean;
       >
         Ban
       </button>
-      <button className="text-mc-muted hover:text-gray-300 p-1 transition-colors" onClick={() => { setOpen(false); setReason(''); }}>
+      <button aria-label="Close" className="text-mc-muted hover:text-gray-300 p-1 transition-colors" onClick={() => { setOpen(false); setReason(''); }}>
         <X size={11} />
       </button>
     </div>
@@ -140,12 +141,14 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {/* Section nav */}
-      <div className="border-b border-mc-border bg-mc-panel/30 px-3 flex items-center gap-0.5 overflow-x-auto scrollbar-none flex-shrink-0">
+      <div className="flex flex-shrink-0 items-center gap-1 border-b border-mc-border bg-mc-panel/30 md:px-3">
+        <ScrollableTabs label="Player lists" activeKey={activeSection}>
         {sections.map(({ key, label, count, icon: Icon, color }) => (
           <button
             key={key}
             onClick={() => setActiveSection(key)}
-            className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
+            aria-current={activeSection === key || undefined}
+            className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
               activeSection === key
                 ? 'border-mc-green text-mc-green bg-mc-green/5'
                 : 'border-transparent text-mc-muted hover:text-gray-300'
@@ -158,7 +161,8 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
             </span>
           </button>
         ))}
-        <button onClick={load} className="ml-auto btn-ghost p-1.5 mb-1 flex-shrink-0" title="Refresh">
+        </ScrollableTabs>
+        <button onClick={load} className="btn-ghost flex-shrink-0 p-1.5" title="Refresh">
           <RotateCw size={12} />
         </button>
       </div>
@@ -189,7 +193,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
             </div>
           ) : (
             <div className="card overflow-hidden">
-              <table className="w-full text-sm">
+              <table className="phone-rows w-full text-sm">
                 <thead className="text-xs text-mc-muted border-b border-mc-border bg-mc-panel/60">
                   <tr>
                     <th className="text-left px-4 py-2.5">Player</th>
@@ -253,7 +257,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
               </div>
             ) : (
               <div className="card overflow-hidden">
-                <table className="w-full text-sm">
+                <table className="phone-rows w-full text-sm">
                   <thead className="text-xs text-mc-muted border-b border-mc-border bg-mc-panel/60">
                     <tr>
                       <th className="text-left px-4 py-2.5">Player</th>
@@ -316,7 +320,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
               </div>
             ) : (
               <div className="card overflow-hidden">
-                <table className="w-full text-sm">
+                <table className="phone-rows w-full text-sm">
                   <thead className="text-xs text-mc-muted border-b border-mc-border bg-mc-panel/60">
                     <tr>
                       <th className="text-left px-4 py-2.5">Player</th>
@@ -355,7 +359,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
             </div>
           ) : (
             <div className="card overflow-hidden">
-              <table className="w-full text-sm">
+              <table className="phone-rows w-full text-sm">
                 <thead className="text-xs text-mc-muted border-b border-mc-border bg-mc-panel/60">
                   <tr>
                     <th className="text-left px-4 py-2.5">Player</th>
@@ -401,7 +405,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
             </div>
           ) : (
             <div className="card overflow-hidden">
-              <table className="w-full text-sm">
+              <table className="phone-rows w-full text-sm">
                 <thead className="text-xs text-mc-muted border-b border-mc-border bg-mc-panel/60">
                   <tr>
                     <th className="text-left px-4 py-2.5">Player</th>

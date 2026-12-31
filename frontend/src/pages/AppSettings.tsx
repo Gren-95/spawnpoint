@@ -136,7 +136,8 @@ export default function AppSettings() {
                   <button
                     type="button"
                     onClick={() => setShowKey(v => !v)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-mc-muted hover:text-gray-300 transition-colors"
+                    aria-label={showKey ? 'Hide key' : 'Show key'}
+                    className="absolute right-2.5 max-md:right-0 top-1/2 -translate-y-1/2 text-mc-muted hover:text-gray-300 transition-colors"
                   >
                     {showKey ? <EyeOff size={14} /> : <Eye size={14} />}
                   </button>

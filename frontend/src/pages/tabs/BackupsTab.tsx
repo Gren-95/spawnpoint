@@ -164,7 +164,7 @@ function SaveLocationsModal({ serverId, worldDirs, onClose }: {
             <h2 className="text-sm font-semibold text-gray-200">World Save Locations</h2>
             <p className="text-xs text-mc-muted mt-0.5">Detected by scanning for <code className="font-mono text-gray-400">region/</code> folders on disk.</p>
           </div>
-          <button onClick={onClose} className="ml-auto text-mc-muted hover:text-gray-300 transition-colors p-1">
+          <button onClick={onClose} aria-label="Close" className="ml-auto p-1 text-mc-muted transition-colors hover:text-gray-300 max-md:-my-4 max-md:-mr-4 max-md:p-4">
             <X size={15} />
           </button>
         </div>
@@ -553,7 +553,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
             <Archive size={13} className="text-mc-muted" />
             <span className="text-xs font-medium text-mc-muted">{backups.length} backup{backups.length !== 1 ? 's' : ''}</span>
           </div>
-          <table className="w-full text-sm">
+          <table className="phone-rows w-full text-sm">
             <thead className="text-xs text-mc-muted border-b border-mc-border bg-mc-panel/60">
               <tr>
                 <th className="text-left px-4 py-2.5">Label</th>
@@ -588,7 +588,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
                           <button onClick={() => restore(b)} className="text-xs text-yellow-400 hover:text-yellow-300 px-1.5 py-0.5 rounded border border-yellow-700/50 hover:bg-yellow-900/30 transition-colors whitespace-nowrap">
                             Restore?
                           </button>
-                          <button onClick={() => setConfirmRestoreId(null)} className="p-1 text-mc-muted hover:text-gray-300 transition-colors">
+                          <button aria-label="Cancel" onClick={() => setConfirmRestoreId(null)} className="p-1 text-mc-muted hover:text-gray-300 transition-colors">
                             <X size={11} />
                           </button>
                         </>
@@ -597,7 +597,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
                           <button onClick={() => remove(b.id)} className="text-xs text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded border border-red-700/50 hover:bg-red-900/30 transition-colors whitespace-nowrap">
                             Delete?
                           </button>
-                          <button onClick={() => setConfirmDeleteId(null)} className="p-1 text-mc-muted hover:text-gray-300 transition-colors">
+                          <button aria-label="Cancel" onClick={() => setConfirmDeleteId(null)} className="p-1 text-mc-muted hover:text-gray-300 transition-colors">
                             <X size={11} />
                           </button>
                         </>
@@ -606,7 +606,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
                           <a
                             href={`/api/servers/${serverId}/backups/${b.id}/download`}
                             download
-                            className="p-1.5 rounded hover:bg-mc-border text-mc-muted hover:text-gray-300 transition-colors"
+                            className="icon-link p-1.5 rounded hover:bg-mc-border text-mc-muted hover:text-gray-300 transition-colors"
                             title="Download"
                           >
                             <Download size={13} />

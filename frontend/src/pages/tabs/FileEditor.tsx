@@ -79,7 +79,7 @@ export default function FileEditor({
             <button onClick={close} className="text-xs text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded border border-red-700/50 hover:bg-red-900/30 transition-colors">
               Discard
             </button>
-            <button onClick={() => setConfirmClose(false)} className="text-mc-muted hover:text-gray-300 p-1 transition-colors">
+            <button aria-label="Cancel" onClick={() => setConfirmClose(false)} className="text-mc-muted hover:text-gray-300 p-1 transition-colors">
               <X size={11} />
             </button>
             <div className="flex-1" />

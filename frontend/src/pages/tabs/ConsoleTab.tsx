@@ -132,7 +132,7 @@ function CommandsModal({ onClose, onUse }: { onClose: () => void; onUse: (cmd: s
             <BookOpen size={15} className="text-mc-green" />
             <span className="font-semibold text-sm text-gray-100">Command Reference</span>
           </div>
-          <button onClick={onClose} className="text-mc-muted hover:text-gray-200 transition-colors">
+          <button onClick={onClose} aria-label="Close" className="-m-4 p-4 text-mc-muted hover:text-gray-200 transition-colors">
             <X size={15} />
           </button>
         </div>
@@ -150,7 +150,7 @@ function CommandsModal({ onClose, onUse }: { onClose: () => void; onUse: (cmd: s
               onKeyDown={e => e.key === 'Escape' && (search ? setSearch('') : onClose())}
               className="flex-1 bg-transparent text-xs text-gray-200 placeholder-mc-muted outline-none font-mono"
             />
-            {search && <button onClick={() => setSearch('')} className="text-mc-muted hover:text-gray-300 transition-colors"><X size={11} /></button>}
+            {search && <button aria-label="Clear search" onClick={() => setSearch('')} className="text-mc-muted hover:text-gray-300 transition-colors"><X size={11} /></button>}
           </div>
         </div>
 
@@ -353,7 +353,7 @@ export default function ConsoleTab({ serverId }: { serverId: string }) {
               {visibleLines.length}/{lines.length}
             </span>
           )}
-          <button onClick={() => { setSearchOpen(false); setSearch(''); }} className="text-mc-muted hover:text-gray-300 transition-colors">
+          <button aria-label="Close" onClick={() => { setSearchOpen(false); setSearch(''); }} className="text-mc-muted hover:text-gray-300 transition-colors">
             <X size={12} />
           </button>
         </div>
@@ -381,7 +381,7 @@ export default function ConsoleTab({ serverId }: { serverId: string }) {
       {cmdError && (
         <div className="border-t border-mc-border px-3 py-2 text-xs text-red-400 bg-red-900/20 flex items-center justify-between">
           <span>{cmdError}</span>
-          <button onClick={() => setCmdError('')} className="ml-2 text-red-400 hover:text-red-300 transition-colors"><X size={11} /></button>
+          <button aria-label="Close" onClick={() => setCmdError('')} className="ml-2 text-red-400 hover:text-red-300 transition-colors"><X size={11} /></button>
         </div>
       )}
 

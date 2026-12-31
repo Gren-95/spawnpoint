@@ -154,8 +154,8 @@ export function ModrinthPackForm({ defaults, onBack, onDone }: { defaults: NewSe
 
   if (step === 'configure' && selectedPack) {
     return (
-      <div className="p-6 max-w-2xl">
-        <button onClick={() => setStep('search')} className="flex items-center gap-1.5 text-sm text-mc-muted hover:text-gray-200 mb-6 transition-colors">
+      <div className="max-w-2xl p-4 md:p-6">
+        <button onClick={() => setStep('search')} className="flex items-center gap-1.5 text-sm text-mc-muted hover:text-gray-200 mb-2 md:mb-6 max-md:min-h-[44px] transition-colors">
           <ChevronLeft size={16} /> Back to search
         </button>
         <h1 className="text-2xl font-bold mb-1">Configure Server</h1>
@@ -207,7 +207,7 @@ export function ModrinthPackForm({ defaults, onBack, onDone }: { defaults: NewSe
             <input className="input" value={name} onChange={e => setName(e.target.value)} required />
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid gap-4 md:grid-cols-3">
             <div>
               <label className="label">Port</label>
               <NumberInput label="port" min={1} max={65535} value={port} onChange={port => setPort(port)} />
@@ -266,7 +266,7 @@ export function ModrinthPackForm({ defaults, onBack, onDone }: { defaults: NewSe
   }
 
   return (
-    <div className="p-6 max-w-2xl h-full flex flex-col">
+    <div className="max-w-2xl p-4 md:p-6 h-full flex flex-col">
       <BackButton onClick={onBack} />
       <h1 className="text-2xl font-bold mb-1">Browse Modrinth Modpacks</h1>
       <p className="text-mc-muted text-sm mb-4">Select a modpack to create a server. Server-compatible mods are downloaded automatically.</p>

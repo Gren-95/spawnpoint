@@ -11,6 +11,34 @@
   ::-webkit-scrollbar-thumb { @apply bg-mc-border rounded; }
 }
 
+/* Phones: room for a finger, and text large enough that iOS does not zoom in on a field. */
+@media (max-width: 767px) {
+  .btn, .input, .touch-rows a { min-height: 44px; }
+  .btn { min-width: 44px; justify-content: center; }
+  input, select, textarea { font-size: 16px !important; }
+}
+
+@layer base {
+  @media (max-width: 767px) {
+    button, .icon-link { min-width: 44px; min-height: 44px; }
+    /* Only an icon, or an icon followed by plain text. */
+    .icon-link, button:has(> svg:only-child) { display: inline-flex; align-items: center; justify-content: center; }
+    .touch-rows button { justify-content: flex-start; }
+  }
+}
+
+@layer components {
+  /* Table rows on phones: the first cell gets a line of its own and the rest goes below it. */
+  @media (max-width: 767px) {
+    .phone-rows thead { display: none; }
+    .phone-rows, .phone-rows tbody { display: block; }
+    .phone-rows tr { display: flex; flex-wrap: wrap; align-items: center; padding: 8px 12px; }
+    .phone-rows td { padding: 0; }
+    .phone-rows td:first-child { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
+    .phone-rows td:last-child { margin-left: auto; }
+  }
+}
+
 @layer utilities {
   .scrollbar-none {
     scrollbar-width: none;
