@@ -28,6 +28,7 @@ export const LOGIN_METHOD = OIDC_SETTINGS ? 'oidc' : DASHBOARD_USER && DASHBOARD
 // CORS_ORIGIN: comma-separated list of allowed origins, or * for all.
 // If unset, CORS is disabled (same-origin only, recommended for production).
 export const CORS_ORIGIN = process.env.CORS_ORIGIN ?? '';
+export const CORS_ORIGINS = CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean);
 
 export const APP_VERSION = process.env.BUILD_VERSION ?? '';
 

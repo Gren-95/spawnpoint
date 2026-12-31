@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Save, Check, Users, Globe, Swords, Cpu, Network, ShieldCheck, Image, Settings2 } from 'lucide-react';
 import { api } from '../../api/client';
+import { useUnsavedWarning } from '../../hooks/useUnsavedWarning';
 import { Select } from '../../components/ui/Select';
 import { Switch } from '../../components/ui/Switch';
 
@@ -199,6 +200,8 @@ export default function PropertiesTab({ serverId }: { serverId: string }) {
   const [props, setProps] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
+  useUnsavedWarning(isDirty);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
 
@@ -214,6 +217,7 @@ export default function PropertiesTab({ serverId }: { serverId: string }) {
     setError('');
     try {
       await api.put(`/servers/${serverId}/files/properties`, props);
+      setIsDirty(false);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (e: unknown) {
@@ -225,6 +229,7 @@ export default function PropertiesTab({ serverId }: { serverId: string }) {
 
   function onChange(key: string, v: string) {
     setProps(p => ({ ...p, [key]: v }));
+    setIsDirty(true);
   }
 
   if (loading) return <div className="p-6 text-mc-muted">Loading…</div>;

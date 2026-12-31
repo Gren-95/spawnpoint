@@ -92,6 +92,9 @@ export function makeDir(serverDir: string, relativePath: string): void {
   fs.mkdirSync(target, { recursive: true });
 }
 
+/** Minecraft writes "minecraft\\:normal", but reads it without the backslash too. Line breaks and \\u codes stay as they are. */
+const unescapeValue = (value: string) => value.replace(/\\(.)/g, (escaped, char: string) => (':=#!'.includes(char) ? char : escaped));
+
 export function parseProperties(content: string): Record<string, string> {
   const result: Record<string, string> = {};
   for (const line of content.split('\n')) {
@@ -99,7 +102,7 @@ export function parseProperties(content: string): Record<string, string> {
     if (!trimmed || trimmed.startsWith('#')) continue;
     const idx = trimmed.indexOf('=');
     if (idx === -1) continue;
-    result[trimmed.slice(0, idx)] = trimmed.slice(idx + 1);
+    result[trimmed.slice(0, idx)] = unescapeValue(trimmed.slice(idx + 1));
   }
   return result;
 }

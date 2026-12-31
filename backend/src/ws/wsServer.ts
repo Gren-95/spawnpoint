@@ -1,5 +1,7 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import http from 'http';
+import { CORS_ORIGINS } from '../config';
+import { isForeignRequest } from '../utils/isForeignRequest';
 import { WsInbound, WsOutbound } from '../types';
 import { getConsoleBuf, sendCommand } from '../services/DockerManager';
 import { getServer } from '../models/Server';
@@ -49,6 +51,12 @@ export function createWsServer(server: http.Server): WebSocketServer {
 
   server.on('upgrade', (req, socket, head) => {
     if (req.url !== '/ws') { socket.destroy(); return; }
+
+    if (isForeignRequest(req.headers, CORS_ORIGINS)) {
+      socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+      socket.destroy();
+      return;
+    }
 
     if (!isSignedIn(req)) {
       socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
