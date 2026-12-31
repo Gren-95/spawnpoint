@@ -2,17 +2,19 @@ import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import {
   Plus, MemoryStick, Users, Server, AlertTriangle, Search,
-  Play, Square, RotateCw, LayoutGrid, List, AlignJustify,
+  LayoutGrid, List, ListChecks, AlignJustify,
 } from 'lucide-react';
-import { api } from '../api/client';
 import { useServersStore } from '../stores/serversStore';
+import { countPlayers } from '../utils/bulkActions';
 import { DiskSpaceWarning } from '../components/DiskSpaceWarning';
+import { BulkActions } from './dashboard/BulkActions';
+import { ServerButton, type Selection } from './dashboard/ServerButton';
 import StatusBadge from '../components/StatusBadge';
 
 type Layout = 'grid' | 'list' | 'compact';
 
 function fmtDuration(ms: number): string {
-  const m = Math.floor(ms / 60000);
+  const m = Math.max(0, Math.floor(ms / 60000)); // The clock here only ticks twice a minute.
   const h = Math.floor(m / 60);
   const d = Math.floor(h / 24);
   if (d > 0) return `${d}d ${h % 24}h`;
@@ -50,7 +52,7 @@ export default function Dashboard() {
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [now, setNow] = useState(Date.now());
-  const [bulkLoading, setBulkLoading] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<string> | null>(null); // Null when not selecting.
   const [layout, setLayout] = useState<Layout>(() => {
     return (localStorage.getItem('dashboard_layout') as Layout) ?? 'grid';
   });
@@ -65,14 +67,8 @@ export default function Dashboard() {
     localStorage.setItem('dashboard_layout', l);
   }
 
-  async function bulkAction(action: 'start' | 'stop' | 'restart', targets: typeof servers) {
-    setBulkLoading(action);
-    await Promise.allSettled(targets.map((s) => api.post(`/servers/${s.id}/${action}`)));
-    setBulkLoading(null);
-  }
-
-  const running = servers.filter(s => s.runtime.status === 'running').length;
-  const stopped = servers.filter(s => s.runtime.status === 'stopped' || s.runtime.status === 'crashed');
+  const runningServers = servers.filter(s => s.runtime.status === 'running'); // Stopped ones still carry their last numbers.
+  const running = runningServers.length;
   const allTags = [...new Set(servers.flatMap(s => s.tags ?? []))].sort();
   const visibleServers = servers.filter(s => {
     const matchesTag = !activeTag || (s.tags ?? []).includes(activeTag);
@@ -92,8 +88,17 @@ export default function Dashboard() {
       .catch(() => {});
   }, []);
 
-  const totalPlayers = servers.reduce((acc, s) => acc + s.runtime.metrics.playersOnline, 0);
-  const totalRam = servers.reduce((acc, s) => acc + s.runtime.metrics.ramMb, 0);
+  const selection = selectedIds && {
+    ids: selectedIds,
+    toggle: (id: string) => setSelectedIds((ids) => {
+      const changed = new Set(ids);
+      if (!changed.delete(id)) changed.add(id);
+      return changed;
+    }),
+  };
+
+  const totalPlayers = countPlayers(runningServers);
+  const totalRam = runningServers.reduce((acc, s) => acc + s.runtime.metrics.ramMb, 0);
 
   return (
     <div className="p-4 md:p-6 space-y-5">
@@ -155,24 +160,15 @@ export default function Dashboard() {
               </div>
             </>
           )}
-          {stopped.length > 0 && (
-            <button className="btn-ghost text-xs" onClick={() => bulkAction('start', stopped)} disabled={!!bulkLoading}>
-              <Play size={12} /> Start all
+          {servers.length > 1 && (
+            <button type="button" className="btn-ghost text-xs" aria-pressed={selectedIds !== null} onClick={() => setSelectedIds(selectedIds ? null : new Set())}>
+              <ListChecks size={12} aria-hidden /> {selectedIds ? 'Done' : 'Select'}
             </button>
-          )}
-          {running > 0 && (
-            <>
-              <button className="btn-ghost text-xs" onClick={() => bulkAction('restart', servers.filter(s => s.runtime.status === 'running'))} disabled={!!bulkLoading}>
-                <RotateCw size={12} /> Restart all
-              </button>
-              <button className="btn-ghost text-xs" onClick={() => bulkAction('stop', servers.filter(s => s.runtime.status === 'running'))} disabled={!!bulkLoading}>
-                <Square size={12} /> Stop all
-              </button>
-            </>
           )}
           <button onClick={() => navigate('/servers/new')} className="btn-primary text-sm">
             <Plus size={14} /> Add Server
           </button>
+          <BulkActions servers={selectedIds ? visibleServers.filter(({ id }) => selectedIds.has(id)) : servers} isSelecting={selectedIds !== null} />
         </div>
       </div>
 
@@ -217,11 +213,11 @@ export default function Dashboard() {
       {servers.length === 0 ? (
         <EmptyState onAdd={() => navigate('/servers/new')} />
       ) : layout === 'grid' ? (
-        <GridLayout servers={visibleServers} now={now} onNavigate={(id) => navigate(`/servers/${id}`)} onAdd={() => navigate('/servers/new')} />
+        <GridLayout selection={selection} servers={visibleServers} now={now} onNavigate={(id) => navigate(`/servers/${id}`)} onAdd={() => navigate('/servers/new')} />
       ) : layout === 'list' ? (
-        <ListLayout servers={visibleServers} now={now} onNavigate={(id) => navigate(`/servers/${id}`)} />
+        <ListLayout selection={selection} servers={visibleServers} now={now} onNavigate={(id) => navigate(`/servers/${id}`)} />
       ) : (
-        <CompactLayout servers={visibleServers} now={now} onNavigate={(id) => navigate(`/servers/${id}`)} />
+        <CompactLayout selection={selection} servers={visibleServers} now={now} onNavigate={(id) => navigate(`/servers/${id}`)} />
       )}
     </div>
   );
@@ -231,7 +227,7 @@ export default function Dashboard() {
 
 type SV = ReturnType<typeof useServersStore.getState>['servers'][number];
 
-function GridLayout({ servers, now, onNavigate, onAdd }: { servers: SV[]; now: number; onNavigate: (id: string) => void; onAdd: () => void }) {
+function GridLayout({ servers, selection, now, onNavigate, onAdd }: { servers: SV[]; selection: Selection | null; now: number; onNavigate: (id: string) => void; onAdd: () => void }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
       {servers.map((sv) => {
@@ -240,9 +236,8 @@ function GridLayout({ servers, now, onNavigate, onAdd }: { servers: SV[]; now: n
         const cpuPct = isRunning ? sv.runtime.metrics.cpuPercent / 100 : null;
 
         return (
-          <button
-            key={sv.id}
-            onClick={() => onNavigate(sv.id)}
+          <ServerButton
+            key={sv.id} id={sv.id} name={sv.name} selection={selection} onOpen={onNavigate}
             className={`card text-left group hover:border-mc-green/50 transition-all duration-200 border-l-2 overflow-hidden ${STATUS_BORDER[sv.runtime.status] ?? 'border-l-mc-border'}`}
           >
             <div className="px-4 pt-4 pb-3 flex items-start justify-between gap-2">
@@ -287,7 +282,7 @@ function GridLayout({ servers, now, onNavigate, onAdd }: { servers: SV[]; now: n
                     </span>
                   : undefined} />
             </div>
-          </button>
+          </ServerButton>
         );
       })}
 
@@ -307,7 +302,7 @@ function GridLayout({ servers, now, onNavigate, onAdd }: { servers: SV[]; now: n
   );
 }
 
-function ListLayout({ servers, now, onNavigate }: { servers: SV[]; now: number; onNavigate: (id: string) => void }) {
+function ListLayout({ servers, selection, now, onNavigate }: { servers: SV[]; selection: Selection | null; now: number; onNavigate: (id: string) => void }) {
   return (
     <div className="card overflow-hidden p-0">
       {/* Table header */}
@@ -330,9 +325,8 @@ function ListLayout({ servers, now, onNavigate }: { servers: SV[]; now: number; 
         const cpuPct = isRunning ? sv.runtime.metrics.cpuPercent : 0;
 
         return (
-          <button
-            key={sv.id}
-            onClick={() => onNavigate(sv.id)}
+          <ServerButton
+            key={sv.id} id={sv.id} name={sv.name} selection={selection} onOpen={onNavigate}
             className={`w-full grid grid-cols-[1fr_auto_auto_auto_auto_auto] gap-4 items-center px-4 py-3 text-left border-l-2 transition-colors hover:bg-white/5 group ${
               i > 0 ? 'border-t border-mc-border/40' : ''
             } ${STATUS_ROW[sv.runtime.status] ?? 'border-l-transparent'}`}
@@ -386,23 +380,22 @@ function ListLayout({ servers, now, onNavigate }: { servers: SV[]; now: number; 
             <div className="w-20 flex justify-end">
               <StatusBadge status={sv.runtime.status} />
             </div>
-          </button>
+          </ServerButton>
         );
       })}
     </div>
   );
 }
 
-function CompactLayout({ servers, now, onNavigate }: { servers: SV[]; now: number; onNavigate: (id: string) => void }) {
+function CompactLayout({ servers, selection, now, onNavigate }: { servers: SV[]; selection: Selection | null; now: number; onNavigate: (id: string) => void }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5">
       {servers.map((sv) => {
         const isRunning = sv.runtime.status === 'running';
 
         return (
-          <button
-            key={sv.id}
-            onClick={() => onNavigate(sv.id)}
+          <ServerButton
+            key={sv.id} id={sv.id} name={sv.name} selection={selection} onOpen={onNavigate}
             className={`flex items-center gap-3 px-3 py-2.5 rounded-lg border border-mc-border border-l-2 hover:bg-white/5 hover:border-mc-green/30 transition-all group ${STATUS_ROW[sv.runtime.status] ?? 'border-l-transparent'}`}
           >
             <StatusBadge status={sv.runtime.status} dot />
@@ -436,7 +429,7 @@ function CompactLayout({ servers, now, onNavigate }: { servers: SV[]; now: numbe
                 </span>
               )}
             </div>
-          </button>
+          </ServerButton>
         );
       })}
     </div>
