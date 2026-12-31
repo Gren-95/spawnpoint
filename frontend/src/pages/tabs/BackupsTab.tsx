@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Archive, RotateCw, Trash2, Download, Plus, Globe, HardDrive, Package, Upload, Clock, Loader2, CheckCircle2, FolderOpen, Copy, Check, X } from 'lucide-react';
 import { api } from '../../api/client';
 import { useServersStore } from '../../stores/serversStore';
+import { DiskSpaceWarning } from '../../components/DiskSpaceWarning';
 import { Select } from '../../components/ui/Select';
 import { Switch } from '../../components/ui/Switch';
 import { fetchSettings, type BackupRules } from '../../api/settings';
@@ -390,6 +391,8 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
 
   return (
     <div className="p-4 space-y-4 overflow-y-auto h-full">
+      <DiskSpaceWarning />
+
       {/* In-progress banner */}
       {backingUp && (
         <div className="flex items-center gap-2.5 bg-mc-green/10 border border-mc-green/30 rounded-lg px-4 py-3 text-sm text-mc-green">

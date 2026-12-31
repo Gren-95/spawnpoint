@@ -64,7 +64,7 @@ test.each([
 
 test('should save a webhook without ever showing it again', async () => {
   const webhook = 'https://discord.com/api/webhooks/123/secret-token';
-  expect((await call('GET', '/settings')).data).toMatchObject({ discord_webhook_set: false, discord_events: { crash: true, backupFailed: true, install: true } });
+  expect((await call('GET', '/settings')).data).toMatchObject({ discord_webhook_set: false, discord_events: { crash: true, backupFailed: true, install: true, diskSpace: true } });
   expect((await call('PUT', '/settings/discord_webhook', { value: 'https://192.168.0.1/api/webhooks/1/a' })).status).toBe(400);
   expect((await call('PUT', '/settings/discord_webhook', { value: webhook })).status).toBe(200);
   const { data } = await call('GET', '/settings');
@@ -75,7 +75,7 @@ test('should save a webhook without ever showing it again', async () => {
 });
 
 test('should save which events to send', async () => {
-  const events = { crash: true, backupFailed: false, install: false };
+  const events = { crash: true, backupFailed: false, install: false, diskSpace: true };
   expect((await call('PUT', '/settings/discord_events', { value: events })).status).toBe(200);
   expect((await call('PUT', '/settings/discord_events', { value: { crash: 'yes' } })).status).toBe(400);
   expect((await call('GET', '/settings')).data.discord_events).toEqual(events);
@@ -105,4 +105,18 @@ test('should save backup rules and refuse impossible ones', async () => {
     expect((await call('PUT', '/settings/backup_rules', { value: { ...rules, ...wrong } })).status).toBe(400);
   }
   expect((await call('GET', '/settings')).data).toMatchObject({ backup_rules: rules, backup_total_bytes: 0 });
+});
+
+test('should send disk space messages when the saved events are from before they existed', async () => {
+  const db = new Database(path.join(dataDir, 'mc.db'));
+  db.run("UPDATE settings SET value = ? WHERE key = 'discord_events'", [JSON.stringify({ crash: false, backupFailed: false, install: false })]);
+  db.close();
+  expect((await call('GET', '/settings')).data.discord_events).toEqual({ crash: false, backupFailed: false, install: false, diskSpace: true });
+});
+
+test('should report the free disk space', async () => {
+  const { status, data } = await call('GET', '/disk-space');
+  expect(status).toBe(200);
+  expect(data.freeBytes).toBeGreaterThan(0);
+  expect(data.usedPercent).toBeWithin(0, 100.01);
 });

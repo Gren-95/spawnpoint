@@ -4,6 +4,7 @@ import {
   Plus, FolderPlus, RefreshCw, FilePen, FolderUp, ChevronDown, PackageOpen, Pencil,
 } from 'lucide-react';
 import { api, uploadFiles } from '../../api/client';
+import { DiskSpaceWarning } from '../../components/DiskSpaceWarning';
 
 const FileEditor = lazy(() => import('./FileEditor'));
 
@@ -301,6 +302,8 @@ export default function FilesTab({ serverId }: { serverId: string }) {
   // ── Directory browser ────────────────────────────────────────────────────
   return (
     <div className="flex flex-col h-full">
+      <DiskSpaceWarning className="m-3" />
+
       {/* Toolbar */}
       <div className="flex items-center gap-2 px-3 py-2 border-b border-mc-border bg-mc-panel flex-wrap gap-y-1">
         {/* Breadcrumbs */}

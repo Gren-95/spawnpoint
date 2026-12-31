@@ -24,6 +24,7 @@ export interface DiscordEvents {
   crash: boolean;
   backupFailed: boolean;
   install: boolean;
+  diskSpace: boolean;
 }
 
 export interface DashboardSettings {

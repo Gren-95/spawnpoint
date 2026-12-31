@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api/client';
 import { useServersStore } from '../stores/serversStore';
+import { DiskSpaceWarning } from '../components/DiskSpaceWarning';
 import StatusBadge from '../components/StatusBadge';
 
 type Layout = 'grid' | 'list' | 'compact';
@@ -102,6 +103,8 @@ export default function Dashboard() {
           Docker daemon is unreachable. Check that <code className="font-mono text-xs bg-red-900/30 px-1 rounded">/var/run/docker.sock</code> is mounted.
         </div>
       )}
+
+      <DiskSpaceWarning />
 
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">

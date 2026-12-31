@@ -10,6 +10,7 @@ import { init as initMessageScheduler } from './services/MessageScheduler';
 import { startServerScheduler } from './services/ServerScheduler';
 import { handleCrash } from './services/crashRecovery';
 import { startBackupScheduler } from './services/BackupScheduler';
+import { startDiskSpaceMonitor } from './services/diskSpace';
 import { broadcastToServer, createWsServer } from './ws/wsServer';
 import { errorHandler } from './middleware/errorHandler';
 import { authMiddleware } from './middleware/auth';
@@ -30,6 +31,7 @@ import curseforgeServerRouter, { globalRouter as curseforgeGlobalRouter } from '
 import imageProxyRouter from './routes/imageProxy';
 import modpackUpdateRouter from './routes/modpackUpdate';
 import jobsRouter from './routes/jobs';
+import diskSpaceRouter from './routes/diskSpace';
 import settingsRouter from './routes/settings';
 import { resetStaleJobs } from './models/Job';
 
@@ -88,6 +90,7 @@ async function main(): Promise<void> {
   app.use('/api/servers/:id/modpack', modpackUpdateRouter);
   app.use('/api/jobs', jobsRouter);
   app.use('/api/settings', settingsRouter);
+  app.use('/api/disk-space', diskSpaceRouter);
 
   // Serve frontend (no auth — the SPA handles the login UI)
   if (fs.existsSync(PUBLIC_DIR)) {
@@ -107,6 +110,7 @@ async function main(): Promise<void> {
   initMessageScheduler(sendCommand, isPaused);
   startServerScheduler();
   startBackupScheduler();
+  startDiskSpaceMonitor();
 
   const dockerAvailable = await checkDockerAvailable();
   if (!dockerAvailable) {

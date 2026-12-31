@@ -10,6 +10,7 @@ const EVENTS: { key: keyof DiscordEvents; label: string }[] = [
   { key: 'crash', label: 'A server crashes' },
   { key: 'backupFailed', label: 'An automatic backup fails' },
   { key: 'install', label: 'A modpack install or update finishes or fails' },
+  { key: 'diskSpace', label: 'The disk is 85% or 95% full' },
 ];
 
 interface Result {
