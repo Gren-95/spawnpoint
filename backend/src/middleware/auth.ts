@@ -1,9 +1,9 @@
+import type { IncomingMessage } from 'http';
 import { Request, Response, NextFunction } from 'express';
-import { DASHBOARD_USER, DASHBOARD_PASSWORD } from '../config';
-import { activeSessions } from '../services/sessionStore';
+import { LOGIN_METHOD } from '../config';
+import { hasSession } from '../services/sessionStore';
 
 export const SESSION_COOKIE = 'sp_session';
-export const COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 export function parseCookies(header: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -12,19 +12,24 @@ export function parseCookies(header: string): Record<string, string> {
     if (eq === -1) continue;
     const key = part.slice(0, eq).trim();
     const val = part.slice(eq + 1).trim();
-    if (key) out[key] = decodeURIComponent(val);
+    if (!key) continue;
+    try {
+      out[key] = decodeURIComponent(val);
+    } catch { /* Not a cookie Spawnpoint set, and one bad value must not fail the request. */ }
   }
   return out;
 }
 
-export function authMiddleware(req: Request, res: Response, next: NextFunction): void {
-  if (!DASHBOARD_USER || !DASHBOARD_PASSWORD) {
-    next();
-    return;
-  }
+export function readSessionToken({ headers }: IncomingMessage): string | undefined {
+  return parseCookies(headers.cookie ?? '')[SESSION_COOKIE];
+}
 
-  const token = parseCookies(req.headers.cookie ?? '')[SESSION_COOKIE];
-  if (!token || !activeSessions.has(token)) {
+export function isSignedIn(req: IncomingMessage): boolean {
+  return !LOGIN_METHOD || hasSession(readSessionToken(req));
+}
+
+export function authMiddleware(req: Request, res: Response, next: NextFunction): void {
+  if (!isSignedIn(req)) {
     res.status(401).json({ success: false, error: { message: 'Authentication required' } });
     return;
   }

@@ -1,12 +1,13 @@
 import { useState, FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import OidcSignIn from '../components/OidcSignIn';
 
-export default function Login() {
+export type LoginMethod = 'password' | 'oidc';
+
+export default function Login({ method }: { method: LoginMethod }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -40,7 +41,7 @@ export default function Login() {
           <span className="text-2xl font-bold text-mc-green tracking-tight">Spawnpoint</span>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-mc-panel border border-mc-border rounded-lg p-6 space-y-4">
+        {method === 'oidc' ? <OidcSignIn /> : <form onSubmit={handleSubmit} className="bg-mc-panel border border-mc-border rounded-lg p-6 space-y-4">
           <div className="space-y-1">
             <label htmlFor="username" className="block text-xs text-mc-muted uppercase tracking-wider">
               Username
@@ -83,7 +84,7 @@ export default function Login() {
           >
             {loading ? 'Signing in…' : 'Sign in'}
           </button>
-        </form>
+        </form>}
       </div>
     </div>
   );

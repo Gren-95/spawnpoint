@@ -1,7 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useEffect, useState, lazy, Suspense } from 'react';
 import Layout from './components/layout/Layout';
-import Login from './pages/Login';
+import Login, { type LoginMethod } from './pages/Login';
 import JobsPanel from './components/JobsPanel';
 
 const Dashboard    = lazy(() => import('./pages/Dashboard'));
@@ -24,6 +24,7 @@ export default function App() {
   const servers = useServersStore((s) => s.servers);
   const setJobs = useJobStore((s) => s.setJobs);
   const [auth, setAuth] = useState<AuthState>('loading');
+  const [loginMethod, setLoginMethod] = useState<LoginMethod>('password');
 
   useEffect(() => {
     fetch('/api/auth/check')
@@ -32,6 +33,7 @@ export default function App() {
         if (!json.data.required || json.data.authenticated) {
           setAuth('authenticated');
         } else {
+          setLoginMethod(json.data.method);
           setAuth('unauthenticated');
         }
       })
@@ -73,7 +75,7 @@ export default function App() {
   if (auth === 'unauthenticated') {
     return (
       <Routes>
-        <Route path="/login" element={<Login />} />
+        <Route path="/login" element={<Login method={loginMethod} />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     );

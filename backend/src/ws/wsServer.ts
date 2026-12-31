@@ -3,9 +3,7 @@ import http from 'http';
 import { WsInbound, WsOutbound } from '../types';
 import { getConsoleBuf, sendCommand } from '../services/DockerManager';
 import { getServer } from '../models/Server';
-import { DASHBOARD_USER, DASHBOARD_PASSWORD } from '../config';
-import { activeSessions } from '../services/sessionStore';
-import { parseCookies, SESSION_COOKIE } from '../middleware/auth';
+import { isSignedIn } from '../middleware/auth';
 
 const consoleSubs = new Map<string, Set<WebSocket>>();
 const metricsSubs = new Map<string, Set<WebSocket>>();
@@ -55,13 +53,10 @@ export function createWsServer(server: http.Server): WebSocketServer {
   server.on('upgrade', (req, socket, head) => {
     if (req.url !== '/ws') { socket.destroy(); return; }
 
-    if (DASHBOARD_USER && DASHBOARD_PASSWORD) {
-      const token = parseCookies(req.headers.cookie ?? '')[SESSION_COOKIE];
-      if (!token || !activeSessions.has(token)) {
-        socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
-        socket.destroy();
-        return;
-      }
+    if (!isSignedIn(req)) {
+      socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
+      socket.destroy();
+      return;
     }
 
     wss.handleUpgrade(req, socket, head, (ws) => {

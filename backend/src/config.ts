@@ -1,5 +1,6 @@
 import path from 'path';
 import fs from 'fs';
+import { parseOidcSettings } from './utils/parseOidcSettings';
 
 // import.meta.dir is /app/src in Docker — one level up is /app
 const APP_ROOT = path.resolve(import.meta.dir, '..');
@@ -67,6 +68,11 @@ export const HOST_DATA_DIR = resolveHostDataDir();
 
 export const DASHBOARD_USER = process.env.DASHBOARD_USER ?? '';
 export const DASHBOARD_PASSWORD = process.env.DASHBOARD_PASSWORD ?? '';
+
+export const OIDC_SETTINGS = parseOidcSettings(process.env);
+
+/** How people sign in. Undefined leaves the dashboard open. OIDC replaces the password login. */
+export const LOGIN_METHOD = OIDC_SETTINGS ? 'oidc' : DASHBOARD_USER && DASHBOARD_PASSWORD ? 'password' : undefined;
 
 // CORS_ORIGIN: comma-separated list of allowed origins, or * for all.
 // If unset, CORS is disabled (same-origin only — recommended for production).

@@ -99,7 +99,26 @@ Change its settings in `server.toml`, in the Files tab.
 | `HOST_DATA_DIR` | `./data` | Absolute path on the host for server data storage |
 | `DASHBOARD_USER` | — | Username for dashboard access (unset = no auth) |
 | `DASHBOARD_PASSWORD` | — | Password for dashboard access (unset = no auth) |
+| `PUBLIC_URL` | — | Address you open Spawnpoint at. Needed for single sign-on |
+| `OIDC_ISSUER` | — | Address of your OpenID Connect provider |
+| `OIDC_CLIENT_ID` | — | Client ID from the provider |
+| `OIDC_CLIENT_SECRET` | — | Client secret from the provider |
+| `OIDC_ALLOWED_EMAILS` | — | Emails that may sign in, comma-separated |
+| `OIDC_ALLOWED_GROUPS` | — | Groups that may sign in, comma-separated |
 | `CORS_ORIGIN` | — | Allowed CORS origin(s), comma-separated, or `*`. Unset = same-origin only |
+
+## Single sign-on
+
+Spawnpoint can sign people in through any OpenID Connect provider, such as Authentik, Authelia, Keycloak or Google. This replaces the username and password.
+
+1. Create a confidential client at your provider with the callback address `https://your-spawnpoint-address/api/auth/oidc/callback`.
+2. Set `PUBLIC_URL`, `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` in `.env`.
+3. Set `OIDC_ALLOWED_EMAILS`, `OIDC_ALLOWED_GROUPS` or both. A match in either is enough. Everyone who gets in can control Docker on the host, so keep the lists short.
+4. Restart Spawnpoint. It stops with a message in the log if a setting is missing.
+
+An email only counts if the provider marks it as verified. If yours does not send `email_verified`, use a group instead. Groups are read from the `groups` claim.
+
+A sign-in lasts 7 days. Removing someone at the provider does not end a sign-in they already have, so restart Spawnpoint to sign everyone out at once. If the provider is down and you need to get in, remove the `OIDC_` lines from `.env` and restart.
 
 ## Development
 
