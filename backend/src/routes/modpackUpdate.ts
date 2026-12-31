@@ -3,6 +3,7 @@ import { getServer } from '../models/Server';
 import { cfEnabled, cfGet } from '../services/CurseForgeClient';
 import { assertNotBusy } from '../utils/serverLock';
 import { enqueueUpdateModpack } from '../services/JobRunner';
+import { getModpackChangelog } from '../services/modpackChangelog';
 import { ApiError } from '../errors';
 
 const router = Router({ mergeParams: true });
@@ -68,6 +69,14 @@ router.get('/versions', async (req: Request, res: Response, next: NextFunction) 
         },
       });
     }
+  } catch (err) { next(err); }
+});
+
+router.get('/versions/:versionId/changelog', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const server = getServer(req.params.id);
+    if (!server) return next(new ApiError('Server not found', 404));
+    res.json({ success: true, data: await getModpackChangelog(server, req.params.versionId) });
   } catch (err) { next(err); }
 });
 

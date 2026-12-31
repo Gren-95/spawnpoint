@@ -6,6 +6,7 @@ import { useServersStore, type Server } from '../../stores/serversStore';
 import { useJobStore, type JobRecord } from '../../stores/jobStore';
 import { JAVA_VERSIONS } from '../forms/shared';
 import { parseDbTime } from '../../utils/parseDbTime';
+import { ModpackChangelog } from './ModpackChangelog';
 import { DeleteServer } from './DeleteServer';
 import { JvmFlagGuide } from '../forms/JvmFlagGuide';
 import { NumberInput } from '../../components/ui/NumberInput';
@@ -102,6 +103,7 @@ function ModpackVersions({ server }: { server: Server }) {
   const [fetchError, setFetchError] = useState('');
   const [updateJobId, setUpdateJobId] = useState<string | null>(null);
   const [updateError, setUpdateError] = useState('');
+  const [shownVersionId, setShownVersionId] = useState<string | null>(null);
 
   const updateJob: JobRecord | null = updateJobId ? (jobs.find(j => j.id === updateJobId) ?? null) : null;
   const updating = updateJob ? (updateJob.status === 'running' || updateJob.status === 'queued') : false;
@@ -195,12 +197,13 @@ function ModpackVersions({ server }: { server: Server }) {
       {fetchError && <div className="bg-red-900/20 border border-red-800/50 text-red-400 rounded-md px-3 py-2 text-xs">{fetchError}</div>}
 
       {open && data && data.versions.length > 0 && (
-        <div className="overflow-y-auto max-h-56 rounded-md border border-mc-border bg-mc-dark divide-y divide-mc-border/60">
+        <div className="overflow-y-auto max-h-96 rounded-md border border-mc-border bg-mc-dark divide-y divide-mc-border/60">
           {data.versions.map((v, idx) => {
             const currentIdx = data.versions.findIndex(x => x.isCurrent);
             const isNewer = currentIdx === -1 || idx < currentIdx;
             return (
-              <div key={v.id} className={`flex items-center gap-3 px-3 py-2 text-xs transition-colors ${v.isCurrent ? 'bg-green-950/30' : 'hover:bg-mc-panel/40'}`}>
+              <div key={v.id} className={`text-xs transition-colors ${v.isCurrent ? 'bg-green-950/30' : 'hover:bg-mc-panel/40'}`}>
+              <div className="flex items-center gap-3 px-3 py-2">
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-gray-200 truncate">{v.name}</span>
@@ -209,11 +212,16 @@ function ModpackVersions({ server }: { server: Server }) {
                   </div>
                   <div className="text-mc-muted">{fmtRelDate(v.datePublished)}</div>
                 </div>
+                <button type="button" className="btn-ghost flex-shrink-0 px-2.5 py-1 text-xs" aria-expanded={shownVersionId === v.id} aria-label={`Changes in ${v.name}`} onClick={() => setShownVersionId(shownVersionId === v.id ? null : v.id)}>
+                  Changes {shownVersionId === v.id ? <ChevronUp size={12} aria-hidden /> : <ChevronDown size={12} aria-hidden />}
+                </button>
                 {!v.isCurrent && (
                   v.downloadAvailable
                     ? <button type="button" className={`btn-ghost text-xs px-2.5 py-1 flex-shrink-0 ${isNewer ? 'text-mc-green hover:bg-mc-green/10' : 'hover:bg-white/5'}`} onClick={() => applyUpdate(v.id)} disabled={updating}>{isNewer ? 'Update' : 'Downgrade'}</button>
                     : <span className="text-mc-muted text-xs flex-shrink-0 italic">unavailable</span>
                 )}
+              </div>
+              {shownVersionId === v.id && <div className="px-3 pb-3"><ModpackChangelog serverId={server.id} versionId={v.id} /></div>}
               </div>
             );
           })}
