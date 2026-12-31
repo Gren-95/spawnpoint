@@ -90,11 +90,11 @@ export function cfFingerprint(buf: Buffer): number {
 }
 
 // CurseForge loader type IDs
-export const LOADER_TYPE: Record<string, number> = {
-  forge:    1,
-  fabric:   4,
-  quilt:    5,
-  neoforge: 6,
+export const LOADER_TYPES: Record<string, number[]> = {
+  forge:    [1],
+  fabric:   [4],
+  quilt:    [5, 4], // Best match first. Quilt runs most Fabric mods.
+  neoforge: [6],
 };
 
 export const GAME_ID = 432; // Minecraft

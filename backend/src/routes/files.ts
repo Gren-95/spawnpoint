@@ -174,11 +174,14 @@ router.post('/unzip', async (req: Request, res: Response, next: NextFunction) =>
   } catch (err) { next(err); }
 });
 
+const RCON_PASSWORD = 'rcon.password';
+
 // server.properties helpers
 router.get('/properties', (req: Request, res: Response, next: NextFunction) => {
   try {
     const content = readFile(serverDir(req.params.id), 'server.properties');
-    res.json({ success: true, data: parseProperties(content) });
+    const { [RCON_PASSWORD]: _, ...props } = parseProperties(content);
+    res.json({ success: true, data: props });
   } catch {
     res.json({ success: true, data: {} });
   }
@@ -186,7 +189,10 @@ router.get('/properties', (req: Request, res: Response, next: NextFunction) => {
 
 router.put('/properties', (req: Request, res: Response, next: NextFunction) => {
   try {
-    const props = req.body as Record<string, string>;
+    const { [RCON_PASSWORD]: _, ...props } = req.body as Record<string, string>;
+    // The page doesn't get to see it, so it can't send it back.
+    const { [RCON_PASSWORD]: password } = parseProperties(readFile(serverDir(req.params.id), 'server.properties'));
+    if (password !== undefined) props[RCON_PASSWORD] = password;
     writeFile(serverDir(req.params.id), 'server.properties', stringifyProperties(props));
     res.json({ success: true });
   } catch (err) { next(err); }
