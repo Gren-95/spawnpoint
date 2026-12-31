@@ -51,4 +51,4 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ secrets.DOCKERHUB_USERNAME }}/spawnpoint
-          short-description: Run Minecraft servers from your browser, with mods, backups and a live console
+          short-description: Modded Minecraft servers without the hassle. Self-hosted, with backups and a live console.

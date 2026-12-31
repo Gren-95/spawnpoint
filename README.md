@@ -2,7 +2,9 @@
 
 [![Docker Hub](https://img.shields.io/docker/v/fossfrog/spawnpoint?label=Docker%20Hub&logo=docker)](https://hub.docker.com/r/fossfrog/spawnpoint)
 
-A web dashboard for running Minecraft servers at home. Each server gets its own Docker container.
+**Modded Minecraft servers without the hassle.**
+
+Spawnpoint is a web dashboard for running Minecraft servers at home. Each server gets its own Docker container.
 
 ![The dashboard](https://raw.githubusercontent.com/Gren-95/spawnpoint/main/screenshots/dashboard.png)
 
