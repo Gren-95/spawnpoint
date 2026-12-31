@@ -3,9 +3,10 @@ import path from 'path';
 import { SERVERS_DIR } from '../config';
 import { SERVER_MOD_PICKS } from './serverModPicks';
 import { ApiError } from '../errors';
-import type { ServerConfig } from '../types';
+import type { ExtraPort, ServerConfig } from '../types';
 import { getModsDir } from '../utils/getModsDir';
 import { SERVER_LOADER_MAP } from '../utils/modrinthLoaders';
+import { isSamePort } from '../utils/serverPorts';
 import { readPluginJava } from '../utils/readPluginJava';
 import { getMatchingVersions, getProjects, MODRINTH_HEADERS, type ModrinthVersion } from './ModrinthClient';
 
@@ -17,6 +18,12 @@ interface ReadyFile {
   version: ModrinthVersion;
   name: string;
   content: Buffer;
+}
+
+interface InstallResult {
+  alsoInstalled: string[]; // Names of the other projects that had to be installed with it.
+  needsPort?: ExtraPort; // Not open yet. Only the owner decides to open it.
+  note?: string;
 }
 
 const nameOf = async (projectId: string) => (await getProjects([projectId]))[0]?.title ?? projectId;
@@ -39,7 +46,7 @@ async function downloadRunnable(projectId: string, versions: ModrinthVersion[], 
     if (java === null || java <= parseInt(javaVersion, 10)) return file;
     neededJava = Math.min(neededJava, java);
   }
-  throw new ApiError(`${await nameOf(projectId)} needs Java ${neededJava}, and this server uses Java ${parseInt(javaVersion, 10)}. You can change it in the server's settings. Nothing was installed.`, 409);
+  throw new ApiError(`${await nameOf(projectId)} needs Java ${neededJava}, and this server uses Java ${parseInt(javaVersion, 10)}. Change it in Settings.`, 409);
 }
 
 /** Downloads the project first, then everything it cannot run without that is not installed yet. */
@@ -69,8 +76,7 @@ export async function collectFiles(projectId: string, server: ServerConfig, inst
   return files;
 }
 
-/** Returns the names of the other projects that had to be installed with it. */
-export async function installModrinthProject(projectId: string, server: ServerConfig, installedIds: Set<string>): Promise<string[]> {
+export async function installModrinthProject(projectId: string, server: ServerConfig, installedIds: Set<string>): Promise<InstallResult> {
   if (!SERVER_LOADER_MAP[server.type]) throw new ApiError('This server type cannot run mods or plugins', 400);
   const files = await collectFiles(projectId, server, installedIds); // Nothing is written until all of them have arrived.
   const modsDir = getModsDir(path.join(SERVERS_DIR, server.id), server.type);
@@ -78,5 +84,8 @@ export async function installModrinthProject(projectId: string, server: ServerCo
   for (const { name, content } of files) fs.writeFileSync(path.join(modsDir, name), content);
 
   const extraIds = files.slice(1).map(({ version }) => version.project_id);
-  return extraIds.length > 0 ? (await getProjects(extraIds)).map(({ title }) => title) : [];
+  const alsoInstalled = extraIds.length > 0 ? (await getProjects(extraIds)).map(({ title }) => title) : [];
+  const { port, note } = SERVER_MOD_PICKS.find((pick) => pick.projectId === projectId) ?? {};
+  const needsPort = port && !server.extraPorts.some((open) => isSamePort(open, port)) ? port : undefined;
+  return { alsoInstalled, needsPort, note };
 }

@@ -26,7 +26,7 @@ export function analyzeCrash(consoleBuf: string[], serverDir: string): CrashIssu
 
       issues.push({
         type: 'client_only_mod',
-        message: `"${displayName}" is a client-only mod and cannot run on a dedicated server.`,
+        message: `"${displayName}" is a client-only mod.`,
         modId,
         modFile,
         fixable: !!modFile,
@@ -39,7 +39,7 @@ export function analyzeCrash(consoleBuf: string[], serverDir: string): CrashIssu
   if (javaMatch) {
     issues.push({
       type: 'java_version',
-      message: `Java version mismatch: requires ${javaMatch[1]}+, but ${javaMatch[2]} is available. Update the Java version in server settings.`,
+      message: `Needs Java ${javaMatch[1]} or newer, not ${javaMatch[2]}. Change it in Settings.`,
       fixable: false,
     });
   }
@@ -54,7 +54,7 @@ export function analyzeCrash(consoleBuf: string[], serverDir: string): CrashIssu
     const current  = parseInt(b) - 44;
     issues.push({
       type: 'java_version',
-      message: `Java version too old: Minecraft requires Java ${required}, but the server is running Java ${current}. Update the Java version in server settings.`,
+      message: `Needs Java ${required}, not ${current}. Change it in Settings.`,
       fixable: false,
     });
   }
@@ -63,7 +63,7 @@ export function analyzeCrash(consoleBuf: string[], serverDir: string): CrashIssu
   if (/OutOfMemoryError/i.test(buf)) {
     issues.push({
       type: 'out_of_memory',
-      message: 'Server ran out of memory. Increase the RAM allocation in server settings.',
+      message: 'Out of memory. Give it more in Settings.',
       fixable: false,
     });
   }
@@ -71,7 +71,7 @@ export function analyzeCrash(consoleBuf: string[], serverDir: string): CrashIssu
   if (issues.length === 0) {
     issues.push({
       type: 'unknown',
-      message: 'Server crashed unexpectedly. Check the console output for details.',
+      message: 'Unknown crash. Check the console.',
       fixable: false,
     });
   }

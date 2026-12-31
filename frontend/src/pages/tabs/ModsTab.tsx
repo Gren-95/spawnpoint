@@ -2,9 +2,10 @@ import { useState, useEffect, useRef } from 'react';
 import { Package, Upload, Trash2, X, Search, Download, ExternalLink, Loader2, Lock, AlertTriangle, RefreshCw, Sparkles } from 'lucide-react';
 import { api, uploadFiles } from '../../api/client';
 import { ScrollableTabs } from '../../components/ScrollableTabs';
+import { OpenPort } from './mods/OpenPort';
 import { ModResults } from './mods/ModResults';
 import { SuggestedMods } from './mods/SuggestedMods';
-import { useServersStore } from '../../stores/serversStore';
+import { useServersStore, type ExtraPort } from '../../stores/serversStore';
 import { getModBrowserNotice } from '../../utils/getModBrowserNotice';
 
 interface Entry { name: string; path: string; size: number; mtime: string; }
@@ -137,6 +138,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
   const [mrLoading, setMrLoading] = useState(false);
   const [mrError, setMrError] = useState('');
   const [installNote, setInstallNote] = useState('');
+  const [neededPort, setNeededPort] = useState<ExtraPort>();
   const [installing, setInstalling] = useState<string | null>(null);
   const [installedMrIds, setInstalledMrIds] = useState<Set<string>>(new Set());
   const [mrIdsLoaded, setMrIdsLoaded] = useState(false);
@@ -254,9 +256,11 @@ export default function ModsTab({ serverId }: { serverId: string }) {
     setInstalling(project_id);
     setMrError('');
     setInstallNote('');
+    setNeededPort(undefined);
     try {
-      const { alsoInstalled } = await api.post<{ alsoInstalled: string[] }>(`/servers/${serverId}/modrinth/projects/${project_id}/install`);
-      setInstallNote(`${title} is installed${alsoInstalled.length > 0 ? `, along with ${alsoInstalled.join(' and ')}, which it needs` : ''}. Restart the server to use it.`);
+      const { alsoInstalled, needsPort, note } = await api.post<{ alsoInstalled: string[]; needsPort?: ExtraPort; note?: string }>(`/servers/${serverId}/modrinth/projects/${project_id}/install`);
+      setInstallNote(`${title} is installed${alsoInstalled.length > 0 ? `, along with ${alsoInstalled.join(' and ')}, which it needs` : ''}. Restart the server to use it.${note ? ` ${note}` : ''}`);
+      setNeededPort(needsPort);
       setInstalledMrIds((prev) => new Set(prev).add(project_id));
       loadInstalled();
       loadInstalledMrIds();
@@ -270,6 +274,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
     setView(next);
     setMrError('');
     setInstallNote('');
+    setNeededPort(undefined);
     if (next === 'modrinth' && !mrResults.length) searchModrinth('', 0);
     if (mrIdsLoaded) return;
     setMrIdsLoaded(true);
@@ -299,7 +304,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
       const files = await api.get<CfFile[]>(`/servers/${serverId}/curseforge/versions/${hit.id}`);
       if (!files.length) throw new Error('No compatible version found');
       const latest = files[0];
-      if (!latest.downloadUrl) throw new Error('Author has disabled third-party downloads for this mod. Visit CurseForge to download manually.');
+      if (!latest.downloadUrl) throw new Error('The author blocks direct downloads. Get it from CurseForge.');
       await api.post(`/servers/${serverId}/curseforge/install`, { fileUrl: latest.downloadUrl, fileName: latest.fileName });
       setInstalledCfIds((prev) => new Set(prev).add(hit.id));
       loadInstalled();
@@ -448,7 +453,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                     <span className="text-sm font-medium text-orange-300">
                       {needsDownload.length} mod{needsDownload.length !== 1 ? 's' : ''} require manual download
                     </span>
-                    <span className="text-xs text-orange-400/70 ml-1">— distribution disabled by author</span>
+                    <span className="text-xs text-orange-400/70 ml-1">Author blocks downloads</span>
                     <div className="ml-auto flex items-center gap-2">
                       <button
                         onClick={() => needsDownload.filter((m) => !autoInstalling.get(m.projectId)).forEach((mod) => autoInstall(mod))}
@@ -481,7 +486,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                               <span className="text-xs text-mc-green font-mono">Installed</span>
                             ) : status === 'notfound' ? (
                               <>
-                                <span className="text-xs text-mc-muted font-mono">Not on Modrinth —</span>
+                                <span className="text-xs text-mc-muted font-mono">Not on Modrinth:</span>
                                 <a
                                   href={`https://www.curseforge.com/minecraft/mc-mods/${mod.slug}/files/${mod.fileId}`}
                                   target="_blank"
@@ -537,7 +542,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                         <div className={`border-2 border-dashed rounded-lg px-4 py-3 flex flex-col items-center gap-2 transition-colors ${dropActive ? 'border-orange-400/60 bg-orange-500/10' : 'border-orange-700/40'}`}>
                           <div className="flex items-center gap-2 text-xs text-orange-300/80">
                             <Upload size={13} />
-                            <span>Drop downloaded .jar / .zip files here</span>
+                            <span>Drop .jar or .zip files here</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <button
@@ -586,7 +591,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
               <div className="flex flex-col items-center justify-center py-16 text-center">
                 <Package size={36} className="text-mc-muted opacity-30 mb-3" />
                 <p className="text-sm text-mc-muted">No mods or plugins installed</p>
-                <p className="text-xs text-mc-muted/60 mt-1">Upload .jar files or browse Modrinth to install</p>
+                <p className="text-xs text-mc-muted/60 mt-1">Upload a .jar or see Suggested</p>
               </div>
             ) : filteredMods.length === 0 ? (
               <div className="card p-6 text-center text-mc-muted text-sm">No mods match your filter</div>
@@ -658,6 +663,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
         {installNote && (view === 'suggested' || view === 'modrinth') && (
           <p role="status" className="rounded-lg border border-mc-green/30 bg-mc-green/10 px-3 py-2 text-sm text-gray-200">{installNote}</p>
         )}
+        {neededPort && (view === 'suggested' || view === 'modrinth') && <OpenPort key={neededPort.port} serverId={serverId} needed={neededPort} />}
 
         {view === 'suggested' && !notice && (
           <>
@@ -678,7 +684,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
               </button>
             </form>
             <div className="text-xs text-yellow-400/70 bg-yellow-900/15 border border-yellow-800/30 rounded-lg px-3 py-2">
-              Most mods also need to be installed on each player's client. Server-side only mods (e.g. performance, anti-cheat) are the exception.
+              Players need most mods too, except server-only ones.
             </div>
             {mrError && <div className="bg-red-900/30 border border-red-700/50 text-red-400 rounded-lg px-3 py-2 text-sm">{mrError}</div>}
             <ModResults
@@ -718,7 +724,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
               </button>
             </form>
             <div className="text-xs text-yellow-400/70 bg-yellow-900/15 border border-yellow-800/30 rounded-lg px-3 py-2">
-              Most mods also need to be installed on each player's client. Server-side only mods (e.g. performance, anti-cheat) are the exception.
+              Players need most mods too, except server-only ones.
             </div>
             {cfError && <div className="bg-red-900/30 border border-red-700/50 text-red-400 rounded-lg px-3 py-2 text-sm">{cfError}</div>}
             <ModResults

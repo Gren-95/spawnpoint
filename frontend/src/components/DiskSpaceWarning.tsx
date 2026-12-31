@@ -32,7 +32,7 @@ export function DiskSpaceWarning({ className = '' }: { className?: string }) {
       <p>
         <span className="font-semibold">{isCritical ? 'The disk is almost full.' : 'The disk is filling up.'}</span>{' '}
         {(disk.freeBytes / BYTES_PER_GB).toFixed(1)} GB is left ({Math.floor(disk.usedPercent)}% used).{' '}
-        {isCritical ? 'Servers may soon fail to save their worlds. Free up space now' : 'Free up space'}, for example by deleting old backups.
+        {isCritical ? 'Worlds may soon fail to save. ' : ''}Delete old backups to free up space.
       </p>
     </div>
   );

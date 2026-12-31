@@ -303,7 +303,7 @@ export default function ScheduleTab({ serverId }: { serverId: string }) {
       {timeZone && (
         <p className={`text-xs ${isSameTime(timeZone, getBrowserTimeZone()) ? 'text-gray-400' : 'text-yellow-400'}`}>
           Times are in {formatTimeZone(timeZone)}.
-          {!isSameTime(timeZone, getBrowserTimeZone()) && ' That is not the time on this device.'}{' '}
+          {!isSameTime(timeZone, getBrowserTimeZone()) && ' Your device uses another time zone.'}{' '}
           <Link to="/settings" className="underline hover:text-white">Change time zone</Link>
         </p>
       )}
@@ -313,7 +313,7 @@ export default function ScheduleTab({ serverId }: { serverId: string }) {
           <CalendarX size={36} className="text-mc-muted opacity-20" />
           <div>
             <p className="text-sm text-mc-muted">No schedules yet</p>
-            <p className="text-xs text-mc-muted/50 mt-1">Automatically start, stop, or restart this server on a weekly schedule.</p>
+            <p className="text-xs text-mc-muted/50 mt-1">Start, stop or restart this server every week.</p>
           </div>
         </div>
       )}

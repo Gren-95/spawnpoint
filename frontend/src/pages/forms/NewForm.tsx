@@ -71,7 +71,7 @@ export function NewForm({ defaults, onBack, onDone }: { defaults: NewServerDefau
 
         {isHorizon && (
           <p className="text-xs text-gray-400">
-            Needs game files from your own copy of Minecraft: run <code>node scripts/horizon-prepare.mjs</code> once.
+            Run <code>node scripts/horizon-prepare.mjs</code> once first.
           </p>
         )}
 

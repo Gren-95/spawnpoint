@@ -27,12 +27,18 @@ export interface ServerRuntime {
   backingUp?: boolean;
 }
 
+export interface ExtraPort {
+  port: number;
+  protocol: 'tcp' | 'udp';
+}
+
 export interface Server {
   id: string;
   name: string;
   type: string;
   mcVersion: string;
   port: number;
+  extraPorts: ExtraPort[];
   memoryMb: number;
   jvmFlags: string;
   javaVersion: string;

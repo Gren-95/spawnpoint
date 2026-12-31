@@ -72,8 +72,7 @@ export default function ImportBackup({ defaults }: { defaults: NewServerDefaults
       </div>
 
       <p className="text-mc-muted text-sm mb-6">
-        Import a <strong className="text-gray-300">.tar.gz</strong> full backup exported from Spawnpoint to create a new server with all its files restored.
-        Server type and Minecraft version are auto-detected from the backup contents.
+        Upload a full backup (<strong className="text-gray-300">.tar.gz</strong>) to create a new server from it.
       </p>
 
       <form onSubmit={submit} className="space-y-5">
@@ -93,7 +92,7 @@ export default function ImportBackup({ defaults }: { defaults: NewServerDefaults
           ) : (
             <div>
               <div className="text-gray-300">Click to select a .tar.gz backup</div>
-              <div className="text-xs text-mc-muted mt-1">Full backups only — world-save backups cannot create a new server</div>
+              <div className="text-xs text-mc-muted mt-1">Full backups only, not world backups</div>
             </div>
           )}
         </div>

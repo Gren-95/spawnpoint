@@ -179,7 +179,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
         {!isRunning && (
           <div className="bg-yellow-900/20 border border-yellow-700/40 text-yellow-400/80 rounded-lg px-3 py-2 text-xs flex items-center gap-2">
             <AlertTriangle size={12} className="flex-shrink-0" />
-            Server is offline — player actions require the server to be running.
+            Start the server to manage players.
           </div>
         )}
 

@@ -8,6 +8,7 @@ import { JAVA_VERSIONS } from '../forms/shared';
 import { parseDbTime } from '../../utils/parseDbTime';
 import { ModpackChangelog } from './ModpackChangelog';
 import { DeleteServer } from './DeleteServer';
+import { ExtraPorts } from './ExtraPorts';
 import { JvmFlagGuide } from '../forms/JvmFlagGuide';
 import { NumberInput } from '../../components/ui/NumberInput';
 import { Select } from '../../components/ui/Select';
@@ -242,6 +243,7 @@ export default function SettingsTab({ server }: { server: Server }) {
   const [form, setForm] = useState({
     name: server.name,
     port: server.port,
+    extraPorts: server.extraPorts,
     memoryMb: server.memoryMb,
     jvmFlags: server.jvmFlags,
     javaVersion: server.javaVersion ?? '21',
@@ -317,15 +319,19 @@ export default function SettingsTab({ server }: { server: Server }) {
           {/* ── General ──────────────────────────────────────── */}
           <SectionHeader label="General" />
 
-          <SettingRow label="Name" hint="Displayed in the dashboard and header.">
+          <SettingRow label="Name" hint="Shown on the dashboard.">
             <input className="input w-full" value={form.name} onChange={e => set('name', e.target.value)} required />
           </SettingRow>
 
-          <SettingRow label="Port" hint="TCP port the server listens on. Requires restart.">
+          <SettingRow label="Port" hint="Requires restart.">
             <NumberInput label="port" min={1} max={65535} value={form.port} onChange={port => set('port', port)} />
           </SettingRow>
 
-          <SettingRow label="Tags" hint="Filter servers on the dashboard. Enter or comma to add.">
+          <SettingRow label="Extra ports" hint="For web maps, voice chat and similar mods. Open to your whole network. Requires restart.">
+            <ExtraPorts ports={form.extraPorts} onChange={ports => set('extraPorts', ports)} />
+          </SettingRow>
+
+          <SettingRow label="Tags" hint="For filtering on the dashboard.">
             <div className="space-y-2">
               {form.tags.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
@@ -360,8 +366,8 @@ export default function SettingsTab({ server }: { server: Server }) {
           <SectionHeader label="Performance" />
 
           <SettingRow label="Memory" hint={isHorizon
-            ? 'Most memory the server may use, in MB. Requires restart.'
-            : 'Maximum heap size in MB. The server starts smaller and grows as needed. Requires restart. 4096+ MB recommended for modpacks.'}>
+            ? 'The most it may use. Requires restart.'
+            : 'The most it may use. Modpacks need 4096 or more. Requires restart.'}>
             <div className="flex items-center gap-2">
               <NumberInput label="memory" min={512} step={512} value={form.memoryMb} onChange={memory => set('memoryMb', memory)} />
               <span className="text-xs text-mc-muted flex-shrink-0">MB</span>
@@ -381,20 +387,20 @@ export default function SettingsTab({ server }: { server: Server }) {
             </div>
           </SettingRow>
 
-          <SettingRow label="JVM Flags" hint="Advanced garbage collection and memory tuning flags.">
+          <SettingRow label="JVM Flags" hint="Requires restart.">
             <input className="input w-full font-mono text-xs" aria-label="JVM flags" value={form.jvmFlags} onChange={e => set('jvmFlags', e.target.value)} />
           </SettingRow>
           <JvmFlagGuide flags={form.jvmFlags} javaVersion={form.javaVersion} onChange={flags => set('jvmFlags', flags)} />
           </>}
 
-          <SettingRow label="Pause when empty" hint="Uses almost no CPU while nobody is online. Farms and machines stop until someone joins. Requires restart.">
+          <SettingRow label="Pause when empty" hint="Saves CPU. Farms stop until someone joins. Requires restart.">
             <div className="flex items-center gap-3 text-sm text-gray-300">
               <Switch label="Pause when empty" checked={form.pauseWhenEmpty} onChange={checked => set('pauseWhenEmpty', checked)} />
               Pause after 5 minutes
             </div>
           </SettingRow>
 
-          <SettingRow label="Restart after a crash" hint="Starts the server again 10 seconds after it crashes. Gives up after 3 crashes in a row.">
+          <SettingRow label="Restart after a crash" hint="Gives up after 3 crashes in a row.">
             <Switch label="Restart after a crash" checked={form.restartOnCrash} onChange={checked => set('restartOnCrash', checked)} />
           </SettingRow>
 

@@ -11,12 +11,18 @@ export type ServerStatus = 'stopped' | 'starting' | 'running' | 'stopping' | 'cr
 export const JAVA_VERSIONS = ['8', '11', '17', '21', '21-graal', '25'] as const;
 export type JavaVersion = typeof JAVA_VERSIONS[number];
 
+export interface ExtraPort {
+  port: number;
+  protocol: 'tcp' | 'udp';
+}
+
 export interface ServerConfig {
   id: string;
   name: string;
   type: ServerType;
   mcVersion: string;
   port: number;
+  extraPorts: ExtraPort[];
   jvmFlags: string;
   memoryMb: number;
   javaVersion: string;

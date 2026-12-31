@@ -147,11 +147,11 @@ function SaveLocationsModal({ serverId, worldDirs, onClose }: {
   const isSplitDims = standardFound.includes(`${levelName}_nether`) || standardFound.includes(`${levelName}_the_end`);
 
   function dimNote(dir: string): string {
-    if (dir.endsWith('_nether')) return 'Nether dimension — managed separately by Spigot/Paper.';
-    if (dir.endsWith('_the_end')) return 'The End dimension — managed separately by Spigot/Paper.';
+    if (dir.endsWith('_nether')) return 'The Nether.';
+    if (dir.endsWith('_the_end')) return 'The End.';
     if (!isSplitDims && modDirs.length === 0)
-      return 'Overworld chunks, player data, level.dat. Nether lives at DIM-1/ and The End at DIM1/ inside this folder.';
-    return 'Overworld chunks, player data, level.dat.';
+      return 'Overworld and player data. The Nether is in DIM-1/ and The End in DIM1/.';
+    return 'Overworld and player data.';
   }
 
   return (
@@ -204,7 +204,7 @@ function SaveLocationsModal({ serverId, worldDirs, onClose }: {
                         <span className="ml-auto text-xs text-yellow-500/70">mod dimension</span>
                       </div>
                       <div className="px-3 py-2.5 space-y-2">
-                        <p className="text-xs text-mc-muted">Custom dimension added by a mod. Contains its own chunk data.</p>
+                        <p className="text-xs text-mc-muted">Added by a mod.</p>
                         <PathRow label="Host path" path={`${hostDir}/${dir}`} />
                       </div>
                     </div>
@@ -215,16 +215,16 @@ function SaveLocationsModal({ serverId, worldDirs, onClose }: {
               {/* Note about world backup vs full backup */}
               <div className="bg-mc-dark border border-mc-border/50 rounded-lg px-3 py-2.5 text-xs text-mc-muted space-y-1.5">
                 <p className="text-gray-300 font-medium">World backup vs Full backup</p>
-                <p>A <span className="text-gray-300">World backup</span> captures all the folders listed above. A <span className="text-gray-300">Full backup</span> captures the entire server directory — use it if a mod stores save data outside these folders (e.g. in <code className="font-mono text-gray-400">config/</code> or a custom top-level folder without a <code className="font-mono text-gray-400">region/</code> subfolder).</p>
+                <p><span className="text-gray-300">World</span> saves the folders above. <span className="text-gray-300">Full</span> saves everything, including mod data kept elsewhere.</p>
               </div>
             </>
           ) : (
             <div className="py-6 text-center space-y-2">
               <Globe size={28} className="text-mc-muted opacity-30 mx-auto" />
               <p className="text-sm text-mc-muted">No world folders found yet.</p>
-              <p className="text-xs text-mc-muted/60">Start the server at least once to generate world data.</p>
+              <p className="text-xs text-mc-muted/60">Start the server once to create the world.</p>
               <div className="mt-4 border border-mc-border rounded-lg px-3 py-2.5 text-left">
-                <p className="text-xs text-mc-muted mb-2">Once generated, the world will appear at:</p>
+                <p className="text-xs text-mc-muted mb-2">It will appear at:</p>
                 <PathRow label="Expected location" path={`${hostDir}/world`} />
               </div>
             </div>

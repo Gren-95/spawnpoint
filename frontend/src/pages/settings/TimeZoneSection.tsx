@@ -27,7 +27,7 @@ export function TimeZoneSection({ initialTimeZone }: { initialTimeZone: string }
   }
 
   return (
-    <SettingsSection title="Time zone" icon={Clock} description="Schedules, backup hours and backup names follow this clock.">
+    <SettingsSection title="Time zone" icon={Clock} description="Used for schedules and backups.">
       <Select label="Time zone" value={timeZone} options={ZONE_OPTIONS} onChange={save} disabled={state === 'saving'} />
       <div className="flex flex-wrap items-center gap-3 text-xs text-gray-400">
         <span>It is {timeThere} there now.</span>

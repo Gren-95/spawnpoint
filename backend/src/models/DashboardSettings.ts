@@ -2,6 +2,7 @@ import { DEFAULT_JVM_FLAGS } from '../config';
 import { JAVA_VERSIONS, type JavaVersion } from '../types';
 import { getSetting, setSetting } from './Setting';
 import { listServers } from './Server';
+import { getOpenPorts } from '../utils/serverPorts';
 
 export interface ServerDefaults {
   memoryMb: number;
@@ -73,7 +74,7 @@ export function getDefaultFlags(javaVersion: string): string {
 }
 
 export function getNextFreePort(): number {
-  const taken = new Set(listServers().map(({ port }) => port));
+  const taken = new Set(listServers().flatMap(getOpenPorts).filter(({ protocol }) => protocol === 'tcp').map(({ port }) => port));
   let port = FIRST_PORT;
   while (taken.has(port)) port++;
   return port;

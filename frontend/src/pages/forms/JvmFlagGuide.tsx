@@ -27,8 +27,7 @@ export function JvmFlagGuide({ flags, javaVersion, onChange }: JvmFlagGuideProps
         </summary>
         <div className="space-y-3 border-t border-mc-border px-3 py-3">
           <p className="leading-relaxed text-gray-300">
-            <strong className="text-white">TL;DR:</strong> leave the defaults alone unless the server stutters. Flags tell Java how to
-            manage memory. They cannot fix a slow mod, and a misspelled flag stops the server from starting. If that happens, undo your last change.
+            <strong className="text-white">TL;DR:</strong> keep the defaults unless the server stutters. A misspelled flag stops it from starting.
           </p>
           <ul className="divide-y divide-mc-border/50">
             {JVM_FLAGS.map((flag) => {
@@ -51,8 +50,7 @@ export function JvmFlagGuide({ flags, javaVersion, onChange }: JvmFlagGuideProps
             })}
           </ul>
           <p className="leading-relaxed text-gray-400">
-            Set memory with the Memory field, not with -Xmx. Spawnpoint already adds its own G1 tuning, so you do not need to
-            paste a long list from a guide. Flags you type yourself win over those. Changes apply the next time the server starts.
+            Spawnpoint already tunes G1, so you do not need long lists from guides. Requires restart.
           </p>
         </div>
       </details>

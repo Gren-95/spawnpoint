@@ -1,8 +1,9 @@
-import { getServer, listServers } from '../models/Server';
+import { getServer } from '../models/Server';
 import type { CrashIssue, ServerConfig } from '../types';
 import { createCrashCounter, MAX_CRASHES_IN_A_ROW } from '../utils/createCrashCounter';
 import { DISCORD_COLORS } from './discord';
 import { getServerRuntime, startServer } from './DockerManager';
+import { assertNoRunningConflict } from './portUse';
 import { notify } from './notify';
 
 const RESTART_DELAY_SECONDS = 10;
@@ -36,15 +37,13 @@ async function restart(serverId: string): Promise<void> {
   // Someone may have started, deleted or switched it off while it waited.
   if (!server?.restartOnCrash || getServerRuntime(serverId).status !== 'crashed') return;
   try {
-    const blocker = listServers().find(({ id, port }) => id !== serverId && port === server.port
-      && ['running', 'starting'].includes(getServerRuntime(id).status));
-    if (blocker) throw new Error(`Port ${server.port} is already in use by "${blocker.name}"`);
+    assertNoRunningConflict(server);
     await startServer(server);
   } catch (err) {
     console.error(`[crash] Could not restart ${JSON.stringify(server.name)}:`, err);
     void notify('crash', {
       title: `${server.name} could not be restarted`, color: DISCORD_COLORS.bad,
-      description: 'It stays off until you start it. The Spawnpoint log has the details.',
+      description: 'It stays off until you start it. See the Spawnpoint log.',
     });
   }
 }

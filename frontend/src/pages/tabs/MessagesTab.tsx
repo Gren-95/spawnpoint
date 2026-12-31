@@ -228,7 +228,7 @@ export default function MessagesTab({ serverId }: { serverId: string }) {
             )}
           </div>
           <p className="text-xs text-mc-muted leading-relaxed">
-            Sent privately to a player when they join via <code className="font-mono bg-mc-dark px-1 py-0.5 rounded text-gray-300">/tell</code>. Supports multiple lines.
+            Sent privately to players when they join.
           </p>
         </div>
         <div className="p-4 space-y-2">
@@ -253,7 +253,7 @@ export default function MessagesTab({ serverId }: { serverId: string }) {
             )}
           </div>
           <p className="text-xs text-mc-muted leading-relaxed">
-            Broadcast to all players on a repeating interval via <code className="font-mono bg-mc-dark px-1 py-0.5 rounded text-gray-300">/say</code>. Timers start when the server starts.
+            Sent to everyone at a set interval.
           </p>
         </div>
         <div className="p-4 space-y-2">

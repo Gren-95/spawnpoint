@@ -37,7 +37,7 @@ export function BackupRulesSection({ initialRules, totalBytes }: { initialRules:
   return (
     <SettingsSection
       title="Automatic backups" icon={Archive}
-      description={`These rules cover the automatic backups of all servers. A server is skipped when nothing changed since its last one. All backups together use ${(totalBytes / BYTES_PER_GB).toFixed(1)} GB now.`}
+      description={`For all servers. Unchanged servers are skipped. Backups use ${(totalBytes / BYTES_PER_GB).toFixed(1)} GB now.`}
     >
       <form onSubmit={save} className="space-y-4">
         <div className="space-y-3">
@@ -54,7 +54,7 @@ export function BackupRulesSection({ initialRules, totalBytes }: { initialRules:
               </div>
               {isWindowEmpty
                 ? <p role="alert" className="text-xs text-red-400">Pick two different times.</p>
-                : <p className="text-xs text-gray-400">If Spawnpoint is off during these hours, the backup waits for the next night.</p>}
+                : <p className="text-xs text-gray-400">Missed backups wait for the next night.</p>}
             </>
           )}
         </div>
@@ -70,8 +70,7 @@ export function BackupRulesSection({ initialRules, totalBytes }: { initialRules:
                 GB
               </div>
               <p className="text-xs text-gray-400">
-                After each automatic backup, the oldest automatic ones are deleted until everything fits. Backups you made yourself and
-                the newest one of each server are never deleted, so the total can still go over.
+                Deletes the oldest automatic backups. Keeps your own backups and each server's newest one, so the total can go over.
               </p>
             </>
           )}

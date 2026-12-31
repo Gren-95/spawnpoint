@@ -128,7 +128,7 @@ export function CurseForgePackForm({ defaults, onBack, onDone }: { defaults: New
     const file = files.find(f => f.id === selectedFileId);
     if (!file) return;
     if (!file.downloadUrl) {
-      setInstallError('This modpack file is not available for direct download. Please download it manually from CurseForge and use the .zip import option.');
+      setInstallError('This modpack cannot be downloaded directly. Get it from CurseForge and import the .zip.');
       return;
     }
 
@@ -257,7 +257,7 @@ export function CurseForgePackForm({ defaults, onBack, onDone }: { defaults: New
     <div className="max-w-2xl p-4 md:p-6 h-full flex flex-col">
       <BackButton onClick={onBack} />
       <h1 className="text-2xl font-bold mb-1">Browse CurseForge Modpacks</h1>
-      <p className="text-mc-muted text-sm mb-4">ATM, FTB, RLCraft, Vault Hunters, SkyFactory and more. Server-side mods are downloaded automatically.</p>
+      <p className="text-mc-muted text-sm mb-4">Creates a server with the modpack's mods.</p>
 
       <form onSubmit={(e) => { e.preventDefault(); search(query, 0); }} className="flex gap-2 mb-4">
         <div className="relative flex-1">

@@ -80,7 +80,7 @@ export default function CreateServer() {
               <span className="font-bold text-base text-gray-100 group-hover:text-mc-green transition-colors duration-200">New Server</span>
               <span className="text-xs text-mc-green border border-mc-green/30 rounded px-1.5 py-px font-mono leading-none">recommended</span>
             </div>
-            <div className="text-sm text-gray-400">Start from scratch and choose the type, version and memory.</div>
+            <div className="text-sm text-gray-400">Choose the type, version and memory.</div>
           </div>
           <ChevronRight size={18} className="text-mc-muted group-hover:text-mc-green group-hover:translate-x-0.5 transition-all duration-200 flex-shrink-0" />
         </div>
@@ -93,10 +93,10 @@ export default function CreateServer() {
           <div className="flex-1 h-px bg-mc-border" />
         </div>
         <div className="grid gap-2 md:grid-cols-2 md:gap-3">
-          <SourceCard title="Modrinth" description="Browse thousands of modpacks. No file needed." Icon={Search} tone="emerald" onClick={() => setMode('modrinth-pack')} />
+          <SourceCard title="Modrinth" description="Browse modpacks." Icon={Search} tone="emerald" onClick={() => setMode('modrinth-pack')} />
           <SourceCard
             title="CurseForge" tone="orange" Icon={cfEnabled ? Search : Lock} isLocked={!cfEnabled} onClick={() => setMode('cf-pack')}
-            description={cfEnabled ? 'ATM, FTB, RLCraft and thousands more.' : 'Add an API key in Settings to unlock.'}
+            description={cfEnabled ? 'ATM, FTB, RLCraft and more.' : 'Needs an API key. Add it in Settings.'}
           />
         </div>
       </div>
@@ -108,10 +108,10 @@ export default function CreateServer() {
           <div className="flex-1 h-px bg-mc-border" />
         </div>
         <div className="grid gap-2 md:grid-cols-2 md:gap-3">
-          <SourceCard title="Prism Launcher" description="Upload a Prism export (.zip). Finds the version and mods for you." Icon={Upload} tone="blue" onClick={() => setMode('prism')} />
-          <SourceCard title=".mrpack file" description="Upload a Modrinth modpack file." Icon={Package} tone="blue" onClick={() => setMode('mrpack')} />
+          <SourceCard title="Prism Launcher" description="Upload a Prism export (.zip)." Icon={Upload} tone="blue" onClick={() => setMode('prism')} />
+          <SourceCard title=".mrpack file" description="Upload a modpack file." Icon={Package} tone="blue" onClick={() => setMode('mrpack')} />
           <div className="md:col-span-2">
-            <SourceCard title="Restore from backup" description="Turn a full backup (.tar.gz) into a new server." Icon={Archive} tone="slate" isWide onClick={() => setMode('backup')} />
+            <SourceCard title="Restore from backup" description="Upload a full backup (.tar.gz)." Icon={Archive} tone="slate" isWide onClick={() => setMode('backup')} />
           </div>
         </div>
       </div>

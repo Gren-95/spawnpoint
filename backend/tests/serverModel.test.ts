@@ -16,13 +16,13 @@ test('should upgrade an existing database, store launch settings and remove back
   try {
     initDb();
     const existing = getServer('old')!;
-    expect(existing).toMatchObject({ loaderVersion: null, pauseWhenEmpty: true, restartOnCrash: false });
+    expect(existing).toMatchObject({ loaderVersion: null, pauseWhenEmpty: true, restartOnCrash: false, extraPorts: [] });
 
     createServer({ ...existing, id: 'copy', loaderVersion: '47.2.0', pauseWhenEmpty: false });
     expect(getServer('copy')).toMatchObject({ loaderVersion: '47.2.0', pauseWhenEmpty: false });
 
-    updateServer('copy', { loaderVersion: null, pauseWhenEmpty: true });
-    expect(getServer('copy')).toMatchObject({ loaderVersion: null, pauseWhenEmpty: true });
+    updateServer('copy', { loaderVersion: null, pauseWhenEmpty: true, extraPorts: [{ port: 24454, protocol: 'udp' }] });
+    expect(getServer('copy')).toMatchObject({ loaderVersion: null, pauseWhenEmpty: true, extraPorts: [{ port: 24454, protocol: 'udp' }] });
 
     const { createBackup, listBackups } = await import('../src/models/Backup');
     const { removeBackup } = await import('../src/services/removeBackup');

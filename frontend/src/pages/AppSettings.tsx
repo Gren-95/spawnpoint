@@ -64,7 +64,7 @@ export default function AppSettings() {
 
       <div className="max-w-2xl mx-auto px-6 py-8 space-y-6">
 
-        {hasFailed && <p role="alert" className="text-sm text-red-400">Could not load the settings. Reload the page to try again.</p>}
+        {hasFailed && <p role="alert" className="text-sm text-red-400">Could not load the settings. Reload the page.</p>}
         {data && <ServerDefaultsSection initialDefaults={data.server_defaults} />}
         {data && <TimeZoneSection initialTimeZone={data.time_zone} />}
 
@@ -86,8 +86,7 @@ export default function AppSettings() {
 
           <div className="bg-mc-panel border border-mc-border rounded-lg p-4 space-y-4">
             <p className="text-xs text-mc-muted leading-relaxed">
-              An API key unlocks the CurseForge mod browser and modpack installer.
-              Get a free key at{' '}
+              Needed for CurseForge mods and modpacks. Get a free key at{' '}
               <a
                 href="https://console.curseforge.com/"
                 target="_blank"

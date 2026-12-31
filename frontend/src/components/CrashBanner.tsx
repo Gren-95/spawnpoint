@@ -45,7 +45,7 @@ export default function CrashBanner({ serverId, issues, onFixed }: Props) {
       >
         <AlertTriangle size={16} className="text-red-400 flex-shrink-0" />
         <span className="font-medium text-red-300 text-sm flex-1">
-          Crash detected — {issues.length} issue{issues.length !== 1 ? 's' : ''} found
+          Crash: {issues.length} issue{issues.length !== 1 ? 's' : ''} found
         </span>
         {expanded ? <ChevronUp size={14} className="text-mc-muted" /> : <ChevronDown size={14} className="text-mc-muted" />}
       </button>

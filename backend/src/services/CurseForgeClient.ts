@@ -21,7 +21,7 @@ export async function checkCfKey(key: string): Promise<void> {
   } catch {
     throw new ApiError('Could not reach CurseForge to check the key. Try again in a moment.', 502);
   }
-  if (status === 401 || status === 403) throw new ApiError('CurseForge does not accept this key. Copy the whole API key, it starts with $2a$10$.', 400);
+  if (status === 401 || status === 403) throw new ApiError('CurseForge does not accept this key. It should start with $2a$10$.', 400);
   if (status >= 400) throw new ApiError(`CurseForge could not check the key (${status}). Try again in a moment.`, 502);
 }
 

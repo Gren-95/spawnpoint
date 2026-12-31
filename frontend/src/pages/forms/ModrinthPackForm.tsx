@@ -269,7 +269,7 @@ export function ModrinthPackForm({ defaults, onBack, onDone }: { defaults: NewSe
     <div className="max-w-2xl p-4 md:p-6 h-full flex flex-col">
       <BackButton onClick={onBack} />
       <h1 className="text-2xl font-bold mb-1">Browse Modrinth Modpacks</h1>
-      <p className="text-mc-muted text-sm mb-4">Select a modpack to create a server. Server-compatible mods are downloaded automatically.</p>
+      <p className="text-mc-muted text-sm mb-4">Creates a server with the modpack's mods.</p>
 
       <form onSubmit={(e) => { e.preventDefault(); search(query, 0); }} className="flex gap-2 mb-4">
         <div className="relative flex-1">

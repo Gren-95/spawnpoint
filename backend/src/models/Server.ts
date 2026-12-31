@@ -1,5 +1,5 @@
 import { getDb } from '../db/database';
-import { ServerConfig } from '../types';
+import { ExtraPort, ServerConfig } from '../types';
 
 interface ServerRow {
   id: string;
@@ -24,6 +24,7 @@ interface ServerRow {
   loader_version: string | null;
   pause_when_empty: number;
   restart_on_crash: number;
+  extra_ports: string;
   created_at: string;
   updated_at: string;
 }
@@ -35,6 +36,7 @@ function rowToConfig(row: ServerRow): ServerConfig {
     type: row.type as ServerConfig['type'],
     mcVersion: row.mc_version,
     port: row.port,
+    extraPorts: JSON.parse(row.extra_ports),
     jvmFlags: row.jvm_flags,
     memoryMb: row.memory_mb,
     javaVersion: row.java_version ?? '21',
@@ -66,13 +68,14 @@ export function getServer(id: string): ServerConfig | undefined {
   return row ? rowToConfig(row) : undefined;
 }
 
-export function createServer(config: Omit<ServerConfig, 'createdAt' | 'updatedAt' | 'tags' | 'backupLastAt'> & {
+export function createServer(config: Omit<ServerConfig, 'createdAt' | 'updatedAt' | 'tags' | 'extraPorts' | 'backupLastAt'> & {
+  extraPorts?: ExtraPort[];
   tags?: string[];
   backupLastAt?: string | null;
 }): ServerConfig {
   getDb().query(`
-    INSERT INTO servers (id, name, type, mc_version, port, jvm_flags, memory_mb, java_version, rcon_password, host_directory, modpack_source, modpack_project_id, modpack_version_id, modpack_slug, loader_version, pause_when_empty, restart_on_crash, backup_enabled, backup_interval_hours, backup_retain_count)
-    VALUES ($id, $name, $type, $mcVersion, $port, $jvmFlags, $memoryMb, $javaVersion, $rconPassword, $hostDirectory, $modpackSource, $modpackProjectId, $modpackVersionId, $modpackSlug, $loaderVersion, $pauseWhenEmpty, $restartOnCrash, $backupEnabled, $backupIntervalHours, $backupRetainCount)
+    INSERT INTO servers (id, name, type, mc_version, port, jvm_flags, memory_mb, java_version, rcon_password, host_directory, modpack_source, modpack_project_id, modpack_version_id, modpack_slug, loader_version, pause_when_empty, restart_on_crash, backup_enabled, backup_interval_hours, backup_retain_count, extra_ports)
+    VALUES ($id, $name, $type, $mcVersion, $port, $jvmFlags, $memoryMb, $javaVersion, $rconPassword, $hostDirectory, $modpackSource, $modpackProjectId, $modpackVersionId, $modpackSlug, $loaderVersion, $pauseWhenEmpty, $restartOnCrash, $backupEnabled, $backupIntervalHours, $backupRetainCount, $extraPorts)
   `).run({
     $id: config.id,
     $name: config.name,
@@ -94,12 +97,13 @@ export function createServer(config: Omit<ServerConfig, 'createdAt' | 'updatedAt
     $backupEnabled: config.backupEnabled ? 1 : 0,
     $backupIntervalHours: config.backupIntervalHours,
     $backupRetainCount: config.backupRetainCount,
+    $extraPorts: JSON.stringify(config.extraPorts ?? []),
   });
   return getServer(config.id)!;
 }
 
 type ServerPatch = Partial<Pick<ServerConfig,
-  'name' | 'jvmFlags' | 'memoryMb' | 'port' | 'javaVersion' | 'tags' |
+  'name' | 'jvmFlags' | 'memoryMb' | 'port' | 'extraPorts' | 'javaVersion' | 'tags' |
   'backupEnabled' | 'backupIntervalHours' | 'backupRetainCount' | 'backupLastAt' |
   'rconPassword' |
   'modpackSource' | 'modpackProjectId' | 'modpackVersionId' | 'modpackSlug' |
@@ -114,6 +118,7 @@ export function updateServer(id: string, patch: ServerPatch): ServerConfig | und
   if (patch.jvmFlags !== undefined) { fields.push('jvm_flags = $jvmFlags'); params.$jvmFlags = patch.jvmFlags; }
   if (patch.memoryMb !== undefined) { fields.push('memory_mb = $memoryMb'); params.$memoryMb = patch.memoryMb; }
   if (patch.port !== undefined) { fields.push('port = $port'); params.$port = patch.port; }
+  if (patch.extraPorts !== undefined) { fields.push('extra_ports = $extraPorts'); params.$extraPorts = JSON.stringify(patch.extraPorts); }
   if (patch.javaVersion !== undefined) { fields.push('java_version = $javaVersion'); params.$javaVersion = patch.javaVersion; }
   if (patch.tags !== undefined) { fields.push('tags = $tags'); params.$tags = JSON.stringify(patch.tags); }
   if (patch.backupEnabled !== undefined) { fields.push('backup_enabled = $backupEnabled'); params.$backupEnabled = patch.backupEnabled ? 1 : 0; }

@@ -6,8 +6,8 @@ export class ApiError extends Error {
   }
 }
 
-const PROXY_LIMIT_MESSAGE = 'The proxy in front of Spawnpoint does not accept uploads this large. Raise its limit, or copy the files into the data folder yourself.';
-const INTERRUPTED_MESSAGE = 'The upload was interrupted. If this keeps happening with large files, a proxy in front of Spawnpoint may be limiting them.';
+const PROXY_LIMIT_MESSAGE = 'Your proxy blocks uploads this large. Raise its limit, or copy the files into the data folder.';
+const INTERRUPTED_MESSAGE = "The upload was interrupted. If large files keep failing, check your proxy's limit.";
 
 async function send(method: string, path: string, body: unknown): Promise<Response> {
   if (!(body instanceof FormData)) {

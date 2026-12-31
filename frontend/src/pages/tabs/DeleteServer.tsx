@@ -28,7 +28,7 @@ export function DeleteServer({ server }: { server: Server }) {
       .then(({ backups: list }) => setBackups({
         count: list.length, megabytes: list.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0) / BYTES_PER_MB,
       }))
-      .catch(() => setError('Could not check for backups. If there are any, they will be kept.'));
+      .catch(() => setError('Could not check for backups. Any backups will be kept.'));
   }, [isConfirming, server.id]);
 
   function close() {
@@ -55,7 +55,7 @@ export function DeleteServer({ server }: { server: Server }) {
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="text-sm text-gray-300">Delete this server</p>
-          <p className="mt-0.5 text-xs text-gray-400">Permanently removes all files, worlds, and configuration.</p>
+          <p className="mt-0.5 text-xs text-gray-400">Removes all its files and worlds for good.</p>
         </div>
         <button type="button" onClick={() => setIsConfirming(true)} className="btn-danger flex-shrink-0 text-sm"><Trash2 size={13} /> Delete</button>
       </div>
@@ -73,7 +73,7 @@ export function DeleteServer({ server }: { server: Server }) {
             <p className="mt-0.5 text-xs text-gray-400">
               {withBackups
                 ? 'You will not be able to bring this server back.'
-                : 'They stay in the backups folder on disk, but Spawnpoint will not list them. To use one, import it as a new server.'}
+                : 'They stay in the backups folder. Import one to use it.'}
             </p>
           </div>
         </div>

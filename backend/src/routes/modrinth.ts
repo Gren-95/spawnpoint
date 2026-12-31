@@ -96,7 +96,7 @@ router.post('/projects/:projectId/install', async (req: Request, res: Response, 
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
     const installedIds = new Set(Object.keys(await getInstalledProjects(server)));
-    res.json({ success: true, data: { alsoInstalled: await installModrinthProject(req.params.projectId, server, installedIds) } });
+    res.json({ success: true, data: await installModrinthProject(req.params.projectId, server, installedIds) });
   } catch (err) { next(err); }
 });
 

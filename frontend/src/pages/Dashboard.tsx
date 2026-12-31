@@ -449,7 +449,7 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
       <div className="text-xs font-mono tracking-widest uppercase text-mc-muted mb-3">no servers yet</div>
       <h2 className="text-xl font-bold text-gray-200 mb-2">Nothing running here</h2>
       <p className="text-mc-muted text-sm mb-6 max-w-sm leading-relaxed">
-        Create a new server from scratch, browse modpacks from Modrinth or CurseForge, or import a Prism Launcher export.
+        Create a server, pick a modpack or import one.
       </p>
       <button onClick={onAdd} className="btn-primary">
         <Plus size={15} /> Add your first server

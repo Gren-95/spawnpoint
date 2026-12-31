@@ -62,7 +62,7 @@ async function backUpIfNeeded(server: ServerConfig): Promise<void> {
     failing.add(server.id);
     void notify('backupFailed', {
       title: `Backup of ${server.name} failed`, color: DISCORD_COLORS.bad,
-      description: 'Spawnpoint keeps trying. You get no more messages about this until a backup has worked again.',
+      description: 'Spawnpoint keeps trying. No more messages until one works.',
     });
   }
 }

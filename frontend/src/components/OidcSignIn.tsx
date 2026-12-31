@@ -2,7 +2,7 @@ import { LogIn } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 
 const ERRORS: Record<string, string> = {
-  denied: 'Your account does not have access to this dashboard. Ask its owner to add you.',
+  denied: 'Your account does not have access. Ask the owner to add you.',
   failed: 'Could not sign you in. Please try again.',
   limited: 'Too many attempts. Try again in 15 minutes.',
 };

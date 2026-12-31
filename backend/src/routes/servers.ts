@@ -15,6 +15,8 @@ import { safePath, dirSizeSync, readFile, writeFile, parseProperties, stringifyP
 import { HORIZON_MC_VERSION } from '../services/horizon';
 import { listBackups } from '../models/Backup';
 import { removeBackup } from '../services/removeBackup';
+import { assertNoRunningConflict, assertPortsFree } from '../services/portUse';
+import { isSamePort, parseExtraPorts } from '../utils/serverPorts';
 import { assertNotBusy } from '../utils/serverLock';
 import { ApiError } from '../errors';
 
@@ -99,7 +101,14 @@ router.patch('/:id', async (req: Request, res: Response, next: NextFunction) => 
       }
     }
 
-    const updated = updateServer(server.id, req.body);
+    const extraPorts = req.body.extraPorts === undefined ? server.extraPorts : parseExtraPorts(req.body.extraPorts);
+    const gamePort = req.body.port ?? server.port;
+    if (extraPorts.some(({ port, protocol }) => port === gamePort && protocol === 'tcp')) {
+      return next(new ApiError(`Port ${gamePort} is already the port players join on`, 400));
+    }
+    await assertPortsFree(extraPorts.filter((port) => !server.extraPorts.some((open) => isSamePort(open, port))), server.id);
+
+    const updated = updateServer(server.id, { ...req.body, extraPorts });
 
     // If rconPassword changed, propagate to server.properties
     if (req.body.rconPassword && typeof req.body.rconPassword === 'string') {
@@ -234,16 +243,7 @@ router.post('/:id/start', async (req: Request, res: Response, next: NextFunction
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
 
-    // Check for port conflict with another active server
-    const conflict = listServers().find((s) => {
-      if (s.id === server.id) return false;
-      const rt = getServerRuntime(s.id);
-      return s.port === server.port && (rt.status === 'running' || rt.status === 'starting');
-    });
-    if (conflict) {
-      return next(new ApiError(`Port ${server.port} is already in use by "${conflict.name}"`, 409));
-    }
-
+    assertNoRunningConflict(server);
     await startServer(server);
     res.json({ success: true });
   } catch (err) { next(err); }

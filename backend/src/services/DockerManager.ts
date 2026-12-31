@@ -11,6 +11,7 @@ import { buildServerEnv, containerMemoryBytes } from './launchOptions';
 import { getServer } from '../models/Server';
 import { startScheduler, stopScheduler, onPlayerJoin } from './MessageScheduler';
 import { assertCanStart } from '../utils/serverLock';
+import { buildPortBindings, explainPortError } from '../utils/serverPorts';
 
 const STOP_TIMEOUT_SECONDS = 180; // Killing a server that is still saving can damage its world.
 
@@ -377,19 +378,18 @@ export async function startServer(config: ServerConfig): Promise<void> {
     const launch = config.type === 'horizon'
       ? await prepareHorizon(config, hostDataDir)
       : await prepareMinecraft(config);
+    const portBindings = buildPortBindings(config);
     container = await docker.createContainer({
       name,
       Image: launch.image,
       Env: launch.env,
       HostConfig: {
-        PortBindings: {
-          '25565/tcp': [{ HostPort: `${config.port}` }],
-        },
+        PortBindings: portBindings,
         Binds: [`${hostDir}:/data`, ...launch.binds],
         RestartPolicy: { Name: 'no' },
         Memory: launch.memoryBytes,
       },
-      ExposedPorts: { '25565/tcp': {} },
+      ExposedPorts: Object.fromEntries(Object.keys(portBindings).map((port) => [port, {}])),
     });
   } catch (err) {
     inProgress.delete(config.id);
@@ -402,7 +402,7 @@ export async function startServer(config: ServerConfig): Promise<void> {
       await container.start();
     } catch (err) {
       setStatus(config.id, 'stopped');
-      throw err;
+      throw explainPortError(err);
     }
     getRuntime(config.id).containerId = container.id;
     await attachLogs(config.id, container);

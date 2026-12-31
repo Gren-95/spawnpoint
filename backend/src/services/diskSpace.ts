@@ -36,7 +36,7 @@ async function check(): Promise<void> {
     console.warn(`[disk] ${left}`);
     void notify('diskSpace', {
       title: level === 'critical' ? 'The disk is almost full' : 'The disk is filling up', color: DISCORD_COLORS.bad,
-      description: `${left} When it is full, servers cannot save their worlds and backups fail.`,
+      description: `${left} When full, worlds cannot be saved.`,
     });
   } catch (err) {
     console.error('[disk] Could not check the free space:', err);

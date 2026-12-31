@@ -57,8 +57,7 @@ export default function ImportPrism({ defaults }: { defaults: NewServerDefaults 
       </div>
 
       <p className="text-mc-muted text-sm mb-6">
-        Export an instance from Prism Launcher (<strong className="text-gray-300">Right-click → Export Instance</strong>), then upload the .zip here.
-        Mods and configs will be copied automatically and the correct server type will be detected.
+        In Prism, <strong className="text-gray-300">right-click → Export Instance</strong>, then upload the .zip here.
       </p>
 
       <form onSubmit={submit} className="space-y-5">

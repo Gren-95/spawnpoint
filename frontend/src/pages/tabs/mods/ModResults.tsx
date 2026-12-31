@@ -46,7 +46,7 @@ export function ModResults({
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <Search size={36} className="text-mc-muted opacity-30 mb-3" />
-        <p className="text-sm text-gray-400">{hasFailed ? 'The search did not work. Try again.' : 'Nothing found for this Minecraft version and server type'}</p>
+        <p className="text-sm text-gray-400">{hasFailed ? 'The search failed. Try again.' : 'Nothing found for this server'}</p>
       </div>
     );
   }

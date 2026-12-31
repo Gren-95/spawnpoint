@@ -11,32 +11,32 @@ export interface JvmFlag {
 export const JVM_FLAGS: JvmFlag[] = [
   {
     name: 'UseG1GC', title: 'G1 garbage collector', group: 'collector', flags: ['-XX:+UseG1GC'],
-    summary: 'Clears unused memory in short bursts. The right choice for most servers.',
+    summary: 'Best for most servers.',
   },
   {
     name: 'UseZGC', title: 'ZGC garbage collector', group: 'collector', minJava: 21, worksOnGraal: false,
     flags: ['-XX:+UseZGC', '-XX:+ZGenerational'],
-    summary: 'Clears memory with almost no freezes, but uses more memory and CPU. Try it for big modpacks with 8 GB or more. Replaces G1.',
+    summary: 'Almost no freezes, but uses more memory and CPU. For big modpacks with 8 GB or more.',
   },
   {
     name: 'MaxGCPauseMillis', title: 'Pause target', flags: ['-XX:MaxGCPauseMillis=200'],
-    summary: 'Asks G1 to keep each freeze under 200 ms. It is a goal, not a promise. ZGC ignores it.',
+    summary: 'Aims to keep freezes under 200 ms. Only for G1.',
   },
   {
     name: 'ParallelRefProcEnabled', title: 'Parallel cleanup', flags: ['-XX:+ParallelRefProcEnabled'],
-    summary: 'Uses several CPU cores for one part of the cleanup, which shortens freezes. Safe to leave on.',
+    summary: 'Shortens freezes. Safe to leave on.',
   },
   {
     name: 'UseStringDeduplication', title: 'Share repeated text', flags: ['-XX:+UseStringDeduplication'],
-    summary: 'Keeps one copy of identical text in memory. Can save some memory in large modpacks for a little CPU.',
+    summary: 'Saves some memory in large modpacks, for a little CPU.',
   },
   {
     name: 'UseCompactObjectHeaders', title: 'Smaller objects', minJava: 25, flags: ['-XX:+UseCompactObjectHeaders'],
-    summary: 'Makes every object in memory a little smaller, so the same world needs less memory.',
+    summary: 'Uses less memory.',
   },
   {
     name: 'HeapDumpOnOutOfMemoryError', title: 'Save a memory dump on crash', flags: ['-XX:+HeapDumpOnOutOfMemoryError'],
-    summary: 'Writes a file for finding memory leaks when the server runs out of memory. The file can be as big as the server\'s memory.',
+    summary: 'For finding memory leaks. The file can be as big as the server\'s memory.',
   },
 ];
 
@@ -76,7 +76,7 @@ export function findFlagProblems(flags: string, javaVersion: string): string[] {
     return reason ? [`${flag.title}: ${reason.toLowerCase().replace('java', 'Java').replace('graalvm', 'GraalVM')}.`] : [];
   });
   if (enabled.filter(({ group }) => group === 'collector').length > 1) {
-    problems.push('Two garbage collectors are on. The server will not start until you remove one.');
+    problems.push('Two garbage collectors are on. Remove one, or the server will not start.');
   }
   if (tokenize(flags).some((token) => /^-Xm[sx]/.test(token))) {
     problems.push('Use the Memory field instead of -Xmx or -Xms.');

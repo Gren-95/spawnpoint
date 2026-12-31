@@ -52,7 +52,7 @@ export function DiscordSection({ isInitiallyConnected, initialEvents }: { isInit
   return (
     <SettingsSection
       title="Discord notifications" icon={Bell}
-      description="Get a message in a Discord channel. In Discord, open the channel's settings, then Integrations, then Webhooks, and copy the webhook URL. Anyone with that address can post to the channel, so it is not shown again here."
+      description="In Discord, open the channel's settings → Integrations → Webhooks and copy the URL. Keep it secret: anyone with it can post there."
     >
       {isConnected ? (
         <>

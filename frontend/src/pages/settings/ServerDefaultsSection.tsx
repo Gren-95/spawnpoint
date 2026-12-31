@@ -33,7 +33,7 @@ export function ServerDefaultsSection({ initialDefaults }: { initialDefaults: Se
   return (
     <SettingsSection
       title="New servers" icon={Server}
-      description="What new servers start with. You can change it for each one, and servers you already have stay as they are. Modpacks from Modrinth and CurseForge still suggest their own memory and Java version."
+      description="Existing servers stay as they are. Modpacks suggest their own memory and Java version."
     >
       <form onSubmit={save} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -53,13 +53,13 @@ export function ServerDefaultsSection({ initialDefaults }: { initialDefaults: Se
             onChange={(event) => change({ jvmFlags: event.target.value })}
           />
           <p className="mt-1 text-xs leading-relaxed text-gray-400">
-            Imports and modpacks on another Java version get the standard flags, because these could stop them from starting.
+            Only used for servers on this Java version.
           </p>
           <JvmFlagGuide flags={defaults.jvmFlags} javaVersion={defaults.javaVersion} onChange={(jvmFlags) => change({ jvmFlags })} />
         </div>
         <div className="flex items-center gap-3 text-sm text-gray-300">
           <Switch label="Pause when empty" checked={defaults.pauseWhenEmpty} onChange={(pauseWhenEmpty) => change({ pauseWhenEmpty })} />
-          Pause after 5 minutes without players
+          Pause when empty for 5 minutes
         </div>
         <div className="flex items-center gap-3 text-sm text-gray-300">
           <Switch label="Restart after a crash" checked={defaults.restartOnCrash} onChange={(restartOnCrash) => change({ restartOnCrash })} />

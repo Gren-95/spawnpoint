@@ -23,17 +23,17 @@ export const TYPE_LABELS: Record<string, string> = {
 };
 
 export const TYPE_DESCRIPTIONS: Record<typeof SERVER_TYPES[number], string> = {
-  vanilla: 'The official Minecraft server from Mojang, with nothing added.',
-  paper: 'Runs plugins and is faster than Vanilla. The best pick for most servers that do not need a modpack.',
-  spigot: 'Runs plugins. Older and slower than Paper, which runs most of the same plugins.',
-  purpur: 'Paper with many extra gameplay settings. Runs Paper plugins.',
-  fabric: 'Runs Fabric mods. Lightweight, with many performance mods.',
-  forge: 'Runs Forge mods. The usual choice for big modpacks on 1.20.1 and older.',
-  neoforge: 'Runs NeoForge mods. The newer successor to Forge, for modpacks on 1.21 and up.',
-  quilt: 'Runs Quilt mods and most Fabric mods. Pick it if a modpack asks for it.',
-  bungeecord: 'A proxy that links several servers into one network. Has no world of its own.',
-  velocity: 'A newer, faster proxy than BungeeCord. Links several servers and has no world of its own.',
-  horizon: 'Vanilla gameplay rewritten in Rust. Uses far less memory, but only runs 26.4.1 and cannot be modded.',
+  vanilla: 'The official server, with nothing added.',
+  paper: 'Runs plugins and is fast. Best for most servers without a modpack.',
+  spigot: 'Runs plugins. Slower than Paper.',
+  purpur: 'Paper with extra gameplay settings.',
+  fabric: 'Runs Fabric mods. Lightweight.',
+  forge: 'Runs Forge mods. For modpacks on 1.20.1 and older.',
+  neoforge: 'Runs NeoForge mods. For modpacks on 1.21 and up.',
+  quilt: 'Runs Quilt and most Fabric mods.',
+  bungeecord: 'A proxy that links several servers. Has no world.',
+  velocity: 'A faster proxy than BungeeCord. Has no world.',
+  horizon: 'Vanilla in Rust. Uses far less memory. Only 26.4.1, no mods.',
 };
 
 export const POPULAR_VERSIONS = ['1.21.4', '1.21.3', '1.21.1', '1.20.6', '1.20.4', '1.20.1', '1.19.4', '1.18.2', '1.16.5', '1.12.2', '1.8.9'];

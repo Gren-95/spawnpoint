@@ -9,8 +9,8 @@ const PURPOSES = [
   { key: 'protection', label: 'Protection' },
   { key: 'commands', label: 'Commands' },
   { key: 'performance', label: 'Speed' },
-  { key: 'chat', label: 'Chat and Discord' },
-  { key: 'worlds', label: 'Building and worlds' },
+  { key: 'chat', label: 'Chat and voice' },
+  { key: 'worlds', label: 'Worlds and maps' },
 ];
 
 interface ModSuggestion {
@@ -43,12 +43,12 @@ export function SuggestedMods({ serverId, installedIds, installing, onInstall }:
   if (!suggestions) return <p role="status" className="flex items-center gap-2 text-sm text-gray-400"><Loader2 size={14} className="animate-spin" aria-hidden /> Checking what fits this server…</p>;
 
   const purposes = PURPOSES.filter(({ key }) => suggestions.some(({ purpose }) => purpose === key));
-  if (purposes.length === 0) return <p className="text-sm text-gray-400">There are no suggestions for this Minecraft version yet. You can still search in the Modrinth tab.</p>;
+  if (purposes.length === 0) return <p className="text-sm text-gray-400">No suggestions for this version. Try the Modrinth tab.</p>;
 
   const active = purposes.some(({ key }) => key === chosen) ? chosen : purposes[0].key;
   return (
     <>
-      <p className="text-sm text-gray-300">These fit this server, and players do not need to install anything.</p>
+      <p className="text-sm text-gray-300">Players do not need these to join.</p>
       <div role="group" aria-label="Purpose" className="flex flex-wrap gap-2">
         {purposes.map(({ key, label }) => (
           <button

@@ -45,7 +45,7 @@ export function PrismForm({ defaults, onBack, onDone }: { defaults: NewServerDef
       <BackButton onClick={onBack} />
       <h1 className="text-2xl font-bold mb-2">Import from Prism Launcher</h1>
       <p className="text-mc-muted text-sm mb-6">
-        Export an instance from Prism Launcher (<strong className="text-gray-300">Right-click → Export Instance</strong>), then upload the .zip here.
+        In Prism, <strong className="text-gray-300">right-click → Export Instance</strong>, then upload the .zip here.
       </p>
 
       <form onSubmit={submit} className="space-y-5">
