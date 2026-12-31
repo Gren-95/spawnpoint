@@ -1,0 +1,30 @@
+name: Bug report
+description: Something doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong?
+      description: What did you do, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Spawnpoint version
+      description: It's at the bottom of the menu.
+      placeholder: v0.15.1
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Server type and Minecraft version
+      placeholder: Paper 1.21.4
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: From the server console or `docker logs spawnpoint`. Remove passwords and IP addresses first.
+      render: text
