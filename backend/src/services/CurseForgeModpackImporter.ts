@@ -22,6 +22,7 @@ export interface MissingMod {
   fileId: number;
   name: string;
   slug: string;
+  fileName?: string;
   url: string;
 }
 
@@ -153,6 +154,7 @@ export async function importCurseForgeModpack(
           fileId: skippedProjectIds.get(mod.id) ?? 0,
           name: mod.name,
           slug: mod.slug,
+          fileName: resolvedFiles.find(({ id }) => id === skippedProjectIds.get(mod.id))?.fileName,
           url: mod.links?.websiteUrl ?? `https://www.curseforge.com/minecraft/mc-mods/${mod.slug}`,
         });
       }

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Package, Upload, Trash2, X, Search, Download, ExternalLink, Loader2, Lock, AlertTriangle, RefreshCw, Sparkles } from 'lucide-react';
+import { isModInstalled } from '../../utils/isModInstalled';
 import { api, uploadFiles } from '../../api/client';
 import { ScrollableTabs } from '../../components/ScrollableTabs';
 import { OpenPort } from './mods/OpenPort';
@@ -48,6 +49,7 @@ interface MissingMod {
   fileId: number;
   name: string;
   slug: string;
+  fileName?: string;
   url: string;
 }
 
@@ -95,33 +97,6 @@ function parseVersion(name: string): string {
 const PAGE_SIZE = 20;
 
 type View = 'installed' | 'suggested' | 'modrinth' | 'curseforge';
-
-/** Returns true if an installed jar filename looks like it matches a CurseForge slug.
- *  Handles cases where the slug has extra suffix words (e.g. "more-overlays-updated"
- *  vs filename "moreoverlays-1.24.4.jar") by also checking whether the filename stem
- *  appears inside the slug. */
-function slugMatchesFilename(filename: string, slug: string): boolean {
-  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const nFile = norm(filename);
-  const nSlug = norm(slug);
-  // Forward: slug contained in filename (most common case)
-  if (nFile.includes(nSlug)) return true;
-  // Reverse: filename stem (first hyphen-separated token, before version numbers)
-  // contained in slug, catches "moreoverlays" inside "moreoverlaysupdated"
-  // Split on hyphens, underscores, and spaces to isolate the stem (e.g. "RCT" from "RCT Trainers+ [1.6] v2.1.zip")
-  const stem = norm(filename.replace(/\.(jar|zip)$/i, '').split(/[-_ ]/)[0]);
-  if (stem.length >= 6 && nSlug.includes(stem)) return true;
-  // Slug starts with the stem abbreviation (e.g. "rct" → "rcttrainertexturesplus")
-  if (stem.length >= 3 && nSlug.startsWith(stem)) return true;
-  // Acronym: stem is a prefix of slug word initials
-  // catches "bwncr" → "bad-wither-no-cookie-reloaded"
-  const words = slug.split(/[-_\s]+/).filter(Boolean);
-  if (words.length >= 3) {
-    const acronym = words.map((w) => w[0]).join('').toLowerCase();
-    if (stem.length >= 3 && acronym.startsWith(stem)) return true;
-  }
-  return false;
-}
 
 export default function ModsTab({ serverId }: { serverId: string }) {
   const [mods, setMods] = useState<Entry[]>([]);
@@ -448,7 +423,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
 
             {(() => {
               const needsDownload = missingMods.filter(
-                (mod) => !mods.some((m) => slugMatchesFilename(m.name, mod.slug))
+                (mod) => !isModInstalled(mod, mods.map(({ name }) => name))
               );
               if (needsDownload.length === 0) return null;
               return (

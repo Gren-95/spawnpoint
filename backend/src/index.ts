@@ -10,6 +10,7 @@ import { init as initMessageScheduler } from './services/MessageScheduler';
 import { startServerScheduler } from './services/ServerScheduler';
 import { handleCrash } from './services/crashRecovery';
 import { startBackupScheduler } from './services/BackupScheduler';
+import { resumeSaving } from './services/worldSaving';
 import { startDiskSpaceMonitor } from './services/diskSpace';
 import { broadcastToServer, createWsServer } from './ws/wsServer';
 import { errorHandler } from './middleware/errorHandler';
@@ -116,6 +117,7 @@ async function main(): Promise<void> {
 
   const servers = listServers();
   await syncContainerStates(servers);
+  servers.forEach((server) => void resumeSaving(server)); // A backup may have been cut off.
 
   server.listen(PORT, () => {
     console.log(`Spawnpoint running on http://localhost:${PORT}`);

@@ -10,6 +10,7 @@ import { getDefaultFlags, getDefaultOptions, getNextFreePort, getServerDefaults 
 import { getHostDataDir } from '../services/hostDataDir';
 import { attachUploads } from '../middleware/attachUploads';
 import { removeUploadsAfter } from '../utils/removeUploadsAfter';
+import { hideSecrets } from '../utils/hideSecrets';
 import { ApiError } from '../errors';
 
 const router = Router();
@@ -74,7 +75,7 @@ router.post('/import-as-server', upload.single('backup'), attachUploads, removeU
     res.status(201).json({
       success: true,
       data: {
-        server,
+        server: hideSecrets(server),
         detected: modpackInfo,
       },
     });

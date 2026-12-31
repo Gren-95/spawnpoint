@@ -1,7 +1,7 @@
 import { listMessages } from '../models/Message';
 import { ServerConfig } from '../types';
 
-type SendFn = (config: ServerConfig, command: string) => Promise<void>;
+type SendFn = (config: ServerConfig, command: string) => Promise<unknown>;
 type IsPausedFn = (serverId: string) => boolean;
 let _send: SendFn = async () => {};
 let _isPaused: IsPausedFn = () => false;

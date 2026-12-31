@@ -1,9 +1,10 @@
-import { Router } from 'express';
+import { Router, type Request } from 'express';
 import { timingSafeEqual } from 'crypto';
 import { DASHBOARD_USER, DASHBOARD_PASSWORD, LOGIN_METHOD, OIDC_SETTINGS } from '../config';
 import { createSession, endSession, SESSION_LIFETIME_MS } from '../services/sessionStore';
 import { isSignedIn, readSessionToken, SESSION_COOKIE } from '../middleware/auth';
-import { getClientIp, isRateLimited, RATE_WINDOW_MS, resetAttempts } from '../middleware/loginRateLimit';
+import { isRateLimited, RATE_WINDOW_MS, resetAttempts } from '../middleware/loginRateLimit';
+import { closeSignedOutSockets } from '../ws/wsServer';
 import { createOidcRouter } from './oidc';
 
 const router = Router();
@@ -28,9 +29,7 @@ router.post('/login', (req, res) => {
     return;
   }
 
-  const ip = getClientIp(req);
-
-  if (isRateLimited(ip)) {
+  if (isRateLimited(req)) {
     res.setHeader('Retry-After', String(Math.ceil(RATE_WINDOW_MS / 1000)));
     res.status(429).json({ success: false, error: { message: 'Too many login attempts. Try again in 15 minutes.' } });
     return;
@@ -49,16 +48,22 @@ router.post('/login', (req, res) => {
     return;
   }
 
-  resetAttempts(ip);
-  res.cookie(SESSION_COOKIE, createSession(), { httpOnly: true, sameSite: 'lax', maxAge: SESSION_LIFETIME_MS });
+  resetAttempts(req);
+  res.cookie(SESSION_COOKIE, createSession(), { httpOnly: true, sameSite: 'lax', secure: isHttps(req), maxAge: SESSION_LIFETIME_MS });
   res.json({ success: true, data: {} });
 });
 
 router.post('/logout', (req, res) => {
   endSession(readSessionToken(req));
+  closeSignedOutSockets();
   res.clearCookie(SESSION_COOKIE);
   res.json({ success: true, data: {} });
 });
+
+/** Browsers name the address of the page, also when a proxy doesn't pass on that it uses https. */
+function isHttps({ headers }: Request): boolean {
+  return headers.origin?.startsWith('https://') || headers['x-forwarded-proto'] === 'https';
+}
 
 function safeCompare(a: string, b: string): boolean {
   const ba = Buffer.from(a);
