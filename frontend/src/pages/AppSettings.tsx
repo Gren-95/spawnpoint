@@ -13,7 +13,8 @@ export default function AppSettings() {
   const [cfKey, setCfKey] = useState('');
   const [showKey, setShowKey] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [saveResult, setSaveResult] = useState<'saved' | 'error' | null>(null);
+  const [saveResult, setSaveResult] = useState<'saved' | null>(null);
+  const [keyError, setKeyError] = useState('');
   const [removing, setRemoving] = useState(false);
 
   useEffect(() => {
@@ -24,13 +25,14 @@ export default function AppSettings() {
     if (!cfKey.trim()) return;
     setSaving(true);
     setSaveResult(null);
+    setKeyError('');
     try {
       await api.put('/settings/curseforge_api_key', { value: cfKey.trim() });
       setSaveResult('saved');
       setCfKey('');
       setData(d => d ? { ...d, curseforge_api_key_set: true, curseforge_enabled: true } : d);
-    } catch {
-      setSaveResult('error');
+    } catch (err) {
+      setKeyError((err as Error).message);
     } finally {
       setSaving(false);
     }
@@ -39,11 +41,12 @@ export default function AppSettings() {
   async function removeKey() {
     setRemoving(true);
     setSaveResult(null);
+    setKeyError('');
     try {
       await api.put('/settings/curseforge_api_key', { value: '' });
       setData(d => d ? { ...d, curseforge_api_key_set: false, curseforge_enabled: false } : d);
-    } catch {
-      setSaveResult('error');
+    } catch (err) {
+      setKeyError((err as Error).message);
     } finally {
       setRemoving(false);
     }
@@ -124,7 +127,8 @@ export default function AppSettings() {
                   <input
                     type={showKey ? 'text' : 'password'}
                     value={cfKey}
-                    onChange={e => { setCfKey(e.target.value); setSaveResult(null); }}
+                    onChange={e => { setCfKey(e.target.value); setSaveResult(null); setKeyError(''); }}
+                    aria-label="CurseForge API key"
                     onKeyDown={e => e.key === 'Enter' && saveKey()}
                     placeholder="Paste your API key…"
                     className="w-full bg-mc-dark border border-mc-border rounded px-3 py-2 text-sm font-mono text-gray-200 placeholder-mc-muted outline-none focus:border-mc-green/50 pr-10 transition-colors"
@@ -144,7 +148,7 @@ export default function AppSettings() {
                     disabled={!cfKey.trim() || saving}
                     className="px-4 py-1.5 rounded text-sm bg-mc-green text-black font-medium hover:bg-mc-green/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-150"
                   >
-                    {saving ? 'Saving…' : 'Save key'}
+                    {saving ? 'Checking…' : 'Save key'}
                   </button>
 
                   {saveResult === 'saved' && (
@@ -152,13 +156,11 @@ export default function AppSettings() {
                       <CheckCircle2 size={12} /> Saved
                     </span>
                   )}
-                  {saveResult === 'error' && (
-                    <span className="flex items-center gap-1 text-xs text-red-400">
-                      <AlertCircle size={12} /> Failed to save
-                    </span>
-                  )}
                 </div>
               </div>
+            )}
+            {keyError && (
+              <p role="alert" className="flex items-center gap-2 text-xs text-red-400"><AlertCircle size={12} className="flex-shrink-0" aria-hidden /> {keyError}</p>
             )}
           </div>
         </section>

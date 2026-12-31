@@ -11,7 +11,7 @@ import { getTotalBackupBytes } from '../models/Backup';
 import { getBackupRules, isBackupRules, setBackupRules } from '../models/BackupRules';
 import { ApiError } from '../errors';
 import { isTimeZone } from '../utils/getWallClock';
-import { cfEnabled } from '../services/CurseForgeClient';
+import { cfEnabled, checkCfKey } from '../services/CurseForgeClient';
 
 const router = Router();
 
@@ -94,7 +94,7 @@ router.put('/discord_events', (req: Request, res: Response, next: NextFunction) 
   res.json({ success: true });
 });
 
-router.put('/:key', (req: Request, res: Response, next: NextFunction) => {
+router.put('/:key', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { key } = req.params;
     if (!ALLOWED_KEYS.has(key)) {
@@ -109,6 +109,7 @@ router.put('/:key', (req: Request, res: Response, next: NextFunction) => {
     if (value === '') {
       deleteSetting(key);
     } else {
+      if (key === 'curseforge_api_key') await checkCfKey(value);
       setSetting(key, value);
     }
     res.json({ success: true });

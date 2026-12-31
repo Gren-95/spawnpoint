@@ -1,6 +1,8 @@
+import { ApiError } from '../errors';
 import { getSetting } from '../models/Setting';
 
 const BASE = 'https://api.curseforge.com/v1';
+const CHECK_TIMEOUT_MS = 10_000;
 const UA = { 'User-Agent': 'Spawnpoint/1.0 (self-hosted MC manager)' };
 
 export function cfApiKey(): string {
@@ -9,6 +11,18 @@ export function cfApiKey(): string {
 
 export function cfEnabled(): boolean {
   return !!cfApiKey();
+}
+
+/** Throws with the reason when a key cannot be used. */
+export async function checkCfKey(key: string): Promise<void> {
+  let status: number;
+  try {
+    status = (await fetch(`${BASE}/games/${GAME_ID}`, { headers: { 'x-api-key': key, ...UA }, signal: AbortSignal.timeout(CHECK_TIMEOUT_MS) })).status;
+  } catch {
+    throw new ApiError('Could not reach CurseForge to check the key. Try again in a moment.', 502);
+  }
+  if (status === 401 || status === 403) throw new ApiError('CurseForge does not accept this key. Copy the whole API key, it starts with $2a$10$.', 400);
+  if (status >= 400) throw new ApiError(`CurseForge could not check the key (${status}). Try again in a moment.`, 502);
 }
 
 async function cfFetch(path: string, init: RequestInit = {}): Promise<unknown> {
