@@ -57,7 +57,7 @@ export function DeleteServer({ server }: { server: Server }) {
           <p className="text-sm text-gray-300">Delete this server</p>
           <p className="mt-0.5 text-xs text-gray-400">Removes all its files and worlds for good.</p>
         </div>
-        <button type="button" onClick={() => setIsConfirming(true)} className="btn-danger flex-shrink-0 text-sm"><Trash2 size={13} /> Delete</button>
+        <button type="button" onClick={() => setIsConfirming(true)} className="btn-danger shrink-0 text-sm"><Trash2 size={13} /> Delete</button>
       </div>
     );
   }

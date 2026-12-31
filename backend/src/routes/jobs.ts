@@ -1,5 +1,6 @@
 import { ApiError } from '../errors';
-import { Router, Request, Response, NextFunction } from 'express';
+import { Router, Response, NextFunction } from 'express';
+import type { Request } from '../types/Request';
 import { listJobs, getJob, deleteJob } from '../models/Job';
 
 const router = Router();

@@ -37,7 +37,7 @@ function fmtAmPm(hour: number) {
 const twoDigits = (value: number) => ({ value, label: String(value).padStart(2, '0') });
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, hour) => twoDigits(hour));
 const MINUTE_OPTIONS = [0, 15, 30, 45].map(twoDigits);
-const TIME_SELECT = 'rounded bg-transparent px-1 text-xl font-bold text-gray-100 outline-none';
+const TIME_SELECT = 'rounded-sm bg-transparent px-1 text-xl font-bold text-gray-100 outline-hidden';
 
 function DayDots({ days, action, onChange }: {
   days: number[];
@@ -111,7 +111,7 @@ function ScheduleCard({ schedule, serverId, onChanged, timeZone }: {
       {/* Top row */}
       <div className="flex flex-wrap items-center gap-x-3 mb-3">
         {/* Action pill */}
-        <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border ${cfg.border} ${cfg.bg} ${cfg.text} flex-shrink-0`}>
+        <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border ${cfg.border} ${cfg.bg} ${cfg.text} shrink-0`}>
           <Icon size={10} strokeWidth={2.5} />
           {cfg.label}
         </span>
@@ -128,7 +128,7 @@ function ScheduleCard({ schedule, serverId, onChanged, timeZone }: {
 
         {/* Next run */}
         {next && (
-          <span className="ml-auto flex flex-shrink-0 items-center gap-1 text-xs text-mc-muted">
+          <span className="ml-auto flex shrink-0 items-center gap-1 text-xs text-mc-muted">
             <Clock size={10} className="text-mc-green/50" />
             {next}
           </span>
@@ -139,10 +139,10 @@ function ScheduleCard({ schedule, serverId, onChanged, timeZone }: {
         <Switch label="Schedule enabled" checked={schedule.enabled} onChange={toggle} disabled={toggling} />
 
         {confirmDelete ? (
-          <div className="flex items-center gap-1 flex-shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             <button
               onClick={remove}
-              className="text-xs px-2 py-1 rounded bg-red-900/50 border border-red-700/50 text-red-400 hover:bg-red-900/80 transition-colors"
+              className="text-xs px-2 py-1 rounded-sm bg-red-900/50 border border-red-700/50 text-red-400 hover:bg-red-900/80 transition-colors"
             >
               Delete?
             </button>
@@ -153,7 +153,7 @@ function ScheduleCard({ schedule, serverId, onChanged, timeZone }: {
         ) : (
           <button
             onClick={() => setConfirmDelete(true)}
-            className="p-1 rounded-lg hover:bg-red-900/30 text-mc-muted hover:text-red-400 transition-colors flex-shrink-0"
+            className="p-1 rounded-lg hover:bg-red-900/30 text-mc-muted hover:text-red-400 transition-colors shrink-0"
             title="Delete"
           >
             <X size={13} />

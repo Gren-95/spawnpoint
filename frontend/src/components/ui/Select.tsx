@@ -95,19 +95,19 @@ export function Select<T extends string | number>({
         className={`${className} flex items-center justify-between gap-2 text-left focus-visible:ring-1 focus-visible:ring-mc-green disabled:opacity-50 disabled:cursor-not-allowed`}
       >
         <span className="truncate">{selected?.label ?? value}</span>
-        <ChevronDown size={14} className={`flex-shrink-0 text-mc-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown size={14} className={`shrink-0 text-mc-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && createPortal(
-        <div ref={panel} style={position} className="fixed z-[100] flex flex-col overflow-hidden rounded border border-mc-border bg-mc-panel font-mono shadow-xl shadow-black/50">
-          <div className="flex flex-shrink-0 items-center gap-2 border-b border-mc-border px-3">
-            <Search size={13} className="flex-shrink-0 text-mc-muted" />
+        <div ref={panel} style={position} className="fixed z-100 flex flex-col overflow-hidden rounded-sm border border-mc-border bg-mc-panel font-mono shadow-xl shadow-black/50">
+          <div className="flex shrink-0 items-center gap-2 border-b border-mc-border px-3">
+            <Search size={13} className="shrink-0 text-mc-muted" />
             <input
               autoFocus value={query} placeholder={toCustomValue ? 'Search or type your own' : 'Search'}
               onChange={(event) => { setQuery(event.target.value); setActive(0); }} onKeyDown={onSearchKey}
               role="combobox" aria-label={`Search ${label}`} aria-expanded aria-controls={listId} aria-autocomplete="list"
               aria-activedescendant={found[active] ? `${listId}-${active}` : undefined}
-              className="w-full min-w-0 bg-transparent py-2 text-sm text-gray-100 outline-none placeholder:text-mc-muted"
+              className="w-full min-w-0 bg-transparent py-2 text-sm text-gray-100 outline-hidden placeholder:text-mc-muted"
             />
           </div>
           <ul id={listId} role="listbox" aria-label={label} className="overflow-y-auto py-1">
@@ -119,10 +119,10 @@ export function Select<T extends string | number>({
                 className={`flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm max-md:py-3 ${index === active ? 'bg-mc-green/15 text-white' : 'text-gray-300'}`}
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block break-words">{option.label}</span>
+                  <span className="block wrap-break-word">{option.label}</span>
                   {option.hint && <span className="block text-xs text-gray-400">{option.hint}</span>}
                 </span>
-                {option.value === value && <Check size={14} className="flex-shrink-0 text-mc-green" />}
+                {option.value === value && <Check size={14} className="shrink-0 text-mc-green" />}
               </li>
             ))}
           </ul>

@@ -8,7 +8,7 @@ interface NumberInputProps extends NumberLimits {
   onChange: (value: number) => void;
 }
 
-const STEP_BUTTON = 'flex w-8 flex-shrink-0 items-center justify-center text-mc-muted transition-colors hover:bg-mc-panel hover:text-white disabled:opacity-30 disabled:hover:bg-transparent';
+const STEP_BUTTON = 'flex w-8 shrink-0 items-center justify-center text-mc-muted transition-colors hover:bg-mc-panel hover:text-white disabled:opacity-30 disabled:hover:bg-transparent';
 
 export function NumberInput({ label, value, onChange, ...limits }: NumberInputProps) {
   const [text, setText] = useState(String(value));
@@ -41,7 +41,7 @@ export function NumberInput({ label, value, onChange, ...limits }: NumberInputPr
   }
 
   return (
-    <div className="flex w-full overflow-hidden rounded border border-mc-border bg-mc-dark transition-colors focus-within:border-mc-green">
+    <div className="flex w-full overflow-hidden rounded-sm border border-mc-border bg-mc-dark transition-colors focus-within:border-mc-green">
       <button type="button" tabIndex={-1} aria-label={`Lower ${label}`} disabled={value <= limits.min} onClick={() => step(-1)} className={STEP_BUTTON}>
         <Minus size={13} />
       </button>
@@ -49,7 +49,7 @@ export function NumberInput({ label, value, onChange, ...limits }: NumberInputPr
         role="spinbutton" aria-label={label} aria-valuenow={value} aria-valuemin={limits.min} aria-valuemax={limits.max}
         inputMode="numeric" value={text}
         onChange={(event) => type(event.target.value)} onBlur={settle} onKeyDown={onKeyDown}
-        className="w-full min-w-0 bg-transparent py-1.5 text-center text-sm text-gray-100 outline-none"
+        className="w-full min-w-0 bg-transparent py-1.5 text-center text-sm text-gray-100 outline-hidden"
       />
       <button type="button" tabIndex={-1} aria-label={`Raise ${label}`} disabled={limits.max !== undefined && value >= limits.max} onClick={() => step(1)} className={STEP_BUTTON}>
         <Plus size={13} />

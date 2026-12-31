@@ -72,7 +72,7 @@ export function BulkActions({ servers, isSelecting }: { servers: Server[]; isSel
       })}
       {question && (
         <div role="alertdialog" aria-label="Players are online" className="flex w-full flex-wrap items-center gap-3 rounded-lg border border-yellow-700/60 bg-yellow-900/20 px-4 py-3 text-sm text-yellow-200">
-          <AlertTriangle size={16} className="flex-shrink-0" aria-hidden />
+          <AlertTriangle size={16} className="shrink-0" aria-hidden />
           <p className="flex-1 max-md:basis-3/4">
             {question.action === 'stop' ? 'Stop' : 'Restart'} {count(question.targets.length, 'server')}? {count(question.players, 'player')} online will be disconnected.
           </p>
@@ -82,7 +82,7 @@ export function BulkActions({ servers, isSelecting }: { servers: Server[]; isSel
       )}
       {failures.length > 0 && (
         <div role="alert" className="flex w-full items-start gap-3 rounded-lg border border-red-800/60 bg-red-900/20 px-4 py-3 text-sm text-red-300">
-          <AlertTriangle size={16} className="mt-0.5 flex-shrink-0" aria-hidden />
+          <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden />
           <ul className="flex-1 space-y-1">
             {failures.map(({ name, reason }, i) => <li key={i}><span className="font-semibold">{name}</span>: {reason}</li>)}
           </ul>

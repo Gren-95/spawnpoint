@@ -72,17 +72,17 @@ export default function CreateServer() {
           backgroundSize: '20px 20px',
         }} />
         <div className="relative flex items-center gap-4">
-          <div className="p-3 rounded-lg border border-mc-green/30 bg-mc-green/10 text-mc-green group-hover:bg-mc-green/20 group-hover:border-mc-green/50 transition-all duration-200 flex-shrink-0">
+          <div className="p-3 rounded-lg border border-mc-green/30 bg-mc-green/10 text-mc-green group-hover:bg-mc-green/20 group-hover:border-mc-green/50 transition-all duration-200 shrink-0">
             <Server size={26} />
           </div>
           <div className="flex-1 min-w-0">
             <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="font-bold text-base text-gray-100 group-hover:text-mc-green transition-colors duration-200">New Server</span>
-              <span className="text-xs text-mc-green border border-mc-green/30 rounded px-1.5 py-px font-mono leading-none">recommended</span>
+              <span className="text-xs text-mc-green border border-mc-green/30 rounded-sm px-1.5 py-px font-mono leading-none">recommended</span>
             </div>
             <div className="text-sm text-gray-400">Choose the type, version and memory.</div>
           </div>
-          <ChevronRight size={18} className="text-mc-muted group-hover:text-mc-green group-hover:translate-x-0.5 transition-all duration-200 flex-shrink-0" />
+          <ChevronRight size={18} className="text-mc-muted group-hover:text-mc-green group-hover:translate-x-0.5 transition-all duration-200 shrink-0" />
         </div>
       </button>
 

@@ -1,4 +1,5 @@
-import { Router, type Request } from 'express';
+import { Router } from 'express';
+import type { Request } from '../types/Request';
 import { timingSafeEqual } from 'crypto';
 import { DASHBOARD_USER, DASHBOARD_PASSWORD, LOGIN_METHOD, OIDC_SETTINGS } from '../config';
 import { createSession, endSession, SESSION_LIFETIME_MS } from '../services/sessionStore';

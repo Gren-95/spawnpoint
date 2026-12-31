@@ -123,11 +123,11 @@ function CommandsModal({ onClose, onUse }: { onClose: () => void; onUse: (cmd: s
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-xs" onClick={onClose} />
       <div className="relative z-10 bg-mc-panel border border-mc-border rounded-lg shadow-2xl w-full max-w-2xl max-h-[80vh] flex flex-col">
 
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-mc-border flex-shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-mc-border shrink-0">
           <div className="flex items-center gap-2">
             <BookOpen size={15} className="text-mc-green" />
             <span className="font-semibold text-sm text-gray-100">Command Reference</span>
@@ -138,9 +138,9 @@ function CommandsModal({ onClose, onUse }: { onClose: () => void; onUse: (cmd: s
         </div>
 
         {/* Search */}
-        <div className="px-4 py-2.5 border-b border-mc-border flex-shrink-0">
-          <div className="flex items-center gap-2 bg-mc-dark border border-mc-border rounded px-3 py-1.5">
-            <Search size={12} className="text-mc-muted flex-shrink-0" />
+        <div className="px-4 py-2.5 border-b border-mc-border shrink-0">
+          <div className="flex items-center gap-2 bg-mc-dark border border-mc-border rounded-sm px-3 py-1.5">
+            <Search size={12} className="text-mc-muted shrink-0" />
             <input
               autoFocus
               type="text"
@@ -148,7 +148,7 @@ function CommandsModal({ onClose, onUse }: { onClose: () => void; onUse: (cmd: s
               value={search}
               onChange={e => setSearch(e.target.value)}
               onKeyDown={e => e.key === 'Escape' && (search ? setSearch('') : onClose())}
-              className="flex-1 bg-transparent text-xs text-gray-200 placeholder-mc-muted outline-none font-mono"
+              className="flex-1 bg-transparent text-xs text-gray-200 placeholder-mc-muted outline-hidden font-mono"
             />
             {search && <button aria-label="Clear search" onClick={() => setSearch('')} className="text-mc-muted hover:text-gray-300 transition-colors"><X size={11} /></button>}
           </div>
@@ -157,7 +157,7 @@ function CommandsModal({ onClose, onUse }: { onClose: () => void; onUse: (cmd: s
         <div className="flex flex-1 min-h-0">
           {/* Category sidebar */}
           {!q && (
-            <div className="w-32 flex-shrink-0 border-r border-mc-border p-2 flex flex-col gap-0.5 overflow-y-auto">
+            <div className="w-32 shrink-0 border-r border-mc-border p-2 flex flex-col gap-0.5 overflow-y-auto">
               {COMMAND_CATEGORIES.map(cat => (
                 <button
                   key={cat.label}
@@ -186,13 +186,13 @@ function CommandsModal({ onClose, onUse }: { onClose: () => void; onUse: (cmd: s
               <button
                 key={c.syntax}
                 onClick={() => { onUse(c.syntax); onClose(); }}
-                className="w-full text-left px-3 py-2.5 rounded border border-mc-border hover:border-mc-green/40 hover:bg-mc-green/5 transition-all duration-100 group"
+                className="w-full text-left px-3 py-2.5 rounded-sm border border-mc-border hover:border-mc-green/40 hover:bg-mc-green/5 transition-all duration-100 group"
               >
                 <div className="flex items-start justify-between gap-2">
                   <code className="text-xs text-mc-green font-mono leading-snug group-hover:text-mc-green break-all">
                     {c.syntax}
                   </code>
-                  <span className="text-xs text-mc-muted opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 mt-0.5">
+                  <span className="text-xs text-mc-muted opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-0.5">
                     use ↵
                   </span>
                 </div>
@@ -338,18 +338,18 @@ export default function ConsoleTab({ serverId }: { serverId: string }) {
       <ConnectionBanner />
       {/* Search bar */}
       {searchOpen && (
-        <div className="flex items-center gap-2 border-b border-mc-border px-3 py-2 bg-mc-panel/80 backdrop-blur-sm">
-          <Search size={12} className="text-mc-green flex-shrink-0" />
+        <div className="flex items-center gap-2 border-b border-mc-border px-3 py-2 bg-mc-panel/80 backdrop-blur-xs">
+          <Search size={12} className="text-mc-green shrink-0" />
           <input
             autoFocus
-            className="flex-1 bg-transparent text-xs font-mono text-gray-200 outline-none placeholder-mc-muted"
+            className="flex-1 bg-transparent text-xs font-mono text-gray-200 outline-hidden placeholder-mc-muted"
             placeholder="Filter output…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Escape' && (setSearchOpen(false), setSearch(''))}
           />
           {search && (
-            <span className="text-xs text-mc-muted flex-shrink-0 font-mono">
+            <span className="text-xs text-mc-muted shrink-0 font-mono">
               {visibleLines.length}/{lines.length}
             </span>
           )}
@@ -388,12 +388,12 @@ export default function ConsoleTab({ serverId }: { serverId: string }) {
       {/* Favourites chips */}
       {favourites.length > 0 && (
         <div className="border-t border-mc-border px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto scrollbar-none bg-mc-panel/30">
-          <Star size={11} className="text-yellow-400 flex-shrink-0" />
+          <Star size={11} className="text-yellow-400 shrink-0" />
           {favourites.map((fav) => (
-            <div key={fav} className="flex items-center gap-0.5 flex-shrink-0">
+            <div key={fav} className="flex items-center gap-0.5 shrink-0">
               <button
                 onClick={() => setInput(fav)}
-                className="font-mono text-xs bg-mc-dark border border-mc-border hover:border-mc-green text-gray-300 hover:text-mc-green rounded px-2 py-0.5 transition-colors"
+                className="font-mono text-xs bg-mc-dark border border-mc-border hover:border-mc-green text-gray-300 hover:text-mc-green rounded-sm px-2 py-0.5 transition-colors"
               >
                 {fav}
               </button>
@@ -441,10 +441,10 @@ export default function ConsoleTab({ serverId }: { serverId: string }) {
           </span>
         </div>
         <div className="flex items-center gap-2 px-3 py-2">
-          <ChevronRight size={14} className="text-mc-green flex-shrink-0" />
+          <ChevronRight size={14} className="text-mc-green shrink-0" />
           <input
             ref={inputRef}
-            className="flex-1 bg-transparent text-sm font-mono text-gray-100 outline-none placeholder-mc-muted"
+            className="flex-1 bg-transparent text-sm font-mono text-gray-100 outline-hidden placeholder-mc-muted"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKeyDown}
@@ -461,7 +461,7 @@ export default function ConsoleTab({ serverId }: { serverId: string }) {
           </button>
           <button
             onClick={sendCommand}
-            className={`p-1.5 rounded transition-colors ${input.trim() ? 'text-mc-green hover:bg-mc-green/10' : 'text-mc-muted cursor-not-allowed'}`}
+            className={`p-1.5 rounded-sm transition-colors ${input.trim() ? 'text-mc-green hover:bg-mc-green/10' : 'text-mc-muted cursor-not-allowed'}`}
             disabled={!input.trim()}
             title="Send command (Enter)"
           >

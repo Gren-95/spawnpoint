@@ -1,21 +1,121 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@theme {
+  --color-mc-green: #5da832;
+  --color-mc-dark: #1a1a1a;
+  --color-mc-panel: #242424;
+  --color-mc-border: #333333;
+  --color-mc-muted: #888888;
+
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility phone-rows {
+  /* Table rows on phones: the first cell gets a line of its own and the rest goes below it. */
+  @media (max-width: 767px) {
+    & thead {
+      display: none;
+    }
+    display: block;
+    & tbody {
+      display: block;
+    }
+    & tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 8px 12px;
+    }
+    & td {
+      padding: 0;
+    }
+    & td:first-child {
+      flex: 1 1 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    & td:last-child {
+      margin-left: auto;
+    }
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center gap-2 px-3 py-1.5 rounded-sm text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed;
+  /* Phones: room for a finger. In here, so the buttons made from this get it too. */
+  @media (max-width: 767px) {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+}
+
+@utility btn-primary {
+  @apply btn bg-mc-green hover:bg-green-600 text-white;
+}
+
+@utility btn-danger {
+  @apply btn bg-red-700 hover:bg-red-600 text-white;
+}
+
+@utility btn-ghost {
+  @apply btn bg-transparent hover:bg-mc-panel text-gray-300 hover:text-white border border-mc-border;
+}
+
+@utility card {
+  @apply bg-mc-panel border border-mc-border rounded-lg;
+}
+
+@utility input {
+  @apply bg-mc-dark border border-mc-border rounded-sm px-3 py-1.5 text-sm text-gray-100 focus:outline-hidden focus:border-mc-green transition-colors w-full;
+}
+
+@utility label {
+  @apply block text-xs text-mc-muted mb-1 uppercase tracking-wide;
+}
 
 @layer base {
+  button:not(:disabled) { cursor: pointer; }
   body {
     @apply bg-mc-dark text-gray-100 font-mono;
   }
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { @apply bg-mc-dark; }
-  ::-webkit-scrollbar-thumb { @apply bg-mc-border rounded; }
+  ::-webkit-scrollbar-thumb { @apply bg-mc-border rounded-sm; }
 }
 
-/* Phones: room for a finger, and text large enough that iOS does not zoom in on a field. */
-@media (max-width: 767px) {
-  .btn, .input, .touch-rows a { min-height: 44px; }
-  .btn { min-width: 44px; justify-content: center; }
-  input, select, textarea { font-size: 16px !important; }
+@layer utilities {
+  @media (max-width: 767px) {
+    .input, .touch-rows a { min-height: 44px; }
+    /* Large enough that iOS does not zoom in on a field. */
+    input, select, textarea { font-size: 16px !important; }
+  }
 }
 
 @layer base {
@@ -24,51 +124,5 @@
     /* Only an icon, or an icon followed by plain text. */
     .icon-link, button:has(> svg:only-child) { display: inline-flex; align-items: center; justify-content: center; }
     .touch-rows button { justify-content: flex-start; }
-  }
-}
-
-@layer components {
-  /* Table rows on phones: the first cell gets a line of its own and the rest goes below it. */
-  @media (max-width: 767px) {
-    .phone-rows thead { display: none; }
-    .phone-rows, .phone-rows tbody { display: block; }
-    .phone-rows tr { display: flex; flex-wrap: wrap; align-items: center; padding: 8px 12px; }
-    .phone-rows td { padding: 0; }
-    .phone-rows td:first-child { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
-    .phone-rows td:last-child { margin-left: auto; }
-  }
-}
-
-@layer utilities {
-  .scrollbar-none {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-  .scrollbar-none::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-@layer components {
-  .btn {
-    @apply inline-flex items-center gap-2 px-3 py-1.5 rounded text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed;
-  }
-  .btn-primary {
-    @apply btn bg-mc-green hover:bg-green-600 text-white;
-  }
-  .btn-danger {
-    @apply btn bg-red-700 hover:bg-red-600 text-white;
-  }
-  .btn-ghost {
-    @apply btn bg-transparent hover:bg-mc-panel text-gray-300 hover:text-white border border-mc-border;
-  }
-  .card {
-    @apply bg-mc-panel border border-mc-border rounded-lg;
-  }
-  .input {
-    @apply bg-mc-dark border border-mc-border rounded px-3 py-1.5 text-sm text-gray-100 focus:outline-none focus:border-mc-green transition-colors w-full;
-  }
-  .label {
-    @apply block text-xs text-mc-muted mb-1 uppercase tracking-wide;
   }
 }

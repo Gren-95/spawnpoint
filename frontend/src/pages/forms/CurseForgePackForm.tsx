@@ -96,7 +96,7 @@ export function CurseForgePackForm({ defaults, onBack, onDone }: { defaults: New
 
   useEffect(() => { search('', 0); }, []);
 
-  const latestPackId = useRef<number>();
+  const latestPackId = useRef<number>(undefined);
 
   async function selectPack(hit: CfPackHit) {
     latestPackId.current = hit.id;
@@ -170,9 +170,9 @@ export function CurseForgePackForm({ defaults, onBack, onDone }: { defaults: New
 
         <div className="card p-4 flex items-start gap-3 mb-6">
           {selectedPack.logo?.url ? (
-            <img src={imgProxy(selectedPack.logo.url)} alt="" className="w-12 h-12 rounded flex-shrink-0 object-cover" />
+            <img src={imgProxy(selectedPack.logo.url)} alt="" className="w-12 h-12 rounded-sm shrink-0 object-cover" />
           ) : (
-            <div className="w-12 h-12 rounded bg-mc-dark flex items-center justify-center flex-shrink-0">
+            <div className="w-12 h-12 rounded-sm bg-mc-dark flex items-center justify-center shrink-0">
               <Package size={20} className="text-mc-muted" />
             </div>
           )}
@@ -181,7 +181,7 @@ export function CurseForgePackForm({ defaults, onBack, onDone }: { defaults: New
             <p className="text-xs text-mc-muted mt-0.5 line-clamp-2">{selectedPack.summary}</p>
           </div>
           {selectedPack.links?.websiteUrl && (
-            <a href={selectedPack.links.websiteUrl} target="_blank" rel="noreferrer" className="btn-ghost p-1.5 flex-shrink-0" title="View on CurseForge">
+            <a href={selectedPack.links.websiteUrl} target="_blank" rel="noreferrer" className="btn-ghost p-1.5 shrink-0" title="View on CurseForge">
               <ExternalLink size={13} />
             </a>
           )}
@@ -226,7 +226,7 @@ export function CurseForgePackForm({ defaults, onBack, onDone }: { defaults: New
           </div>
 
           {activeJob && (
-            <div className={`rounded p-4 text-sm border ${activeJob.status === 'failed' ? 'bg-red-950/40 border-red-800/40' : 'bg-mc-green/10 border-mc-green/40'}`}>
+            <div className={`rounded-sm p-4 text-sm border ${activeJob.status === 'failed' ? 'bg-red-950/40 border-red-800/40' : 'bg-mc-green/10 border-mc-green/40'}`}>
               {activeJob.status === 'running' || activeJob.status === 'queued' ? (
                 <>
                   <div className="flex items-center gap-2 text-mc-green mb-2">
@@ -244,14 +244,14 @@ export function CurseForgePackForm({ defaults, onBack, onDone }: { defaults: New
                 </div>
               ) : (
                 <div className="flex items-start gap-2 text-red-400">
-                  <AlertCircle size={14} className="mt-0.5 flex-shrink-0" />
+                  <AlertCircle size={14} className="mt-0.5 shrink-0" />
                   <span>{activeJob.error ?? 'Install failed'}</span>
                 </div>
               )}
             </div>
           )}
 
-          {installError && <div className="bg-red-900/30 border border-red-700 text-red-400 rounded px-3 py-2 text-sm">{installError}</div>}
+          {installError && <div className="bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm">{installError}</div>}
 
           <button type="submit" className="btn-primary w-full" disabled={!!activeJob || filesLoading || !selectedFileId}>
             {activeJob && (activeJob.status === 'running' || activeJob.status === 'queued')
@@ -279,7 +279,7 @@ export function CurseForgePackForm({ defaults, onBack, onDone }: { defaults: New
         </button>
       </form>
 
-      {searchError && <div className="bg-red-900/30 border border-red-700 text-red-400 rounded px-3 py-2 text-sm mb-3">{searchError}</div>}
+      {searchError && <div className="bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm mb-3">{searchError}</div>}
 
       <div className="flex-1 overflow-y-auto space-y-2 min-h-0">
         {searching && !hits.length ? (
@@ -298,9 +298,9 @@ export function CurseForgePackForm({ defaults, onBack, onDone }: { defaults: New
                 className="card p-4 flex items-start gap-3 w-full text-left hover:border-mc-green/50 transition-colors group"
               >
                 {hit.logo?.url ? (
-                  <img src={imgProxy(hit.logo.url)} alt="" className="w-10 h-10 rounded flex-shrink-0 object-cover" />
+                  <img src={imgProxy(hit.logo.url)} alt="" className="w-10 h-10 rounded-sm shrink-0 object-cover" />
                 ) : (
-                  <div className="w-10 h-10 rounded bg-mc-dark flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 rounded-sm bg-mc-dark flex items-center justify-center shrink-0">
                     <Package size={18} className="text-mc-muted" />
                   </div>
                 )}
@@ -311,7 +311,7 @@ export function CurseForgePackForm({ defaults, onBack, onDone }: { defaults: New
                   </div>
                   <p className="text-xs text-mc-muted mt-0.5 line-clamp-2">{hit.summary}</p>
                 </div>
-                <ChevronRight size={16} className="text-mc-muted group-hover:text-mc-green transition-colors flex-shrink-0 mt-1" />
+                <ChevronRight size={16} className="text-mc-muted group-hover:text-mc-green transition-colors shrink-0 mt-1" />
               </button>
             ))}
             {totalPages > 1 && (

@@ -8,8 +8,8 @@ interface ScrollableTabsProps {
 }
 
 const SIDES = [
-  { side: 'left', direction: -1, Icon: ChevronLeft, look: 'left-0 justify-start bg-gradient-to-r' },
-  { side: 'right', direction: 1, Icon: ChevronRight, look: 'right-0 justify-end bg-gradient-to-l' },
+  { side: 'left', direction: -1, Icon: ChevronLeft, look: 'left-0 md:justify-start bg-linear-to-r' },
+  { side: 'right', direction: 1, Icon: ChevronRight, look: 'right-0 md:justify-end bg-linear-to-l' },
 ] as const;
 
 /** A row of tabs that shows an arrow on each side that has more. */

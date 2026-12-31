@@ -60,7 +60,7 @@ test('should never tell the RCON password', async () => {
   }
 });
 
-test('should keep the RCON password out of the properties, also when saving them', async () => {
+test('should keep the RCON password out of the properties, and still offer hidden files', async () => {
   const headers = { Cookie: getCookie(await signIn('right')) };
   const { id } = JSON.parse(await (await send('/api/servers', { name: 'c', type: 'paper', mcVersion: '1.21.4', port: 25998 }, headers)).text()).data;
   const file = path.join(dataDir, 'servers', id, 'server.properties');
@@ -70,6 +70,11 @@ test('should keep the RCON password out of the properties, also when saving them
   expect((await (await fetch(base + url, { headers })).json()).data).toEqual({ pvp: 'true' });
   await send(url, { pvp: 'false', 'rcon.password': 'changed' }, headers, 'PUT');
   expect(fs.readFileSync(file, 'utf8')).toContain('pvp=false\nrcon.password=secret\n');
+
+  fs.mkdirSync(path.join(path.dirname(file), '.cache'));
+  fs.writeFileSync(path.join(path.dirname(file), '.cache/.hidden'), 'found');
+  const download = await fetch(`${base}/api/servers/${id}/files/download?path=.cache/.hidden`, { headers });
+  expect(await download.text()).toBe('found');
 });
 
 // Last, because it uses up the limit.

@@ -43,7 +43,7 @@ export default function CrashBanner({ serverId, issues, onFixed }: Props) {
         className="w-full flex items-center gap-2 px-4 py-3 text-left hover:bg-red-900/20 transition-colors"
         onClick={() => setExpanded((v) => !v)}
       >
-        <AlertTriangle size={16} className="text-red-400 flex-shrink-0" />
+        <AlertTriangle size={16} className="text-red-400 shrink-0" />
         <span className="font-medium text-red-300 text-sm flex-1">
           Crash: {issues.length} issue{issues.length !== 1 ? 's' : ''} found
         </span>
@@ -67,7 +67,7 @@ export default function CrashBanner({ serverId, issues, onFixed }: Props) {
           </div>
 
           {fixError && (
-            <div className="text-red-400 text-xs bg-red-900/20 border border-red-800 rounded px-2 py-1">{fixError}</div>
+            <div className="text-red-400 text-xs bg-red-900/20 border border-red-800 rounded-sm px-2 py-1">{fixError}</div>
           )}
 
           {fixable && (

@@ -16,13 +16,13 @@ export function JvmFlagGuide({ flags, javaVersion, onChange }: JvmFlagGuideProps
       {problems.length > 0 && (
         <ul role="status" className="space-y-1 text-yellow-400">
           {problems.map((problem) => (
-            <li key={problem} className="flex gap-2"><AlertTriangle size={13} className="mt-px flex-shrink-0" />{problem}</li>
+            <li key={problem} className="flex gap-2"><AlertTriangle size={13} className="mt-px shrink-0" />{problem}</li>
           ))}
         </ul>
       )}
-      <details className="group rounded border border-mc-border">
-        <summary className="flex cursor-pointer list-none items-center gap-2 rounded px-3 py-2 text-gray-300 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-mc-green [&::-webkit-details-marker]:hidden">
-          <ChevronRight size={13} className="flex-shrink-0 transition-transform group-open:rotate-90" />
+      <details className="group rounded-sm border border-mc-border">
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-sm px-3 py-2 text-gray-300 hover:text-white focus:outline-hidden focus-visible:ring-1 focus-visible:ring-mc-green [&::-webkit-details-marker]:hidden">
+          <ChevronRight size={13} className="shrink-0 transition-transform group-open:rotate-90" />
           What do these flags do?
         </summary>
         <div className="space-y-3 border-t border-mc-border px-3 py-3">

@@ -22,9 +22,9 @@ export function ServerButton({ id, name, className, selection, onOpen, children 
   return (
     <button
       type="button" role="checkbox" aria-checked={isSelected} aria-label={name} onClick={() => selection.toggle(id)}
-      className="flex w-full min-w-0 items-center gap-3 rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-mc-green"
+      className="flex w-full min-w-0 items-center gap-3 rounded-lg text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-mc-green"
     >
-      <span className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded border ${isSelected ? 'border-mc-green bg-mc-green text-black' : 'border-gray-500'}`}>
+      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border ${isSelected ? 'border-mc-green bg-mc-green text-black' : 'border-gray-500'}`}>
         {isSelected && <Check size={14} strokeWidth={3} aria-hidden />}
       </span>
       <div className={`min-w-0 flex-1 ${className}`}>{children}</div>

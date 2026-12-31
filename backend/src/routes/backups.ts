@@ -1,4 +1,5 @@
-import { Router, Request, Response, NextFunction } from 'express';
+import { Router, Response, NextFunction } from 'express';
+import type { Request } from '../types/Request';
 import { nanoid } from 'nanoid';
 import path from 'path';
 import fs from 'fs';
@@ -70,7 +71,7 @@ router.get('/:backupId/download', (req: Request, res: Response, next: NextFuncti
     if (!backup || backup.serverId !== req.params.id) {
       return next(new ApiError('Backup not found', 404));
     }
-    res.download(backup.filePath, path.basename(backup.filePath));
+    res.download(backup.filePath, path.basename(backup.filePath), { dotfiles: 'allow' });
   } catch (err) { next(err); }
 });
 

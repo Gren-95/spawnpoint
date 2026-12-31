@@ -1,4 +1,5 @@
-import { Router, Request, Response, NextFunction } from 'express';
+import { Router, Response, NextFunction } from 'express';
+import type { Request } from '../types/Request';
 import path from 'path';
 import fs from 'fs';
 import { getServer } from '../models/Server';

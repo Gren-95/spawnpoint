@@ -96,7 +96,7 @@ export function NewForm({ defaults, onBack, onDone }: { defaults: NewServerDefau
           <JvmFlagGuide flags={form.jvmFlags} javaVersion={form.javaVersion} onChange={flags => set('jvmFlags', flags)} />
         </div>}
 
-        {error && <div className="bg-red-900/30 border border-red-700 text-red-400 rounded px-3 py-2 text-sm">{error}</div>}
+        {error && <div className="bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm">{error}</div>}
 
         <button type="submit" className="btn-primary w-full" disabled={loading}>
           {loading ? 'Creating…' : 'Create Server'}

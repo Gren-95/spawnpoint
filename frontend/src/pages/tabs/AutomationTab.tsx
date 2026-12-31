@@ -19,7 +19,7 @@ export default function AutomationTab({ serverId }: { serverId: string }) {
   return (
     <div className="flex flex-col h-full">
       {/* Secondary nav */}
-      <div className="flex border-b border-mc-border px-2 bg-mc-panel/20 flex-shrink-0">
+      <div className="flex border-b border-mc-border px-2 bg-mc-panel/20 shrink-0">
         {SECTIONS.map(({ key, label, Icon }) => (
           <button
             key={key}

@@ -28,7 +28,7 @@ export function DiskSpaceWarning({ className = '' }: { className?: string }) {
 
   return (
     <div role={isCritical ? 'alert' : 'status'} className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${colors} ${className}`}>
-      <AlertTriangle size={16} className="mt-0.5 flex-shrink-0" aria-hidden />
+      <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden />
       <p>
         <span className="font-semibold">{isCritical ? 'The disk is almost full.' : 'The disk is filling up.'}</span>{' '}
         {(disk.freeBytes / BYTES_PER_GB).toFixed(1)} GB is left ({Math.floor(disk.usedPercent)}% used).{' '}

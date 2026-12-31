@@ -1,4 +1,5 @@
-import { Router, Request, Response, NextFunction } from 'express';
+import { Router, Response, NextFunction } from 'express';
+import type { Request } from '../types/Request';
 import { getServer } from '../models/Server';
 import { sendCommand, getConsoleBuf } from '../services/DockerManager';
 import { ApiError } from '../errors';

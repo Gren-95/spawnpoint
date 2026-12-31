@@ -93,7 +93,7 @@ export default function ServerDetail() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {(status === 'stopped' || status === 'crashed') && (
               <div className="relative group">
                 <button
@@ -104,7 +104,7 @@ export default function ServerDetail() {
                   <Play size={14} /> {actionLoading === 'start' ? 'Starting…' : 'Start'}
                 </button>
                 {portConflict && (
-                  <div className="absolute right-0 top-full mt-1.5 z-10 hidden group-hover:block w-56 bg-yellow-900/90 border border-yellow-700 text-yellow-200 text-xs rounded px-2.5 py-2 shadow-lg">
+                  <div className="absolute right-0 top-full mt-1.5 z-10 hidden group-hover:block w-56 bg-yellow-900/90 border border-yellow-700 text-yellow-200 text-xs rounded-sm px-2.5 py-2 shadow-lg">
                     Port {server.port} is in use by <span className="font-semibold">{portConflict.name}</span>. Starting may fail.
                   </div>
                 )}
@@ -129,12 +129,12 @@ export default function ServerDetail() {
         </div>
 
         {portConflict && (status === 'stopped' || status === 'crashed') && (
-          <div className="mt-2 text-yellow-300 text-xs bg-yellow-900/20 border border-yellow-800 rounded px-2 py-1">
+          <div className="mt-2 text-yellow-300 text-xs bg-yellow-900/20 border border-yellow-800 rounded-sm px-2 py-1">
             Port {server.port} is already in use by <span className="font-semibold">{portConflict.name}</span>. Stop it first or change this server's port.
           </div>
         )}
         {error && (
-          <div className="mt-2 text-red-400 text-xs bg-red-900/20 border border-red-800 rounded px-2 py-1">{error}</div>
+          <div className="mt-2 text-red-400 text-xs bg-red-900/20 border border-red-800 rounded-sm px-2 py-1">{error}</div>
         )}
 
         {/* Tab nav */}
@@ -146,7 +146,7 @@ export default function ServerDetail() {
               to={path ? `${baseUrl}/${path}` : baseUrl}
               end={!path}
               className={({ isActive }) =>
-                `flex items-center gap-1.5 px-3 py-2 text-sm rounded-t max-md:min-h-[44px] border-b-2 transition-colors whitespace-nowrap flex-shrink-0 ${
+                `flex items-center gap-1.5 px-3 py-2 text-sm rounded-t max-md:min-h-[44px] border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'border-mc-green text-mc-green bg-mc-green/5'
                     : 'border-transparent text-mc-muted hover:text-gray-300'

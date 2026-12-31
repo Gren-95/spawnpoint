@@ -28,7 +28,7 @@ function Avatar({ name, size = 28 }: { name: string; size?: number }) {
   if (err) {
     return (
       <div
-        className="rounded flex items-center justify-center bg-mc-border text-mc-muted text-[10px] font-bold flex-shrink-0"
+        className="rounded-sm flex items-center justify-center bg-mc-border text-mc-muted text-[10px] font-bold shrink-0"
         style={{ width: size, height: size }}
       >
         {name[0]?.toUpperCase()}
@@ -41,7 +41,7 @@ function Avatar({ name, size = 28 }: { name: string; size?: number }) {
       alt={name}
       width={size}
       height={size}
-      className="rounded flex-shrink-0"
+      className="rounded-sm shrink-0"
       onError={() => setErr(true)}
     />
   );
@@ -71,7 +71,7 @@ function BanButton({ name, disabled, onBan }: { name: string; disabled: boolean;
         }}
       />
       <button
-        className="text-xs px-2 py-1 rounded bg-red-900/50 border border-red-700/50 text-red-400 hover:bg-red-900/80 transition-colors"
+        className="text-xs px-2 py-1 rounded-sm bg-red-900/50 border border-red-700/50 text-red-400 hover:bg-red-900/80 transition-colors"
         onClick={() => { onBan(reason); setOpen(false); setReason(''); }}
       >
         Ban
@@ -141,14 +141,14 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {/* Section nav */}
-      <div className="flex flex-shrink-0 items-center gap-1 border-b border-mc-border bg-mc-panel/30 md:px-3">
+      <div className="flex shrink-0 items-center gap-1 border-b border-mc-border bg-mc-panel/30 md:px-3">
         <ScrollableTabs label="Player lists" activeKey={activeSection}>
         {sections.map(({ key, label, count, icon: Icon, color }) => (
           <button
             key={key}
             onClick={() => setActiveSection(key)}
             aria-current={activeSection === key || undefined}
-            className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
+            className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap shrink-0 -mb-px ${
               activeSection === key
                 ? 'border-mc-green text-mc-green bg-mc-green/5'
                 : 'border-transparent text-mc-muted hover:text-gray-300'
@@ -156,13 +156,13 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
           >
             <Icon size={12} className={activeSection === key ? 'text-mc-green' : color} />
             {label}
-            <span className={`min-w-[18px] text-center text-xs px-1 rounded ${activeSection === key ? 'bg-mc-green/20 text-mc-green' : 'bg-mc-dark text-mc-muted'}`}>
+            <span className={`min-w-[18px] text-center text-xs px-1 rounded-sm ${activeSection === key ? 'bg-mc-green/20 text-mc-green' : 'bg-mc-dark text-mc-muted'}`}>
               {count}
             </span>
           </button>
         ))}
         </ScrollableTabs>
-        <button onClick={load} className="btn-ghost flex-shrink-0 p-1.5" title="Refresh">
+        <button onClick={load} className="btn-ghost shrink-0 p-1.5" title="Refresh">
           <RotateCw size={12} />
         </button>
       </div>
@@ -171,14 +171,14 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {error && (
           <div className="bg-red-900/30 border border-red-700/50 text-red-400 rounded-lg px-3 py-2 text-sm flex items-center gap-2">
-            <AlertTriangle size={13} className="flex-shrink-0" />
+            <AlertTriangle size={13} className="shrink-0" />
             {error}
           </div>
         )}
 
         {!isRunning && (
           <div className="bg-yellow-900/20 border border-yellow-700/40 text-yellow-400/80 rounded-lg px-3 py-2 text-xs flex items-center gap-2">
-            <AlertTriangle size={12} className="flex-shrink-0" />
+            <AlertTriangle size={12} className="shrink-0" />
             Start the server to manage players.
           </div>
         )}
@@ -209,8 +209,8 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
                           <div className="flex items-center gap-2.5">
                             <Avatar name={name} size={24} />
                             <span className="font-mono text-gray-200">{name}</span>
-                            <span className="w-1.5 h-1.5 rounded-full bg-mc-green flex-shrink-0" />
-                            {isOp && <span className="text-xs text-yellow-400 bg-yellow-900/30 border border-yellow-700/30 px-1.5 py-0.5 rounded">OP</span>}
+                            <span className="w-1.5 h-1.5 rounded-full bg-mc-green shrink-0" />
+                            {isOp && <span className="text-xs text-yellow-400 bg-yellow-900/30 border border-yellow-700/30 px-1.5 py-0.5 rounded-sm">OP</span>}
                           </div>
                         </td>
                         <td className="px-4 py-2.5 text-right">
@@ -275,7 +275,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
                           </div>
                         </td>
                         <td className="px-4 py-2.5">
-                          <span className="text-xs text-yellow-400/80 bg-yellow-900/20 border border-yellow-700/20 px-1.5 py-0.5 rounded">
+                          <span className="text-xs text-yellow-400/80 bg-yellow-900/20 border border-yellow-700/20 px-1.5 py-0.5 rounded-sm">
                             {OP_LEVELS[op.level] ?? `Level ${op.level}`}
                           </span>
                         </td>
@@ -424,9 +424,9 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
                           <div className="flex items-center gap-2.5 flex-wrap">
                             <Avatar name={p.name} size={24} />
                             <span className="font-mono text-gray-200">{p.name}</span>
-                            {isOnline && <span className="text-xs text-mc-green bg-mc-green/20 border border-mc-green/20 px-1.5 py-0.5 rounded">Online</span>}
-                            {isOp && <span className="text-xs text-yellow-400 bg-yellow-900/30 border border-yellow-700/30 px-1.5 py-0.5 rounded">OP</span>}
-                            {isBanned && <span className="text-xs text-red-400/70 bg-red-900/20 border border-red-700/20 px-1.5 py-0.5 rounded">Banned</span>}
+                            {isOnline && <span className="text-xs text-mc-green bg-mc-green/20 border border-mc-green/20 px-1.5 py-0.5 rounded-sm">Online</span>}
+                            {isOp && <span className="text-xs text-yellow-400 bg-yellow-900/30 border border-yellow-700/30 px-1.5 py-0.5 rounded-sm">OP</span>}
+                            {isBanned && <span className="text-xs text-red-400/70 bg-red-900/20 border border-red-700/20 px-1.5 py-0.5 rounded-sm">Banned</span>}
                           </div>
                         </td>
                         <td className="px-4 py-2.5 text-xs text-mc-muted font-mono hidden sm:table-cell truncate max-w-40">{p.uuid}</td>
