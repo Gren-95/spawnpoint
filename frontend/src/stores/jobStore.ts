@@ -75,6 +75,8 @@ interface JobState {
 
   /** Initial load from REST API. Done/failed jobs go to history only, not toasts. */
   setJobs: (jobs: JobRecord[]) => void;
+  /** After a reconnect. Updates jobs shown here and adds running ones, so none keeps spinning forever. */
+  syncJobs: (jobs: JobRecord[]) => void;
   /** Real-time update from WebSocket */
   upsertJob: (job: JobRecord) => void;
   /** Hide a toast. Does not delete notification history. */
@@ -120,9 +122,18 @@ export const useJobStore = create<JobState>((set, get) => ({
     });
   },
 
+  syncJobs: (incomingJobs) => {
+    const { jobs, upsertJob } = get();
+    incomingJobs
+      .filter((job) => ['queued', 'running'].includes(job.status) || jobs.some(({ id }) => id === job.id))
+      .forEach(upsertJob);
+  },
+
   upsertJob: (job) =>
     set((s) => {
       const existing = s.jobs.find((j) => j.id === job.id);
+      const isLate = (existing?.status === 'done' || existing?.status === 'failed') && !['done', 'failed'].includes(job.status);
+      if (isLate) return s; // A quick job can finish before the answer that says it started.
       const wasActive = !existing || existing.status === 'queued' || existing.status === 'running';
       const isTerminal = job.status === 'done' || job.status === 'failed';
       const isTransition = wasActive && isTerminal;

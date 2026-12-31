@@ -14,7 +14,7 @@ import { startDiskSpaceMonitor } from './services/diskSpace';
 import { broadcastToServer, createWsServer } from './ws/wsServer';
 import { errorHandler } from './middleware/errorHandler';
 import { authMiddleware } from './middleware/auth';
-import { PORT, PUBLIC_DIR, HOST_DATA_DIR, CORS_ORIGIN, APP_VERSION } from './config';
+import { PORT, PUBLIC_DIR, BACKUPS_DIR, HOST_DATA_DIR, CORS_ORIGIN, APP_VERSION } from './config';
 
 import authRouter from './routes/auth';
 import serversRouter from './routes/servers';
@@ -33,6 +33,7 @@ import modpackUpdateRouter from './routes/modpackUpdate';
 import jobsRouter from './routes/jobs';
 import diskSpaceRouter from './routes/diskSpace';
 import settingsRouter from './routes/settings';
+import { removePartialFiles } from './utils/removePartialFiles';
 import { resetStaleJobs } from './models/Job';
 
 async function main(): Promise<void> {
@@ -44,6 +45,7 @@ async function main(): Promise<void> {
 
   initDb();
   resetStaleJobs();
+  removePartialFiles(BACKUPS_DIR);
 
   const app = express();
   if (CORS_ORIGIN) {

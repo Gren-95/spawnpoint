@@ -10,6 +10,7 @@ import { assertGameFiles, buildHorizonEnv, ensureHorizonImage, gameFilesBind, HO
 import { buildServerEnv, containerMemoryBytes } from './launchOptions';
 import { getServer } from '../models/Server';
 import { startScheduler, stopScheduler, onPlayerJoin } from './MessageScheduler';
+import { assertCanStart } from '../utils/serverLock';
 
 const STOP_TIMEOUT_SECONDS = 180; // Killing a server that is still saving can damage its world.
 
@@ -304,6 +305,7 @@ async function prepareHorizon(config: ServerConfig, hostDataDir: string): Promis
 }
 
 export async function startServer(config: ServerConfig): Promise<void> {
+  assertCanStart(config.id);
   if (inProgress.has(config.id)) throw new Error('Operation already in progress for this server');
   const rt = getRuntime(config.id);
   if (rt.status === 'running' || rt.status === 'starting') {

@@ -83,3 +83,31 @@ test('should keep the rest of the server when a world backup was packed from "."
   await restoreBackupArchive(pack('dot-world.tar.gz', source, ['.']), serverDir, 'world');
   expect([read('world/level.dat'), read('keep.txt')]).toEqual(['restored', 'keep']);
 });
+
+test('should report progress up to 100 while packing and restoring', async () => {
+  const source = path.join(root, 'progress');
+  fs.mkdirSync(source);
+  for (let i = 0; i < 20; i++) fs.writeFileSync(path.join(source, `${i}`), crypto.getRandomValues(new Uint8Array(60_000)));
+  const archive = path.join(root, 'progress.tar.gz');
+  const [packed, checked, unpacked]: number[][] = [[], [], []];
+  await createBackupArchive(source, archive, (percent) => packed.push(percent));
+  let filesWhenStopping = 0;
+  await restoreBackupArchive(archive, source, 'full', {
+    onCheckPercent: (percent) => checked.push(percent),
+    beforeReplacing: async () => { filesWhenStopping = fs.readdirSync(source).length; },
+    onUnpackPercent: (percent) => unpacked.push(percent),
+  });
+  for (const steps of [packed, checked, unpacked]) {
+    expect(steps.length).toBeGreaterThan(5);
+    expect(steps).toEqual(steps.toSorted((a, b) => a - b));
+    expect(steps.at(-1)).toBe(100);
+  }
+  expect([filesWhenStopping, fs.readdirSync(source).length]).toEqual([20, 20]);
+});
+
+test('should not stop the server for a damaged backup', async () => {
+  let hasStopped = false;
+  const restore = restoreBackupArchive(path.join(root, 'broken.tar.gz'), serverDir, 'full', { beforeReplacing: async () => { hasStopped = true; } });
+  await expect(restore).rejects.toThrow('damaged');
+  expect(hasStopped).toBe(false);
+});

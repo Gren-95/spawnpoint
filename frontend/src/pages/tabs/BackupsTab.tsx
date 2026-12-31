@@ -2,11 +2,14 @@ import { useState, useEffect, useRef } from 'react';
 import { Archive, RotateCw, Trash2, Download, Plus, Globe, HardDrive, Package, Upload, Clock, Loader2, CheckCircle2, FolderOpen, Copy, Check, X } from 'lucide-react';
 import { api } from '../../api/client';
 import { useServersStore } from '../../stores/serversStore';
+import { JobProgress } from '../../components/JobProgress';
+import { useJobStore, type JobRecord } from '../../stores/jobStore';
 import { DiskSpaceWarning } from '../../components/DiskSpaceWarning';
 import { Select } from '../../components/ui/Select';
 import { Switch } from '../../components/ui/Switch';
 import { fetchSettings, type BackupRules } from '../../api/settings';
 import { formatHour, INTERVAL_OPTIONS, RETAIN_OPTIONS } from '../../utils/backupOptions';
+import { parseDbTime } from '../../utils/parseDbTime';
 import { formatTimeZone } from '../../utils/wallClock';
 
 interface Backup {
@@ -44,11 +47,11 @@ function fmtSize(b: number) {
 }
 
 function fmtRelative(isoStr: string): string {
-  const diff = Date.now() - new Date(isoStr).getTime();
+  const diff = Date.now() - parseDbTime(isoStr).getTime();
   const m = Math.floor(diff / 60000);
   const h = Math.floor(m / 60);
   const d = Math.floor(h / 24);
-  if (d > 30) return new Date(isoStr).toLocaleString();
+  if (d > 30) return parseDbTime(isoStr).toLocaleString();
   if (d > 0) return `${d}d ago`;
   if (h > 0) return `${h}h ago`;
   if (m > 0) return `${m}m ago`;
@@ -232,17 +235,19 @@ function SaveLocationsModal({ serverId, worldDirs, onClose }: {
   );
 }
 
+const WORKS_ON_FILES = ['backup', 'restore', 'update_modpack'];
+
 export default function BackupsTab({ serverId }: { serverId: string }) {
   const backingUp = useServersStore((s) => s.servers.find((sv) => sv.id === serverId)?.runtime.backingUp ?? false);
   const [data, setData] = useState<BackupsData | null>(null);
+  const upsertJob = useJobStore((s) => s.upsertJob);
   const [loading, setLoading] = useState(true);
-  const [creating, setCreating] = useState(false);
+  const activeJob = useJobStore((s) => s.jobs.find((job) => job.serverId === serverId && WORKS_ON_FILES.includes(job.type) && ['queued', 'running'].includes(job.status)));
+  const isBusy = activeJob !== undefined;
   const [baseLabel, setBaseLabel] = useState('');
   const [suggestedBase, setSuggestedBase] = useState('');
   const [backupType, setBackupType] = useState<'full' | 'world'>('world');
   const [error, setError] = useState('');
-  const [restoring, setRestoring] = useState<string | null>(null);
-  const [restoreSuccess, setRestoreSuccess] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const uploadRef = useRef<HTMLInputElement>(null);
   const [schedule, setSchedule] = useState<BackupSchedule>({
@@ -313,7 +318,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
     setSavingSchedule(false);
   }
 
-  useEffect(() => { load(); }, [serverId]);
+  useEffect(() => { if (!isBusy) load(); }, [serverId, isBusy]); // Again when a backup is done.
   useEffect(() => {
     fetchSettings()
       .then((settings) => setRules({ quietHours: settings.backup_rules.quietHours, timeZone: settings.time_zone }))
@@ -321,37 +326,30 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
   }, []);
 
   async function create() {
-    setCreating(true);
+    if (isBusy) return;
     setError('');
     try {
-      await api.post(`/servers/${serverId}/backups`, {
+      upsertJob(await api.post<JobRecord>(`/servers/${serverId}/backups`, {
+        background: true,
         label: label || undefined,
         type: backupType,
         announceMessage: announceEnabled ? announceMessage : undefined,
-      });
+      }));
       setBaseLabel(suggestedBase);
-      setSuccessToast('Backup created successfully');
-      setTimeout(() => setSuccessToast(null), 3000);
-      load();
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Backup failed');
     }
-    setCreating(false);
   }
 
   async function restore(backup: Backup) {
     if (confirmRestoreId !== backup.id) { setConfirmRestoreId(backup.id); setConfirmDeleteId(null); return; }
     setConfirmRestoreId(null);
-    setRestoring(backup.id);
     setError('');
-    setRestoreSuccess(null);
     try {
-      await api.post(`/servers/${serverId}/backups/${backup.id}/restore`);
-      setRestoreSuccess(backup.label);
+      upsertJob(await api.post<JobRecord>(`/servers/${serverId}/backups/${backup.id}/restore`, { background: true }));
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Restore failed');
     }
-    setRestoring(null);
   }
 
   async function onUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -391,6 +389,8 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
     <div className="p-4 space-y-4 overflow-y-auto h-full">
       <DiskSpaceWarning />
 
+      {activeJob && <JobProgress job={activeJob} />}
+
       {/* In-progress banner */}
       {backingUp && (
         <div className="flex items-center gap-2.5 bg-mc-green/10 border border-mc-green/30 rounded-lg px-4 py-3 text-sm text-mc-green">
@@ -406,21 +406,6 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
         <div className="flex items-center gap-2 bg-mc-green/10 border border-mc-green/30 rounded-lg px-3 py-2 text-sm text-mc-green">
           <CheckCircle2 size={14} className="flex-shrink-0" />
           {successToast}
-        </div>
-      )}
-
-      {restoreSuccess && (
-        <div className="flex items-center gap-2.5 bg-mc-green/10 border border-mc-green/30 rounded-lg px-4 py-3 text-sm text-mc-green">
-          <CheckCircle2 size={15} className="flex-shrink-0" />
-          <div>
-            <span className="font-medium">Restore complete.</span>
-            <span className="text-mc-green/70 ml-1">
-              "{restoreSuccess}" has been restored. The server has been restarted if it was running.
-            </span>
-          </div>
-          <button onClick={() => setRestoreSuccess(null)} className="ml-auto text-mc-green/50 hover:text-mc-green transition-colors flex-shrink-0">
-            ×
-          </button>
         </div>
       )}
 
@@ -536,8 +521,8 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
         </div>
 
         <div className="flex gap-2 pt-1">
-          <button onClick={create} className="btn-primary flex-1" disabled={creating}>
-            {creating
+          <button onClick={create} className="btn-primary flex-1" disabled={isBusy}>
+            {activeJob?.type === 'backup'
               ? <><Loader2 size={13} className="animate-spin" /> Creating…</>
               : <><Plus size={13} /> Create {backupType === 'world' ? 'world save' : 'full'} backup</>
             }
@@ -593,7 +578,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
                     </span>
                   </td>
                   <td className="px-4 py-2.5 text-right text-mc-muted text-xs">{fmtSize(b.sizeBytes)}</td>
-                  <td className="px-4 py-2.5 text-right text-mc-muted text-xs hidden md:table-cell" title={new Date(b.createdAt).toLocaleString()}>
+                  <td className="px-4 py-2.5 text-right text-mc-muted text-xs hidden md:table-cell" title={parseDbTime(b.createdAt).toLocaleString()}>
                     {fmtRelative(b.createdAt)}
                   </td>
                   <td className="px-4 py-2.5">
@@ -628,11 +613,11 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
                           </a>
                           <button
                             onClick={() => restore(b)}
-                            disabled={restoring === b.id}
+                            disabled={isBusy}
                             className="p-1.5 rounded hover:bg-yellow-900/30 text-mc-muted hover:text-yellow-400 disabled:opacity-40 transition-colors"
                             title="Restore"
                           >
-                            <RotateCw size={13} className={restoring === b.id ? 'animate-spin' : ''} />
+                            <RotateCw size={13} />
                           </button>
                           <button
                             onClick={() => remove(b.id)}

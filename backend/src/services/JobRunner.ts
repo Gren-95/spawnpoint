@@ -22,6 +22,7 @@ import { getHostDataDir } from './hostDataDir';
 import { DISCORD_COLORS } from './discord';
 import { notify } from './notify';
 import { getModsDir } from '../utils/getModsDir';
+import { withServerLock } from '../utils/serverLock';
 import type { JobType } from '../types';
 
 type Progress = (progress: number, step: string) => void;
@@ -30,12 +31,28 @@ function emit(job: JobRecord): void {
   broadcastAll({ type: 'job_update', job });
 }
 
+function notifyInstall(job: JobRecord, outcome: string, color: number, description?: string): void {
+  if (job.type !== 'install_modpack' && job.type !== 'update_modpack') return;
+  void notify('install', { title: `${job.label}: ${outcome}`, description, color });
+}
+
+/** Runs in the background. The returned job is followed through job_update messages. */
+export function startJob(data: Parameters<typeof createJob>[0], fn: (progress: Progress) => Promise<unknown>): JobRecord {
+  const job = createJob(data);
+  void run(job.id, fn);
+  return getJob(job.id)!;
+}
+
 async function run(jobId: string, fn: (progress: Progress) => Promise<unknown>): Promise<void> {
   const started = updateJob(jobId, { status: 'running', progress: 0, step: 'Starting…' });
   if (started) emit(started);
 
   try {
-    const progress: Progress = (p, step) => {
+    let last = '';
+    const progress: Progress = (exact, step) => {
+      const p = Math.floor(exact);
+      if (last === `${p} ${step}`) return; // Packing reports every single file.
+      last = `${p} ${step}`;
       const updated = updateJob(jobId, { progress: p, step });
       if (updated) emit(updated);
     };
@@ -43,14 +60,14 @@ async function run(jobId: string, fn: (progress: Progress) => Promise<unknown>):
     const done = updateJob(jobId, { status: 'done', progress: 100, step: 'Complete', result });
     if (done) {
       emit(done);
-      void notify('install', { title: `${done.label}: done`, color: DISCORD_COLORS.good });
+      notifyInstall(done, 'done', DISCORD_COLORS.good);
     }
   } catch (err) {
     const error = err instanceof Error ? err.message : String(err);
     const failed = updateJob(jobId, { status: 'failed', step: 'Failed', error });
     if (failed) {
       emit(failed);
-      void notify('install', { title: `${failed.label}: failed`, description: error, color: DISCORD_COLORS.bad });
+      notifyInstall(failed, 'failed', DISCORD_COLORS.bad, error);
     }
   }
 }
@@ -198,7 +215,7 @@ export function enqueueUpdateModpack(params: {
 
   const job = createJob({ type: 'update_modpack' as JobType, label, serverId: params.serverId });
 
-  run(job.id, async (progress) => {
+  run(job.id, (progress) => withServerLock(params.serverId, 'update', async () => {
     const sv = getServer(params.serverId);
     if (!sv) throw new Error('Server not found');
     if (!sv.modpackSource || !sv.modpackProjectId) throw new Error('No tracked modpack source');
@@ -300,7 +317,7 @@ export function enqueueUpdateModpack(params: {
       backupId: backupSizeBytes > 0 ? backupId : null,
       modsDownloaded: importResult.modsDownloaded,
     };
-  });
+  }));
 
   return getJob(job.id)!;
 }

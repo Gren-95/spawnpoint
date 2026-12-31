@@ -44,8 +44,8 @@ function JobItem({ job, onDismiss }: { job: JobRecord; onDismiss: () => void }) 
   return (
     <div className={`
       flex items-start gap-3 p-3 rounded-lg border text-sm
-      ${isDone ? 'bg-green-950/40 border-green-800/40' : ''}
-      ${isFailed ? 'bg-red-950/40 border-red-800/40' : ''}
+      ${isDone ? 'bg-green-950 border-green-800' : ''}
+      ${isFailed ? 'bg-red-950 border-red-800' : ''}
       ${isActive ? 'bg-mc-panel border-mc-border' : ''}
     `}>
       {/* Icon */}
@@ -70,10 +70,10 @@ function JobItem({ job, onDismiss }: { job: JobRecord; onDismiss: () => void }) 
           </>
         )}
         {isDone && (
-          <div className="text-xs text-green-400/70 mt-0.5">Completed</div>
+          <div className="text-xs text-green-300 mt-0.5">Completed</div>
         )}
         {isFailed && (
-          <div className="text-xs text-red-400/80 mt-0.5 line-clamp-2">{job.error ?? 'Unknown error'}</div>
+          <div className="text-xs text-red-300 mt-0.5 line-clamp-2">{job.error ?? 'Unknown error'}</div>
         )}
       </div>
 

@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { getServer } from '../models/Server';
 import { cfEnabled, cfGet } from '../services/CurseForgeClient';
+import { assertNotBusy } from '../utils/serverLock';
 import { enqueueUpdateModpack } from '../services/JobRunner';
 import { ApiError } from '../errors';
 
@@ -86,6 +87,7 @@ router.post('/update', (req: Request, res: Response, next: NextFunction) => {
       return next(new ApiError('CurseForge API key not configured', 503));
     }
 
+    assertNotBusy(server.id);
     const job = enqueueUpdateModpack({ serverId: server.id, versionId });
     res.status(202).json({ success: true, data: { jobId: job.id } });
   } catch (err) { next(err); }

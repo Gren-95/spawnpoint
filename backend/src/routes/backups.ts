@@ -5,8 +5,10 @@ import fs from 'fs';
 import multer from 'multer';
 import { getServer } from '../models/Server';
 import { listBackups, getBackup, createBackup } from '../models/Backup';
-import { createBackupArchive, createWorldBackupArchive, restoreBackupArchive, detectWorldDirs, detectModpackInfo } from '../services/BackupService';
-import { stopServer, startServer, getServerRuntime, sendCommand } from '../services/DockerManager';
+import { detectWorldDirs, detectModpackInfo } from '../services/BackupService';
+import { startJob } from '../services/JobRunner';
+import { makeBackup, restoreBackup } from '../services/manualBackups';
+import { assertNotBusy } from '../utils/serverLock';
 import { SERVERS_DIR, BACKUPS_DIR } from '../config';
 import { getTimeZone } from '../models/DashboardSettings';
 import { getWallClock } from '../utils/getWallClock';
@@ -48,22 +50,15 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
     const type: 'full' | 'world' = req.body.type === 'world' ? 'world' : 'full';
     const announceMessage = typeof req.body.announceMessage === 'string' ? req.body.announceMessage.trim() : '';
 
-    const rt = getServerRuntime(server.id);
-    if (announceMessage && rt.status === 'running') {
-      try { await sendCommand(server, `say ${announceMessage}`); } catch { /* best-effort */ }
+    const request = { label, type, announceMessage };
+
+    if (req.body.background === true) {
+      assertNotBusy(server.id);
+      const job = startJob({ type: 'backup', label: `Back up ${server.name}`, serverId: server.id }, (progress) => makeBackup(server, request, progress));
+      res.status(202).json({ success: true, data: job });
+      return;
     }
-
-    const id = nanoid(10);
-    const timestamp = new Date().toISOString().replace(/[:.]/g, '-').replace('T', '_').slice(0, 19);
-    const safeName = server.name.replace(/[^a-zA-Z0-9_-]/g, '_');
-    const filePath = path.join(BACKUPS_DIR, `${safeName}_${type}_${timestamp}.tar.gz`);
-    const serverDir = path.join(SERVERS_DIR, server.id);
-
-    const sizeBytes = type === 'world'
-      ? await createWorldBackupArchive(serverDir, filePath)
-      : await createBackupArchive(serverDir, filePath);
-
-    const record = createBackup({ id, serverId: server.id, label, filePath, sizeBytes, type });
+    const record = await makeBackup(server, request, () => undefined);
     res.status(201).json({ success: true, data: record });
   } catch (err) { next(err); }
 });
@@ -91,15 +86,13 @@ router.post('/:backupId/restore', async (req: Request, res: Response, next: Next
       return next(new ApiError('Backup file missing from disk', 404));
     }
 
-    const rt = getServerRuntime(server.id);
-    const wasRunning = rt.status === 'running';
-    if (wasRunning) await stopServer(server.id);
-
-    const serverDir = path.join(SERVERS_DIR, server.id);
-    await restoreBackupArchive(backup.filePath, serverDir, backup.type);
-
-    if (wasRunning) await startServer(server);
-
+    if (req.body.background === true) {
+      assertNotBusy(server.id);
+      const job = startJob({ type: 'restore', label: `Restore ${server.name}`, serverId: server.id }, (progress) => restoreBackup(server, backup, progress));
+      res.status(202).json({ success: true, data: job });
+      return;
+    }
+    await restoreBackup(server, backup, () => undefined);
     res.json({ success: true });
   } catch (err) { next(err); }
 });
@@ -135,6 +128,7 @@ router.delete('/:backupId', (req: Request, res: Response, next: NextFunction) =>
     if (!backup || backup.serverId !== req.params.id) {
       return next(new ApiError('Backup not found', 404));
     }
+    assertNotBusy(req.params.id);
     removeBackup(backup);
     res.json({ success: true });
   } catch (err) { next(err); }

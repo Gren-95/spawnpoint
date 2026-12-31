@@ -5,6 +5,7 @@ import { api } from '../../api/client';
 import { useServersStore, type Server } from '../../stores/serversStore';
 import { useJobStore, type JobRecord } from '../../stores/jobStore';
 import { JAVA_VERSIONS } from '../forms/shared';
+import { parseDbTime } from '../../utils/parseDbTime';
 import { DeleteServer } from './DeleteServer';
 import { JvmFlagGuide } from '../forms/JvmFlagGuide';
 import { NumberInput } from '../../components/ui/NumberInput';
@@ -290,7 +291,7 @@ export default function SettingsTab({ server }: { server: Server }) {
       <div className="flex items-center border-b border-mc-border bg-mc-panel/30 flex-shrink-0 overflow-x-auto scrollbar-none">
         <StatChip label="Type" value={<span className="capitalize">{server.type}</span>} color="text-mc-green" />
         <StatChip label="MC" value={server.mcVersion} color="text-blue-400" />
-        <StatChip label="Created" value={new Date(server.createdAt).toLocaleDateString()} />
+        <StatChip label="Created" value={parseDbTime(server.createdAt).toLocaleDateString()} />
         {diskUsage ? (
           <>
             <StatChip label="Server Files" value={fmtBytes(diskUsage.serverFiles)} icon={<HardDrive size={10} />} color="text-purple-400" />

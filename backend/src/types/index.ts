@@ -80,7 +80,7 @@ export interface BackupRecord {
 }
 
 export type JobStatus = 'queued' | 'running' | 'done' | 'failed';
-export type JobType = 'install_modpack' | 'update_modpack';
+export type JobType = 'install_modpack' | 'update_modpack' | 'backup' | 'restore';
 
 export interface JobRecord {
   id: string;

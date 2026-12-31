@@ -15,6 +15,7 @@ import { safePath, dirSizeSync, readFile, writeFile, parseProperties, stringifyP
 import { HORIZON_MC_VERSION } from '../services/horizon';
 import { listBackups } from '../models/Backup';
 import { removeBackup } from '../services/removeBackup';
+import { assertNotBusy } from '../utils/serverLock';
 import { ApiError } from '../errors';
 
 const router = Router();
@@ -119,6 +120,7 @@ router.delete('/:id', async (req: Request, res: Response, next: NextFunction) =>
   try {
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
+    assertNotBusy(server.id);
 
     const rt = getServerRuntime(server.id);
     if (rt.status === 'running' || rt.status === 'starting') {
@@ -147,6 +149,7 @@ router.post('/:id/duplicate', async (req: Request, res: Response, next: NextFunc
   try {
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
+    assertNotBusy(server.id);
 
     const rt = getServerRuntime(server.id);
     if (rt.status !== 'stopped' && rt.status !== 'crashed') {

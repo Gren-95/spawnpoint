@@ -9,6 +9,7 @@ import type { BackupRecord, ServerConfig } from '../types';
 import { chooseBackupsToDelete, isAutoBackup } from '../utils/autoBackups';
 import { getWallClock } from '../utils/getWallClock';
 import { hasChangedSince } from '../utils/hasChangedSince';
+import { isBusy, withServerLock } from '../utils/serverLock';
 import { isBackupDue } from '../utils/isBackupDue';
 import { createBackupArchive } from './BackupService';
 import { DISCORD_COLORS } from './discord';
@@ -51,9 +52,9 @@ async function needsBackup(server: ServerConfig): Promise<boolean> {
 
 async function backUpIfNeeded(server: ServerConfig): Promise<void> {
   try {
-    if (!await needsBackup(server)) return;
+    if (isBusy(server.id) || !await needsBackup(server) || isBusy(server.id)) return; // Looking for changes can take a while.
     setBackingUp(server.id, true);
-    await runAutoBackup(server).finally(() => setBackingUp(server.id, false));
+    await withServerLock(server.id, 'backup', () => runAutoBackup(server)).finally(() => setBackingUp(server.id, false));
     failing.delete(server.id);
   } catch (err) {
     console.error(`[BackupScheduler] Auto-backup failed for "${server.name}":`, err);

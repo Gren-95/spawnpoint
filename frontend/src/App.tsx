@@ -22,6 +22,7 @@ type AuthState = 'loading' | 'unauthenticated' | 'authenticated';
 
 export default function App() {
   const setServers = useServersStore((s) => s.setServers);
+  const syncJobs = useJobStore((s) => s.syncJobs);
   const servers = useServersStore((s) => s.servers);
   const setJobs = useJobStore((s) => s.setJobs);
   const [auth, setAuth] = useState<AuthState>('loading');
@@ -48,7 +49,10 @@ export default function App() {
     fetchServers();
     api.get<JobRecord[]>('/jobs').then(setJobs).catch(() => {});
     // Re-sync on WS connect/reconnect to catch any missed status changes
-    const unsubWs = onWsConnect(fetchServers);
+    const unsubWs = onWsConnect(() => {
+      fetchServers();
+      api.get<JobRecord[]>('/jobs').then(syncJobs).catch(() => {});
+    });
     return unsubWs;
   }, [auth]);
 

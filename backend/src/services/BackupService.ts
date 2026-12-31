@@ -5,7 +5,9 @@ import { createWriteStream } from 'fs';
 import { parseProperties } from './FileService';
 import { splitLoaderId } from '../utils/splitLoaderId';
 import { ApiError } from '../errors';
-import { listArchive } from '../utils/listArchive';
+import { getFolderBytes } from '../utils/getFolderBytes';
+import { PARTIAL_SUFFIX } from '../utils/removePartialFiles';
+import { runTar } from '../utils/runTar';
 
 export interface ModpackInfo {
   name?: string;
@@ -193,49 +195,55 @@ export function detectWorldDirs(serverDir: string): string[] {
   return [...ordered, ...extras];
 }
 
-/** A failed write, such as on a full disk, removes the half-written file and throws. */
-async function writeArchive(outputPath: string, addFiles: (archive: TarArchive) => void): Promise<number> {
+type OnPercent = (percent: number) => void;
+
+async function getTotalBytes(dirs: string[]): Promise<number> {
+  const sizes = await Promise.all(dirs.map(getFolderBytes));
+  return sizes.reduce((sum, size) => sum + size, 0);
+}
+
+/** The file gets its real name when it is complete. A failed write, such as on a full disk, removes it and throws. */
+async function writeArchive(outputPath: string, sources: { from: string; to: string | false }[], onPercent?: OnPercent): Promise<number> {
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+  const totalBytes = onPercent ? await getTotalBytes(sources.map(({ from }) => from)) : 0;
+  const partialPath = outputPath + PARTIAL_SUFFIX;
   try {
-    return await new Promise((resolve, reject) => {
-      const output = createWriteStream(outputPath);
+    const sizeBytes = await new Promise<number>((resolve, reject) => {
+      const output = createWriteStream(partialPath);
       const archive = new TarArchive({ gzip: true });
       output.on('close', () => resolve(archive.pointer()));
       output.on('error', reject);
       archive.on('error', reject);
+      // A running server can grow while it is packed.
+      if (totalBytes) archive.on('progress', ({ fs: { processedBytes } }) => onPercent?.(Math.min((processedBytes / totalBytes) * 100, 100)));
       archive.pipe(output);
-      addFiles(archive);
+      for (const { from, to } of sources) archive.directory(from, to);
       archive.finalize();
     });
+    fs.renameSync(partialPath, outputPath);
+    return sizeBytes;
   } catch (err) {
-    fs.rmSync(outputPath, { force: true });
+    fs.rmSync(partialPath, { force: true });
+    if ((err as NodeJS.ErrnoException).code === 'ENOSPC') throw new ApiError('There is no space left on the disk', 507);
     throw err;
   }
 }
 
-export function createBackupArchive(serverDir: string, outputPath: string): Promise<number> {
-  return writeArchive(outputPath, (archive) => archive.directory(serverDir, false));
+export function createBackupArchive(serverDir: string, outputPath: string, onPercent?: OnPercent): Promise<number> {
+  return writeArchive(outputPath, [{ from: serverDir, to: false }], onPercent);
 }
 
-export async function createWorldBackupArchive(serverDir: string, outputPath: string): Promise<number> {
+export async function createWorldBackupArchive(serverDir: string, outputPath: string, onPercent?: OnPercent): Promise<number> {
   const worldDirs = detectWorldDirs(serverDir);
-  if (worldDirs.length === 0) throw new Error('No world directories found — has the server started at least once?');
-  return writeArchive(outputPath, (archive) => {
-    for (const dir of worldDirs) archive.directory(path.join(serverDir, dir), dir);
-  });
-}
-
-async function execFile(cmd: string, args: string[]): Promise<{ stdout: string }> {
-  const { execFile: _execFile } = await import('child_process');
-  const { promisify } = await import('util');
-  return promisify(_execFile)(cmd, args);
+  if (worldDirs.length === 0) throw new ApiError('No world found. Has the server started at least once?', 409);
+  return writeArchive(outputPath, worldDirs.map((dir) => ({ from: path.join(serverDir, dir), to: dir })), onPercent);
 }
 
 /** Throws if any entry in the tar archive contains path traversal sequences. */
-async function listSafePaths(archivePath: string): Promise<string[]> {
-  let paths: string[];
+async function listSafePaths(archivePath: string, onPercent?: OnPercent): Promise<string[]> {
+  const paths: string[] = [];
   try {
-    paths = await listArchive(archivePath);
+    await runTar(['-tz'], archivePath, { onLine: (line) => paths.push(line), onPercent });
   } catch (err) {
     console.error('[backup] Could not read an archive:', err);
     throw new ApiError('This backup is damaged or not a .tar.gz file', 400);
@@ -244,18 +252,27 @@ async function listSafePaths(archivePath: string): Promise<string[]> {
   return paths;
 }
 
-async function extractArchive(archivePath: string, serverDir: string): Promise<void> {
+async function extractArchive(archivePath: string, serverDir: string, onPercent?: OnPercent): Promise<void> {
   fs.mkdirSync(serverDir, { recursive: true });
   try {
-    await execFile('tar', ['-xzf', archivePath, '-C', serverDir]);
+    await runTar(['-xz', '-C', serverDir], archivePath, { onPercent });
   } catch (err) {
     console.error('[backup] Could not unpack an archive:', err);
     throw new ApiError('Could not unpack the backup. Check that there is enough free disk space.', 500);
   }
 }
 
-export async function restoreBackupArchive(archivePath: string, serverDir: string, type: 'full' | 'world'): Promise<void> {
-  const paths = await listSafePaths(archivePath); // Before anything is deleted.
+interface RestoreSteps {
+  onCheckPercent?: OnPercent;
+  beforeReplacing?: () => Promise<void>; // The backup is fine, and nothing has been deleted yet.
+  onUnpackPercent?: OnPercent;
+}
+
+export async function restoreBackupArchive(
+  archivePath: string, serverDir: string, type: 'full' | 'world', { onCheckPercent, beforeReplacing, onUnpackPercent }: RestoreSteps = {},
+): Promise<void> {
+  const paths = await listSafePaths(archivePath, onCheckPercent);
+  await beforeReplacing?.();
 
   if (type === 'full') {
     fs.rmSync(serverDir, { recursive: true, force: true });
@@ -266,5 +283,5 @@ export async function restoreBackupArchive(archivePath: string, serverDir: strin
       fs.rmSync(path.join(serverDir, dir), { recursive: true, force: true });
     }
   }
-  await extractArchive(archivePath, serverDir);
+  await extractArchive(archivePath, serverDir, onUnpackPercent);
 }

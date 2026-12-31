@@ -2,10 +2,11 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, CheckCircle2, AlertCircle, ArrowRight, Trash2 } from 'lucide-react';
 import { useJobStore, type JobNotification } from '../stores/jobStore';
+import { parseDbTime } from '../utils/parseDbTime';
 
 function timeAgo(ts: string): string {
   try {
-    const diff = Date.now() - new Date(ts).getTime();
+    const diff = Date.now() - parseDbTime(ts).getTime();
     const s = Math.floor(diff / 1000);
     if (s < 60) return 'just now';
     const m = Math.floor(s / 60);

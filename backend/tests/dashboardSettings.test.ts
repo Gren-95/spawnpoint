@@ -148,3 +148,29 @@ test('should add an uploaded backup to a server', async () => {
   const { data } = await res.json();
   expect([res.status, data.label, fs.readFileSync(data.filePath, 'utf8')]).toEqual([201, 'mine', 'content']);
 });
+
+test('should back up and restore in the background, and say why it failed', async () => {
+  const { id } = await addServer({ name: 'Jobs' });
+  const world = path.join(dataDir, 'servers', id, 'world');
+  const finished = async (jobId: string) => {
+    for (let i = 0; i < 100; i++) {
+      const { data } = await call('GET', `/jobs/${jobId}`);
+      if (['done', 'failed'].includes(data.status)) return data;
+      await Bun.sleep(20);
+    }
+  };
+  const failed = await finished((await call('POST', `/servers/${id}/backups`, { type: 'world', background: true })).data.id);
+  expect(failed).toMatchObject({ status: 'failed', error: 'No world found. Has the server started at least once?', serverId: id });
+
+  fs.mkdirSync(world, { recursive: true });
+  fs.writeFileSync(path.join(world, 'level.dat'), 'before');
+  const started = await call('POST', `/servers/${id}/backups`, { type: 'world', label: 'mine', background: true });
+  expect(started).toMatchObject({ status: 202, data: { type: 'backup', label: 'Back up Jobs' } });
+  expect((await finished(started.data.id)).status).toBe('done');
+
+  const [backup] = (await call('GET', `/servers/${id}/backups`)).data.backups;
+  fs.writeFileSync(path.join(world, 'level.dat'), 'after');
+  const restore = await call('POST', `/servers/${id}/backups/${backup.id}/restore`, { background: true });
+  expect(await finished(restore.data.id)).toMatchObject({ status: 'done', progress: 100 });
+  expect(fs.readFileSync(path.join(world, 'level.dat'), 'utf8')).toBe('before');
+});

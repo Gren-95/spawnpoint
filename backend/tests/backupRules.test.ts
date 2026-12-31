@@ -6,6 +6,7 @@ import { createBackupArchive } from '../src/services/BackupService';
 import type { BackupRecord } from '../src/types';
 import { chooseBackupsToDelete } from '../src/utils/autoBackups';
 import { hasChangedSince } from '../src/utils/hasChangedSince';
+import { removePartialFiles } from '../src/utils/removePartialFiles';
 import { isBackupDue } from '../src/utils/isBackupDue';
 
 const MINUTE = 60_000;
@@ -77,7 +78,15 @@ test('should notice new, deleted and unpacked files but not an untouched folder'
 
 test('should report a full disk instead of crashing', async () => {
   const target = path.join(dir, 'backup.tar.gz');
-  fs.symlinkSync('/dev/full', target); // Refuses every write. Only this link gets cleaned up.
+  fs.symlinkSync('/dev/full', `${target}.partial`); // Refuses every write. Only this link gets cleaned up.
   await expect(createBackupArchive(path.join(dir, 'server'), target)).rejects.toThrow(/ENOSPC|no space/i);
   expect(fs.readdirSync(dir)).toEqual(['server']);
+});
+
+test('should clear only half-written backups at startup', () => {
+  const backups = path.join(dir, 'backups', 'server-id');
+  fs.mkdirSync(backups, { recursive: true });
+  ['done.tar.gz', 'half.tar.gz.partial', 'notes.partial'].forEach((name) => fs.writeFileSync(path.join(backups, name), 'x'));
+  removePartialFiles(path.join(dir, 'backups'));
+  expect(fs.readdirSync(backups).sort()).toEqual(['done.tar.gz', 'notes.partial']);
 });
