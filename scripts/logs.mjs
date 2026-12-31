@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * logs.mjs — filtered Docker Compose log viewer
+ * logs.mjs: filtered Docker Compose log viewer
  *
  * Usage:
  *   node scripts/logs.mjs [filter]

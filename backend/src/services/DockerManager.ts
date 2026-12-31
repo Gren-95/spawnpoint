@@ -77,7 +77,7 @@ function pushLine(serverId: string, line: string, skipStatusInference = false): 
   if (rt.consoleBuf.length > CONSOLE_BUFFER_SIZE) rt.consoleBuf.shift();
   broadcast(serverId, { type: 'console_line', serverId, line, timestamp: Date.now() });
 
-  // Detect status from console output — skipped when replaying historical log lines during sync
+  // Detect status from console output, skipped when replaying historical log lines during sync
   if (!skipStatusInference) {
     if (/Done \([\d.]+s\)! For help/.test(line)) {
       setStatus(serverId, 'running');
@@ -93,7 +93,7 @@ function pushLine(serverId: string, line: string, skipStatusInference = false): 
     getRuntime(serverId).metrics.tps = parseFloat(tpsMatch[1]);
   }
 
-  // Parse player join/leave — NeoForge format: "[0] PlayerName joined the game"
+  // Parse player join/leave, NeoForge format: "[0] PlayerName joined the game"
   // Vanilla/Paper format: "PlayerName joined the game"
   if (line.includes('[Server thread/INFO]')) {
     const joinMatch = line.match(/(\w{3,16})\s+joined the game/);
@@ -258,7 +258,7 @@ export async function syncContainerStates(servers: ServerConfig[]): Promise<void
         if (config) startScheduler(config); // restart scheduler for servers that were running before backend restarted
       }
     } catch {
-      // Container doesn't exist — server is stopped
+      // Container doesn't exist, server is stopped
     }
   }
 }
@@ -324,7 +324,7 @@ export async function startServer(config: ServerConfig): Promise<void> {
 
   const name = containerName(config.id);
 
-  // Resolve host directory for bind mount — must be an absolute HOST path
+  // Resolve host directory for bind mount, must be an absolute HOST path
   const hostDataDir = await getHostDataDir();
   const hostDir = path.isAbsolute(config.hostDirectory)
     ? config.hostDirectory
@@ -340,7 +340,7 @@ export async function startServer(config: ServerConfig): Promise<void> {
 
   // Remove stale session.lock files so Minecraft can acquire the world lock.
   // These are left behind when a container is killed (SIGKILL) without a clean shutdown.
-  // Scan all subdirectories — don't rely on server.properties being present yet.
+  // Scan all subdirectories, don't rely on server.properties being present yet.
   try {
     const serverDataDir = path.join(SERVERS_DIR, config.id);
     if (fs.existsSync(serverDataDir)) {
@@ -486,7 +486,7 @@ export async function removeContainer(serverId: string): Promise<void> {
 
 export async function sendCommand(config: ServerConfig, command: string): Promise<void> {
   const rt = getRuntime(config.id);
-  if (rt.status !== 'running') throw new Error('Server is not running');
+  if (rt.status !== 'running') throw new Error("Server isn't running");
 
   const container = docker.getContainer(containerName(config.id));
   const exec = await container.exec({
@@ -495,7 +495,7 @@ export async function sendCommand(config: ServerConfig, command: string): Promis
       : ['rcon-cli', '--password', config.rconPassword, command],
     AttachStdout: true,
     AttachStderr: true,
-    Tty: true, // plain stream — no 8-byte mux headers
+    Tty: true, // plain stream, no 8-byte mux headers
   });
 
   // Dockerode bundles the stream payload inside the error message for exec

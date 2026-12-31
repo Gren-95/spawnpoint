@@ -106,7 +106,7 @@ export default function Dashboard() {
       {!dockerAvailable && (
         <div className="flex items-center gap-3 bg-red-900/20 border border-red-800/60 rounded-lg px-4 py-3 text-sm text-red-400">
           <AlertTriangle size={15} className="flex-shrink-0" />
-          <p className="min-w-0 break-words">Docker daemon is unreachable. Check that <code className="font-mono text-xs bg-red-900/30 px-1 rounded">/var/run/docker.sock</code> is mounted.</p>
+          <p className="min-w-0 break-words">Can't reach Docker. Check that <code className="font-mono text-xs bg-red-900/30 px-1 rounded">/var/run/docker.sock</code> is mounted.</p>
         </div>
       )}
 
@@ -446,8 +446,7 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center py-24 text-center">
       <img src="/favicon.svg" alt="" className="w-12 h-12 mb-5 opacity-40" />
-      <div className="text-xs font-mono tracking-widest uppercase text-mc-muted mb-3">no servers yet</div>
-      <h2 className="text-xl font-bold text-gray-200 mb-2">Nothing running here</h2>
+      <h2 className="text-xl font-bold text-gray-200 mb-2">No servers yet</h2>
       <p className="text-mc-muted text-sm mb-6 max-w-sm leading-relaxed">
         Create a server, pick a modpack or import one.
       </p>

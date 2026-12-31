@@ -128,7 +128,7 @@ export function CurseForgePackForm({ defaults, onBack, onDone }: { defaults: New
     const file = files.find(f => f.id === selectedFileId);
     if (!file) return;
     if (!file.downloadUrl) {
-      setInstallError('This modpack cannot be downloaded directly. Get it from CurseForge and import the .zip.');
+      setInstallError("This modpack can't be downloaded directly. Get it from CurseForge and import the .zip.");
       return;
     }
 
@@ -230,7 +230,7 @@ export function CurseForgePackForm({ defaults, onBack, onDone }: { defaults: New
               ) : activeJob.status === 'done' ? (
                 <div className="flex items-center gap-2 text-mc-green">
                   <CheckCircle2 size={14} />
-                  <span className="font-medium">Install complete! Redirecting…</span>
+                  <span className="font-medium">Installed. Opening the server…</span>
                 </div>
               ) : (
                 <div className="flex items-start gap-2 text-red-400">

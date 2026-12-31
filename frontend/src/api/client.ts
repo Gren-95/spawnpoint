@@ -31,7 +31,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     throw new ApiError(401, 'Authentication required');
   }
   if (!res.headers.get('Content-Type')?.includes('application/json')) { // Not from Spawnpoint itself.
-    throw new ApiError(res.status, res.status === 413 ? PROXY_LIMIT_MESSAGE : `Spawnpoint did not answer (${res.status}). Try again in a moment.`);
+    throw new ApiError(res.status, res.status === 413 ? PROXY_LIMIT_MESSAGE : `Spawnpoint didn't answer (${res.status}). Try again in a moment.`);
   }
   const json = await res.json();
   if (!res.ok || !json.success) {

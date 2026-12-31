@@ -38,7 +38,7 @@ import { resetStaleJobs } from './models/Job';
 
 async function main(): Promise<void> {
   if (!path.isAbsolute(HOST_DATA_DIR)) {
-    console.warn(`[warn] HOST_DATA_DIR="${HOST_DATA_DIR}" is not absolute — server containers may fail to start.`);
+    console.warn(`[warn] HOST_DATA_DIR="${HOST_DATA_DIR}" isn't absolute. Server containers may fail to start.`);
   } else {
     console.log(`[config] Host data dir: ${HOST_DATA_DIR}`);
   }
@@ -61,7 +61,7 @@ async function main(): Promise<void> {
   }
   app.use(express.json({ limit: '50mb' }));
 
-  // Image proxy (public — browser loads images without session cookies)
+  // Image proxy (public, browser loads images without session cookies)
   app.use('/api/image-proxy', imageProxyRouter);
 
   // Health check (public)
@@ -94,7 +94,7 @@ async function main(): Promise<void> {
   app.use('/api/settings', settingsRouter);
   app.use('/api/disk-space', diskSpaceRouter);
 
-  // Serve frontend (no auth — the SPA handles the login UI)
+  // Serve frontend (no auth, the SPA handles the login UI)
   if (fs.existsSync(PUBLIC_DIR)) {
     app.use(express.static(PUBLIC_DIR));
     app.get('*', (_req, res) => {
@@ -116,7 +116,7 @@ async function main(): Promise<void> {
 
   const dockerAvailable = await checkDockerAvailable();
   if (!dockerAvailable) {
-    console.error('[docker] Docker daemon is unavailable — check that /var/run/docker.sock is mounted. Server controls will not work.');
+    console.error("[docker] Docker daemon is unavailable. Check that /var/run/docker.sock is mounted. Server controls won't work.");
   }
 
   const servers = listServers();

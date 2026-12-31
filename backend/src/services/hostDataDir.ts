@@ -3,12 +3,12 @@
  *
  * When the dashboard runs inside Docker, it needs to pass the HOST path when
  * creating bind mounts for MC server containers. This module auto-detects it
- * by inspecting the dashboard container via the Docker API — no env var needed.
+ * by inspecting the dashboard container via the Docker API, no env var needed.
  *
  * Priority:
  *   1. HOST_DATA_DIR env var (explicit override, useful on Docker Desktop)
  *   2. Docker API inspection of this container's mounts (Linux / standard Docker)
- *   3. path.resolve(DATA_DIR) — running directly on the host (dev mode)
+ *   3. path.resolve(DATA_DIR), running directly on the host (dev mode)
  */
 
 import fs from 'fs';
@@ -29,7 +29,7 @@ export async function getHostDataDir(): Promise<string> {
     return explicit;
   }
 
-  // 2. Inspect our own container — Docker knows the exact host source path
+  // 2. Inspect our own container, Docker knows the exact host source path
   if (fs.existsSync('/.dockerenv')) {
     try {
       const hostname = fs.readFileSync('/etc/hostname', 'utf8').trim();
@@ -50,7 +50,7 @@ export async function getHostDataDir(): Promise<string> {
     } catch { /* Docker socket unavailable or inspection failed */ }
   }
 
-  // 3. Running directly on the host — DATA_DIR is already the correct path
+  // 3. Running directly on the host, DATA_DIR is already the correct path
   const fallback = path.resolve(DATA_DIR);
   console.log(`[config] Host data dir (resolved): ${fallback}`);
   cached = fallback;

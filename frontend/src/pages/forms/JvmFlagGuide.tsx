@@ -50,7 +50,7 @@ export function JvmFlagGuide({ flags, javaVersion, onChange }: JvmFlagGuideProps
             })}
           </ul>
           <p className="leading-relaxed text-gray-400">
-            Spawnpoint already tunes G1, so you do not need long lists from guides. Requires restart.
+            Spawnpoint already tunes G1, so you don't need long lists from guides. Requires restart.
           </p>
         </div>
       </details>

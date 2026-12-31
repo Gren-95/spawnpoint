@@ -23,7 +23,7 @@ export function OpenPort({ serverId, needed }: OpenPortProps) {
       setServers(await api.get<Server[]>('/servers'));
       setState('open');
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'The port could not be opened');
+      setError(err instanceof Error ? err.message : "The port couldn't be opened");
       setState('closed');
     }
   }

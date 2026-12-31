@@ -119,7 +119,7 @@ export default function ImportBackup({ defaults }: { defaults: NewServerDefaults
 
         {detected && (
           <div className="bg-mc-green/10 border border-mc-green/40 rounded p-4 text-sm space-y-2">
-            <div className="font-medium text-mc-green">Import successful! Redirecting…</div>
+            <div className="font-medium text-mc-green">Imported. Opening the server…</div>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
               {detected.mcVersion && <><span className="text-mc-muted">MC Version</span><span className="text-white">{detected.mcVersion}</span></>}
               {detected.loader && <><span className="text-mc-muted">Loader</span><span className="text-white capitalize">{detected.loader}{detected.loaderVersion ? ` ${detected.loaderVersion}` : ''}</span></>}

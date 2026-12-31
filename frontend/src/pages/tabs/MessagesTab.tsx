@@ -233,7 +233,7 @@ export default function MessagesTab({ serverId }: { serverId: string }) {
         </div>
         <div className="p-4 space-y-2">
           {joinMsgs.length === 0 && (
-            <div className="text-xs text-mc-muted/60 italic py-2">No login messages configured.</div>
+            <div className="text-xs text-mc-muted/60 italic py-2">No login messages yet.</div>
           )}
           {joinMsgs.map((m) => (
             <MessageCard key={m.id} msg={m} serverId={serverId} onUpdated={load} onDeleted={load} />
@@ -258,7 +258,7 @@ export default function MessagesTab({ serverId }: { serverId: string }) {
         </div>
         <div className="p-4 space-y-2">
           {timedMsgs.length === 0 && (
-            <div className="text-xs text-mc-muted/60 italic py-2">No timed messages configured.</div>
+            <div className="text-xs text-mc-muted/60 italic py-2">No timed messages yet.</div>
           )}
           {timedMsgs.map((m) => (
             <MessageCard key={m.id} msg={m} serverId={serverId} onUpdated={load} onDeleted={load} />

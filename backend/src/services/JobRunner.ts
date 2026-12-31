@@ -152,7 +152,7 @@ export function enqueueInstallCurseForge(params: {
       `/mods/${params.projectId}/files/${params.fileId}`
     );
     if (!fileResp.data.downloadUrl) {
-      throw new Error('This modpack file is not available for direct download from CurseForge.');
+      throw new Error("This modpack file isn't available for direct download from CurseForge.");
     }
 
     progress(15, 'Downloading pack…');

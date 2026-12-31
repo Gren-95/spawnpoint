@@ -115,7 +115,7 @@ router.post('/resolve-missing', async (req: Request, res: Response, next: NextFu
 
     const UA = 'Spawnpoint/1.0 (self-hosted MC manager)';
 
-    // Search Modrinth by name — only filter by project_type so we cast a wide net,
+    // Search Modrinth by name, only filter by project_type so we cast a wide net,
     // then check each candidate for a compatible version (right MC version + loader).
     const facets = [[`project_type:${info.projectType}`]];
     const params = new URLSearchParams({

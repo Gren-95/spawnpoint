@@ -19,10 +19,10 @@ export async function checkCfKey(key: string): Promise<void> {
   try {
     status = (await fetch(`${BASE}/games/${GAME_ID}`, { headers: { 'x-api-key': key, ...UA }, signal: AbortSignal.timeout(CHECK_TIMEOUT_MS) })).status;
   } catch {
-    throw new ApiError('Could not reach CurseForge to check the key. Try again in a moment.', 502);
+    throw new ApiError("Couldn't reach CurseForge to check the key. Try again in a moment.", 502);
   }
-  if (status === 401 || status === 403) throw new ApiError('CurseForge does not accept this key. It should start with $2a$10$.', 400);
-  if (status >= 400) throw new ApiError(`CurseForge could not check the key (${status}). Try again in a moment.`, 502);
+  if (status === 401 || status === 403) throw new ApiError("CurseForge doesn't accept this key. It should start with $2a$10$.", 400);
+  if (status >= 400) throw new ApiError(`CurseForge couldn't check the key (${status}). Try again in a moment.`, 502);
 }
 
 async function cfFetch(path: string, init: RequestInit = {}): Promise<unknown> {

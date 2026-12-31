@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * health.mjs — check if Spawnpoint is up and show status
+ * health.mjs: check if Spawnpoint is up and show status
  *
  * Usage:
  *   node scripts/health.mjs [base_url]
@@ -9,8 +9,8 @@
  *   base_url = http://localhost:3000
  *
  * Exit codes:
- *   0 — healthy
- *   1 — unhealthy or unreachable
+ *   0: healthy
+ *   1: unhealthy or unreachable
  */
 
 const BASE = process.argv[2] ?? 'http://localhost:3000';
@@ -36,7 +36,7 @@ try {
   health  = await hRes.json();
   servers = await sRes.json();
 } catch (err) {
-  console.error(`${RED}✗ Unreachable${RESET} — ${err.message}`);
+  console.error(`${RED}✗ Unreachable${RESET}: ${err.message}`);
   console.error(`  Tried: ${BASE}`);
   process.exit(1);
 }

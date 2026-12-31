@@ -28,7 +28,7 @@ export function DeleteServer({ server }: { server: Server }) {
       .then(({ backups: list }) => setBackups({
         count: list.length, megabytes: list.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0) / BYTES_PER_MB,
       }))
-      .catch(() => setError('Could not check for backups. Any backups will be kept.'));
+      .catch(() => setError("Couldn't check for backups. Any backups will be kept."));
   }, [isConfirming, server.id]);
 
   function close() {
@@ -64,7 +64,7 @@ export function DeleteServer({ server }: { server: Server }) {
 
   return (
     <div className="space-y-3 rounded-md border border-red-800/50 bg-red-950/20 p-4">
-      <p className="text-sm text-red-300">Delete <span className="font-semibold">{server.name}</span>? This cannot be undone.</p>
+      <p className="text-sm text-red-300">Delete <span className="font-semibold">{server.name}</span>? This can't be undone.</p>
       {backups !== undefined && backups.count > 0 && (
         <div className="flex items-start gap-3">
           <Switch label="Delete its backups too" checked={withBackups} onChange={setWithBackups} disabled={isDeleting} />
@@ -72,7 +72,7 @@ export function DeleteServer({ server }: { server: Server }) {
             Delete its backups too ({backups.count}, {backups.megabytes.toFixed(1)} MB)
             <p className="mt-0.5 text-xs text-gray-400">
               {withBackups
-                ? 'You will not be able to bring this server back.'
+                ? "You won't be able to bring this server back."
                 : 'They stay in the backups folder. Import one to use it.'}
             </p>
           </div>

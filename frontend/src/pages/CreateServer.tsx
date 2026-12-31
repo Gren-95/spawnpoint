@@ -58,7 +58,7 @@ export default function CreateServer() {
       <div className="mb-4 md:mb-8">
         <div className="mb-1 hidden text-xs font-mono uppercase tracking-widest text-mc-muted md:block">spawnpoint</div>
         <h1 className="text-2xl font-bold md:text-3xl tracking-tight">Add Server</h1>
-        <p className="text-mc-muted text-sm mt-1 font-mono">Configure your next world.</p>
+        <p className="text-mc-muted text-sm mt-1 font-mono">Create one, pick a modpack or import.</p>
       </div>
 
       {/* Hero: New Server */}

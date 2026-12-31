@@ -187,7 +187,7 @@ function ModpackVersions({ server }: { server: Server }) {
               </div>
             </div>
           ) : updateJob.status === 'done' ? (
-            <div className="flex items-center gap-2 text-green-400 text-xs"><CheckCircle2 size={12} /> Update applied successfully.</div>
+            <div className="flex items-center gap-2 text-green-400 text-xs"><CheckCircle2 size={12} /> Updated.</div>
           ) : (
             <div className="flex items-start gap-2 text-red-400 text-xs"><AlertCircle size={12} className="mt-0.5 flex-shrink-0" />{updateJob.error ?? 'Update failed'}</div>
           )}

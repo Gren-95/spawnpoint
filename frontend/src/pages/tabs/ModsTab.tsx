@@ -83,7 +83,7 @@ function parseVersion(name: string): string {
   const dotted = tokens.filter(t => /^\d+\.\d+/.test(t));
   const modVer = dotted.find(t => !isMc(t));
   if (modVer) return modVer;
-  // No non-MC dotted version — look for a number or dotted number right after the MC version token
+  // No non-MC dotted version, look for a number or dotted number right after the MC version token
   const mcIdx = tokens.findIndex(t => isMc(t));
   if (mcIdx !== -1 && mcIdx + 1 < tokens.length) {
     const candidate = tokens[mcIdx + 1];
@@ -107,7 +107,7 @@ function slugMatchesFilename(filename: string, slug: string): boolean {
   // Forward: slug contained in filename (most common case)
   if (nFile.includes(nSlug)) return true;
   // Reverse: filename stem (first hyphen-separated token, before version numbers)
-  // contained in slug — catches "moreoverlays" inside "moreoverlaysupdated"
+  // contained in slug, catches "moreoverlays" inside "moreoverlaysupdated"
   // Split on hyphens, underscores, and spaces to isolate the stem (e.g. "RCT" from "RCT Trainers+ [1.6] v2.1.zip")
   const stem = norm(filename.replace(/\.(jar|zip)$/i, '').split(/[-_ ]/)[0]);
   if (stem.length >= 6 && nSlug.includes(stem)) return true;
@@ -400,7 +400,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                 .catch(() => {});
             }
           }}
-          title={!cfEnabled ? 'Add a CurseForge API key in Settings to unlock' : undefined}
+          title={!cfEnabled ? 'Needs a CurseForge API key. Add it in Settings.' : undefined}
           aria-current={view === 'curseforge' || undefined}
           className={`flex items-center gap-1.5 px-3 py-2.5 text-xs rounded-t border-b-2 max-md:min-h-[44px] transition-colors whitespace-nowrap flex-shrink-0 -mb-px ${
             view === 'curseforge'

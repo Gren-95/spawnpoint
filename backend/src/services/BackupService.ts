@@ -26,7 +26,7 @@ function readTomlField(content: string, key: string): string | undefined {
 export function detectModpackInfo(serverDir: string): ModpackInfo {
   const info: ModpackInfo = {};
 
-  // BCC (BetterCompatibilityChecker) — used by ATM, AllTheMods, etc.
+  // BCC (BetterCompatibilityChecker), used by ATM, AllTheMods, etc.
   try {
     const bcc = fs.readFileSync(path.join(serverDir, 'config', 'bcc-common.toml'), 'utf8');
     const name = readTomlField(bcc, 'modpackName');
@@ -36,7 +36,7 @@ export function detectModpackInfo(serverDir: string): ModpackInfo {
     if (info.name || info.version) return info;
   } catch { /* not present */ }
 
-  // Packwiz pack.toml — common format for Fabric/Quilt/Forge modpacks
+  // Packwiz pack.toml, common format for Fabric/Quilt/Forge modpacks
   try {
     const toml = fs.readFileSync(path.join(serverDir, 'pack.toml'), 'utf8');
     const name = readTomlField(toml, 'name');
@@ -57,7 +57,7 @@ export function detectModpackInfo(serverDir: string): ModpackInfo {
     if (info.name || info.version) return info;
   } catch { /* not present */ }
 
-  // FTB server pack — version.json
+  // FTB server pack, version.json
   try {
     const raw = JSON.parse(fs.readFileSync(path.join(serverDir, 'version.json'), 'utf8'));
     if (raw.name) info.name = raw.name;
@@ -106,7 +106,7 @@ export function detectModpackInfo(serverDir: string): ModpackInfo {
     else if (fabric) { info.loader = 'fabric'; info.loaderVersion = fabric.version; }
   } catch { /* not present */ }
 
-  // itzg/minecraft-server loader manifests (fallback — gives MC + loader versions)
+  // itzg/minecraft-server loader manifests (fallback, gives MC + loader versions)
   if (!info.loader) {
     try {
       const raw = JSON.parse(fs.readFileSync(path.join(serverDir, '.fabric-manifest.json'), 'utf8'));
@@ -151,7 +151,7 @@ export function detectModpackInfo(serverDir: string): ModpackInfo {
 }
 
 /** Returns world directory names under serverDir.
- *  Scans for level.dat — every Minecraft world root (vanilla, Spigot, or mod-added)
+ *  Scans for level.dat, every Minecraft world root (vanilla, Spigot, or mod-added)
  *  always contains one. Checks top-level dirs and one level deeper to catch worlds
  *  nested inside a parent directory (e.g. some modpacks use saves/worldName/). */
 export function detectWorldDirs(serverDir: string): string[] {
@@ -176,7 +176,7 @@ export function detectWorldDirs(serverDir: string): string[] {
       continue;
     }
 
-    // One level deeper — catches layouts like saves/worldName/level.dat
+    // One level deeper, catches layouts like saves/worldName/level.dat
     let sub: string[] = [];
     try { sub = fs.readdirSync(full); } catch { continue; }
     for (const child of sub) {
@@ -245,7 +245,7 @@ async function listSafePaths(archivePath: string, onPercent?: OnPercent): Promis
   try {
     await runTar(['-tz'], archivePath, { onLine: (line) => paths.push(line), onPercent });
   } catch (err) {
-    console.error('[backup] Could not read an archive:', err);
+    console.error("[backup] Couldn't read an archive:", err);
     throw new ApiError('This backup is damaged or not a .tar.gz file', 400);
   }
   if (paths.some((entry) => entry.split('/').includes('..'))) throw new ApiError('This backup contains unsafe paths', 400);
@@ -257,8 +257,8 @@ async function extractArchive(archivePath: string, serverDir: string, onPercent?
   try {
     await runTar(['-xz', '-C', serverDir], archivePath, { onPercent });
   } catch (err) {
-    console.error('[backup] Could not unpack an archive:', err);
-    throw new ApiError('Could not unpack the backup. Check that there is enough free disk space.', 500);
+    console.error("[backup] Couldn't unpack an archive:", err);
+    throw new ApiError("Couldn't unpack the backup. Check that there is enough free disk space.", 500);
   }
 }
 

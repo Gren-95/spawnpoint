@@ -1,4 +1,4 @@
-# Stage 1: Build frontend (run on build machine's native platform — output is static files)
+# Stage 1: Build frontend (run on build machine's native platform, output is static files)
 FROM --platform=$BUILDPLATFORM node:22-alpine AS frontend-build
 WORKDIR /build/frontend
 COPY frontend/package*.json ./
@@ -12,7 +12,7 @@ WORKDIR /app
 COPY backend/package.json backend/bun.lock* ./
 RUN bun install --production
 
-# Stage 3: Final image — Bun runs TypeScript directly, no compile step needed
+# Stage 3: Final image, Bun runs TypeScript directly, no compile step needed
 FROM oven/bun:1
 WORKDIR /app
 

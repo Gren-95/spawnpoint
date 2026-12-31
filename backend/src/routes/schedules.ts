@@ -27,7 +27,7 @@ router.post('/', (req: Request, res: Response, next: NextFunction) => {
       return next(new ApiError('action must be "start", "stop", or "restart"', 400));
     }
     if (typeof hour !== 'number' || hour < 0 || hour > 23) {
-      return next(new ApiError('hour must be 0–23', 400));
+      return next(new ApiError('hour must be 0 to 23', 400));
     }
 
     const schedule = createSchedule({

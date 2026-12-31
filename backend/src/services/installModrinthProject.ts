@@ -77,7 +77,7 @@ export async function collectFiles(projectId: string, server: ServerConfig, inst
 }
 
 export async function installModrinthProject(projectId: string, server: ServerConfig, installedIds: Set<string>): Promise<InstallResult> {
-  if (!SERVER_LOADER_MAP[server.type]) throw new ApiError('This server type cannot run mods or plugins', 400);
+  if (!SERVER_LOADER_MAP[server.type]) throw new ApiError("This server type can't run mods or plugins", 400);
   const files = await collectFiles(projectId, server, installedIds); // Nothing is written until all of them have arrived.
   const modsDir = getModsDir(path.join(SERVERS_DIR, server.id), server.type);
   fs.mkdirSync(modsDir, { recursive: true });

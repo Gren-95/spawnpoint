@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * screenshot.mjs — capture Spawnpoint UI screenshots
+ * screenshot.mjs: capture Spawnpoint UI screenshots
  *
  * Usage:
  *   node scripts/screenshot.mjs [base_url] [server_id]
@@ -30,7 +30,7 @@ if (!SERVER) {
   const res  = await fetch(`${BASE}/api/servers`);
   const json = await res.json();
   SERVER = json.data?.[0]?.id;
-  if (!SERVER) { console.error('No servers found — start a server first'); process.exit(1); }
+  if (!SERVER) { console.error('No servers found. Start a server first'); process.exit(1); }
   console.log(`Using server: ${json.data[0].name} (${SERVER})`);
 }
 

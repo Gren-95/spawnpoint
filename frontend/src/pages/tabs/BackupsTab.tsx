@@ -322,7 +322,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
   useEffect(() => {
     fetchSettings()
       .then((settings) => setRules({ quietHours: settings.backup_rules.quietHours, timeZone: settings.time_zone }))
-      .catch(() => setError('Could not load the backup rules'));
+      .catch(() => setError("Couldn't load the backup rules"));
   }, []);
 
   async function create() {
@@ -544,7 +544,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
           <Archive size={36} className="text-mc-muted opacity-30" />
           <div>
             <p className="text-sm text-mc-muted">No backups yet</p>
-            <p className="text-xs text-mc-muted/60 mt-1">Create your first backup above</p>
+            <p className="text-xs text-mc-muted/60 mt-1">Make one above</p>
           </div>
         </div>
       ) : (

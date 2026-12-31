@@ -253,7 +253,7 @@ router.get('/modpacks/estimate-memory', async (req: Request, res: Response, next
   } catch (err) { next(err); }
 });
 
-// Install a modpack directly from a Modrinth CDN URL — enqueues a background job
+// Install a modpack directly from a Modrinth CDN URL, enqueues a background job
 router.post('/install-from-url', (req: Request, res: Response, next: NextFunction) => {
   try {
     const { packUrl, name, port, memoryMb, javaVersion, projectId: bodyProjectId, versionId: bodyVersionId } = req.body as {
@@ -289,7 +289,7 @@ router.post('/install-from-url', (req: Request, res: Response, next: NextFunctio
   } catch (err) { next(err); }
 });
 
-// Install a CurseForge modpack by project + file ID — enqueues a background job
+// Install a CurseForge modpack by project + file ID, enqueues a background job
 router.post('/install-from-curseforge', (req: Request, res: Response, next: NextFunction) => {
   if (!cfEnabled()) return next(new ApiError('CurseForge API key not configured', 503));
   try {

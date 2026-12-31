@@ -39,7 +39,7 @@ router.get('/', (req: Request, res: Response, next: NextFunction) => {
   } catch (err) { next(err); }
 });
 
-// Generic RCON action — requires server to be running
+// Generic RCON action, requires server to be running
 async function rconAction(
   req: Request, res: Response, next: NextFunction,
   buildCommand: (body: Record<string, string>) => string
@@ -49,7 +49,7 @@ async function rconAction(
     if (!server) return next(new ApiError('Server not found', 404));
     const rt = getServerRuntime(server.id);
     if (rt.status !== 'running') {
-      return next(new ApiError('Server is not running', 409));
+      return next(new ApiError("Server isn't running", 409));
     }
     const cmd = buildCommand(req.body as Record<string, string>);
     await sendCommand(server, cmd);

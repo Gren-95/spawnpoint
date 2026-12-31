@@ -48,7 +48,7 @@ export function SuggestedMods({ serverId, installedIds, installing, onInstall }:
   const active = purposes.some(({ key }) => key === chosen) ? chosen : purposes[0].key;
   return (
     <>
-      <p className="text-sm text-gray-300">Players do not need these to join.</p>
+      <p className="text-sm text-gray-300">Players don't need these to join.</p>
       <div role="group" aria-label="Purpose" className="flex flex-wrap gap-2">
         {purposes.map(({ key, label }) => (
           <button

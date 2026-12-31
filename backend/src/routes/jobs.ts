@@ -4,7 +4,7 @@ import { listJobs, getJob, deleteJob } from '../models/Job';
 
 const router = Router();
 
-// GET /api/jobs — list recent jobs
+// GET /api/jobs: list recent jobs
 router.get('/', (_req: Request, res: Response) => {
   res.json({ success: true, data: listJobs() });
 });
@@ -16,7 +16,7 @@ router.get('/:id', (req: Request, res: Response, next: NextFunction) => {
   res.json({ success: true, data: job });
 });
 
-// DELETE /api/jobs/:id — dismiss a completed/failed job
+// DELETE /api/jobs/:id: dismiss a completed/failed job
 router.delete('/:id', (req: Request, res: Response, next: NextFunction) => {
   const job = getJob(req.params.id);
   if (!job) return next(new ApiError('Job not found', 404));

@@ -15,7 +15,7 @@ export function JobProgress({ job }: { job: JobRecord }) {
       >
         <div className="h-full rounded-full bg-mc-green transition-all duration-500" style={{ width: `${job.progress}%` }} />
       </div>
-      {job.type === 'restore' && <p className="text-xs text-gray-400">The server cannot start until this is done.</p>}
+      {job.type === 'restore' && <p className="text-xs text-gray-400">The server can't start until this is done.</p>}
     </div>
   );
 }

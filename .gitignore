@@ -11,7 +11,7 @@ backend/dist/
 *.db-shm
 *.db-wal
 
-# Runtime data — server files, backups, downloaded jars
+# Runtime data, server files, backups, downloaded jars
 data/
 servers/
 backups/

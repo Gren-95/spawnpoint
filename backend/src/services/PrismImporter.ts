@@ -2,14 +2,14 @@
  * Prism Launcher export (.zip) importer.
  *
  * Prism exports an instance as a zip with this structure:
- *   instance.cfg           — instance metadata (name, MCVersion, etc.)
- *   mmc-pack.json          — component list (mod loader + version)
- *   .minecraft/            — the actual game directory
- *     mods/                — mod jars
- *     config/              — mod configs
+ *   instance.cfg: instance metadata (name, MCVersion, etc.)
+ *   mmc-pack.json: component list (mod loader + version)
+ *   .minecraft/: the actual game directory
+ *     mods/: mod jars
+ *     config/: mod configs
  *     ...
  *
- * We use yauzl for streaming extraction — handles ZIP64 and large archives.
+ * We use yauzl for streaming extraction, handles ZIP64 and large archives.
  */
 
 import yauzl from 'yauzl';
@@ -73,7 +73,7 @@ function detectServerType(components: MmcComponent[]): {
   return { serverType: 'vanilla' };
 }
 
-// Directories that only exist client-side — skip them
+// Directories that only exist client-side, skip them
 const SKIP_PREFIXES = [
   'screenshots/',
   'crash-reports/',

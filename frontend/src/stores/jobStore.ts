@@ -64,13 +64,13 @@ function toNotification(job: JobRecord): JobNotification {
 }
 
 interface JobState {
-  /** All jobs received this session — toasts are filtered from here */
+  /** All jobs received this session, toasts are filtered from here */
   jobs: JobRecord[];
   /** Job IDs hidden from the toast panel (session-only; resets on reload) */
   dismissedToasts: string[];
   /** Persistent notification history (localStorage-backed) */
   notifications: JobNotification[];
-  /** Badge count — notifications added since panel was last opened */
+  /** Badge count, notifications added since panel was last opened */
   unseenCount: number;
 
   /** Initial load from REST API. Done/failed jobs go to history only, not toasts. */
@@ -106,7 +106,7 @@ export const useJobStore = create<JobState>((set, get) => ({
       }
     }
 
-    // Suppress toasts for done/failed jobs loaded on init — user already saw them last session
+    // Suppress toasts for done/failed jobs loaded on init, user already saw them last session
     const suppressIds = incomingJobs
       .filter((j) => j.status === 'done' || j.status === 'failed')
       .map((j) => j.id);

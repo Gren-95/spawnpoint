@@ -22,7 +22,7 @@ export class PageErrorBoundary extends Component<PageErrorBoundaryProps, { hasFa
     if (!this.state.hasFailed) return this.props.children;
     return (
       <div role="alert" className="flex flex-col items-center gap-4 p-8 text-center text-sm text-gray-300">
-        This page did not load.
+        This page didn't load.
         <button type="button" className="btn-primary" onClick={() => window.location.reload()}><RefreshCw size={14} aria-hidden /> Reload</button>
       </div>
     );

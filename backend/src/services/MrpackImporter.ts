@@ -2,11 +2,11 @@
  * Modrinth .mrpack importer.
  *
  * .mrpack is a zip containing:
- *   modrinth.index.json   — metadata, file list with download URLs
- *   overrides/            — files placed directly into the game directory
- *   server-overrides/     — server-specific overrides (also placed into game dir)
+ *   modrinth.index.json: metadata, file list with download URLs
+ *   overrides/: files placed directly into the game directory
+ *   server-overrides/: server-specific overrides (also placed into game dir)
  *
- * Mods are NOT bundled — they are downloaded from their CDN URLs.
+ * Mods are NOT bundled, they are downloaded from their CDN URLs.
  * We only download mods where env.server !== "unsupported".
  */
 

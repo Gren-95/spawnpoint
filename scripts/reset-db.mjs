@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * reset-db.mjs — wipe the SQLite database (dev use only)
+ * reset-db.mjs: wipe the SQLite database (dev use only)
  *
  * Usage:
  *   node scripts/reset-db.mjs [data_dir]
@@ -26,7 +26,7 @@ const DB_PATH  = join(DATA_DIR, 'mc.db');
 const OUT_DIR  = join(DATA_DIR, 'db-backups');
 
 if (!existsSync(DB_PATH)) {
-  console.log('No database found — nothing to reset.');
+  console.log('No database found. Nothing to reset.');
   process.exit(0);
 }
 

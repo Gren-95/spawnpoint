@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * db-backup.mjs — copy the SQLite database to a timestamped backup file
+ * db-backup.mjs: copy the SQLite database to a timestamped backup file
  *
  * Usage:
  *   node scripts/db-backup.mjs [data_dir] [output_dir]

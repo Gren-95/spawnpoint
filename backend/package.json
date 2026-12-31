@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "bun --hot run src/index.ts",
-    "build": "echo 'Bun runs TypeScript directly — no build step needed'",
+    "build": "echo 'Bun runs TypeScript directly. No build step needed'",
     "start": "bun run src/index.ts",
     "test": "bun test"
   },

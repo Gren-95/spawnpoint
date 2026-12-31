@@ -26,7 +26,7 @@ export interface ModrinthVersion {
 async function get<T>(path: string, query: Record<string, string[]>): Promise<T> {
   const params = new URLSearchParams(Object.fromEntries(Object.entries(query).map(([key, list]) => [key, JSON.stringify(list)])));
   const res = await fetch(`${API}${path}?${params}`, { headers: MODRINTH_HEADERS });
-  if (!res.ok) throw new ApiError(`Modrinth did not answer (${res.status}). Try again in a moment.`, 502);
+  if (!res.ok) throw new ApiError(`Modrinth didn't answer (${res.status}). Try again in a moment.`, 502);
   return await res.json() as T;
 }
 
@@ -34,7 +34,7 @@ export const getProjects = (ids: string[]) => get<ModrinthProject[]>('/projects'
 
 /** Versions of a project that run on this server, best match first. */
 export async function getMatchingVersions(projectId: string, serverType: string, mcVersion: string): Promise<ModrinthVersion[]> {
-  if (!/^\w+$/.test(projectId)) throw new ApiError('That is not a Modrinth project', 400); // It becomes part of an address.
+  if (!/^\w+$/.test(projectId)) throw new ApiError("That isn't a Modrinth project", 400); // It becomes part of an address.
   const { loaders } = SERVER_LOADER_MAP[serverType];
   return sortByLoader(await get<ModrinthVersion[]>(`/project/${projectId}/version`, { loaders, game_versions: [mcVersion] }), loaders);
 }

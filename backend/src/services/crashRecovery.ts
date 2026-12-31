@@ -11,7 +11,7 @@ const crashes = createCrashCounter();
 
 function describePlan({ restartOnCrash }: ServerConfig, hasGivenUp: boolean): string {
   if (!restartOnCrash) return 'It stays off until you start it.';
-  if (hasGivenUp) return `It crashed ${MAX_CRASHES_IN_A_ROW} times in a row, so Spawnpoint will not restart it again.`;
+  if (hasGivenUp) return `It crashed ${MAX_CRASHES_IN_A_ROW} times in a row, so Spawnpoint won't restart it again.`;
   return `Restarting in ${RESTART_DELAY_SECONDS} seconds.`;
 }
 
@@ -40,9 +40,9 @@ async function restart(serverId: string): Promise<void> {
     assertNoRunningConflict(server);
     await startServer(server);
   } catch (err) {
-    console.error(`[crash] Could not restart ${JSON.stringify(server.name)}:`, err);
+    console.error(`[crash] Couldn't restart ${JSON.stringify(server.name)}:`, err);
     void notify('crash', {
-      title: `${server.name} could not be restarted`, color: DISCORD_COLORS.bad,
+      title: `${server.name} couldn't be restarted`, color: DISCORD_COLORS.bad,
       description: 'It stays off until you start it. See the Spawnpoint log.',
     });
   }

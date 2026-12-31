@@ -27,7 +27,7 @@ export const TYPE_DESCRIPTIONS: Record<typeof SERVER_TYPES[number], string> = {
   paper: 'Runs plugins and is fast. Best for most servers without a modpack.',
   spigot: 'Runs plugins. Slower than Paper.',
   purpur: 'Paper with extra gameplay settings.',
-  fabric: 'Runs Fabric mods. Lightweight.',
+  fabric: 'Runs Fabric mods.',
   forge: 'Runs Forge mods. For modpacks on 1.20.1 and older.',
   neoforge: 'Runs NeoForge mods. For modpacks on 1.21 and up.',
   quilt: 'Runs Quilt and most Fabric mods.',

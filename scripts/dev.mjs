@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * dev.mjs — start backend and frontend dev servers concurrently
+ * dev.mjs: start backend and frontend dev servers concurrently
  *
  * Usage:
  *   node scripts/dev.mjs

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * build-watch.mjs — monitor the latest Docker Hub release workflow on GitHub Actions
+ * build-watch.mjs: monitor the latest Docker Hub release workflow on GitHub Actions
  *
  * Usage:
  *   node scripts/build-watch.mjs          # watch the latest run

@@ -26,12 +26,12 @@ describe('sending a message', () => {
   });
   test('should explain what went wrong without giving away the address', async () => {
     answer(404);
-    await expect(send()).rejects.toThrow('Discord does not know this webhook');
+    await expect(send()).rejects.toThrow("Discord doesn't know this webhook");
     answer(429);
     await expect(send()).rejects.toThrow('Discord refused the message (429)');
     fetchSpy.mockImplementation((async () => { throw new Error(`Failed to open ${WEBHOOK}`); }) as unknown as typeof fetch);
     const error = await send().catch((err: Error) => err.message);
-    expect(error).toBe('Could not reach Discord');
+    expect(error).toBe("Couldn't reach Discord");
   });
 });
 

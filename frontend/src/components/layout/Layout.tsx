@@ -18,7 +18,7 @@ export default function Layout() {
         />
       )}
 
-      {/* Sidebar — drawer on mobile, always visible on md+ */}
+      {/* Sidebar, drawer on mobile, always visible on md+ */}
       <div className={`
         fixed inset-y-0 left-0 z-30 transition-[transform,visibility] duration-200
         md:static md:translate-x-0 md:z-auto

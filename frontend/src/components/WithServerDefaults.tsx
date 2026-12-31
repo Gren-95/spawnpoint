@@ -16,7 +16,7 @@ export default function WithServerDefaults({ children }: { children: (defaults: 
   if (!hasFailed) return <p role="status" className="p-6 text-sm text-gray-400">Loading…</p>;
   return (
     <div role="alert" className="flex items-center gap-3 p-6 text-sm text-red-400">
-      Could not load the defaults.
+      Couldn't load the defaults.
       <button type="button" onClick={load} className="btn-ghost">Try again</button>
     </div>
   );

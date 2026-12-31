@@ -2,8 +2,8 @@ import { LogIn } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 
 const ERRORS: Record<string, string> = {
-  denied: 'Your account does not have access. Ask the owner to add you.',
-  failed: 'Could not sign you in. Please try again.',
+  denied: "Your account doesn't have access. Ask the owner to add you.",
+  failed: "Couldn't sign you in. Please try again.",
   limited: 'Too many attempts. Try again in 15 minutes.',
 };
 

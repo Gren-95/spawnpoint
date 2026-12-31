@@ -34,7 +34,7 @@ export function analyzeCrash(consoleBuf: string[], serverDir: string): CrashIssu
     }
   }
 
-  // Java version mismatch — Fabric/Forge explicit message
+  // Java version mismatch, Fabric/Forge explicit message
   const javaMatch = buf.match(/requires javaVersion ([\d.]+) or above.*?but ([\d.]+) is available/i);
   if (javaMatch) {
     issues.push({
@@ -44,7 +44,7 @@ export function analyzeCrash(consoleBuf: string[], serverDir: string): CrashIssu
     });
   }
 
-  // Java version mismatch — raw JVM UnsupportedClassVersionError
+  // Java version mismatch, raw JVM UnsupportedClassVersionError
   // class file version 69.0 = Java 25, formula: java = classVer - 44
   const classVerMatch = buf.match(/class file version (\d+)\.0.*?recognizes class file versions up to (\d+)\.0/i)
     ?? buf.match(/recognizes class file versions up to (\d+)\.0.*?class file version (\d+)\.0/i);

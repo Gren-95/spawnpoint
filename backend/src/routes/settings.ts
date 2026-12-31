@@ -50,21 +50,21 @@ router.put('/time_zone', (req: Request, res: Response, next: NextFunction) => {
 
 router.put('/server_defaults', (req: Request, res: Response, next: NextFunction) => {
   const { value } = req.body;
-  if (!isServerDefaults(value)) return next(new ApiError('Those defaults are not valid', 400));
+  if (!isServerDefaults(value)) return next(new ApiError("Those defaults aren't valid", 400));
   setServerDefaults(value);
   res.json({ success: true });
 });
 
 router.put('/backup_rules', (req: Request, res: Response, next: NextFunction) => {
   const { value } = req.body;
-  if (!isBackupRules(value)) return next(new ApiError('Those backup rules are not valid', 400));
+  if (!isBackupRules(value)) return next(new ApiError("Those backup rules aren't valid", 400));
   setBackupRules(value);
   res.json({ success: true });
 });
 
 router.put('/discord_webhook', (req: Request, res: Response, next: NextFunction) => {
   const { value } = req.body;
-  if (!isDiscordWebhook(value)) return next(new ApiError('That is not a Discord webhook address', 400));
+  if (!isDiscordWebhook(value)) return next(new ApiError("That isn't a Discord webhook address", 400));
   setDiscordWebhook(value);
   res.json({ success: true });
 });
@@ -89,7 +89,7 @@ router.post('/discord_webhook/test', async (_req: Request, res: Response, next: 
 
 router.put('/discord_events', (req: Request, res: Response, next: NextFunction) => {
   const { value } = req.body;
-  if (!isDiscordEvents(value)) return next(new ApiError('Those events are not valid', 400));
+  if (!isDiscordEvents(value)) return next(new ApiError("Those events aren't valid", 400));
   setDiscordEvents(value);
   res.json({ success: true });
 });

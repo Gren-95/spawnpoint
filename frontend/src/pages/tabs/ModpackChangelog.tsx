@@ -15,7 +15,7 @@ export function ModpackChangelog({ serverId, versionId }: { serverId: string; ve
   useEffect(() => {
     api.get<{ format: 'markdown' | 'html'; text: string; pageUrl: string }>(`/servers/${serverId}/modpack/versions/${versionId}/changelog`)
       .then(({ format, text, pageUrl }) => setChangelog({ blocks: (format === 'html' ? parseHtmlChangelog : parseMarkdownChangelog)(text), pageUrl }))
-      .catch(() => setError('Could not load the changes. Close this and try again.'));
+      .catch(() => setError("Couldn't load the changes. Close this and try again."));
   }, [serverId, versionId]);
 
   if (error) return <p role="alert" className="text-red-400">{error}</p>;
@@ -23,7 +23,7 @@ export function ModpackChangelog({ serverId, versionId }: { serverId: string; ve
 
   return (
     <div className="space-y-1 text-gray-300">
-      {changelog.blocks.length === 0 && <p className="text-gray-400">The author did not write down what changed.</p>}
+      {changelog.blocks.length === 0 && <p className="text-gray-400">The author didn't write down what changed.</p>}
       {changelog.blocks.map(({ kind, depth, text }, i) => (
         kind === 'heading'
           ? <p key={i} className="pt-2 font-semibold text-gray-100">{text}</p>

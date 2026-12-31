@@ -189,7 +189,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <Users size={36} className="text-mc-muted opacity-30 mb-3" />
               <p className="text-sm text-mc-muted">{isRunning ? 'No players online' : 'Server is offline'}</p>
-              {isRunning && <p className="text-xs text-mc-muted/60 mt-1">Players will appear here when they connect</p>}
+              {isRunning && <p className="text-xs text-mc-muted/60 mt-1">They show up here when they join</p>}
             </div>
           ) : (
             <div className="card overflow-hidden">

@@ -76,7 +76,7 @@ export function findFlagProblems(flags: string, javaVersion: string): string[] {
     return reason ? [`${flag.title}: ${reason.toLowerCase().replace('java', 'Java').replace('graalvm', 'GraalVM')}.`] : [];
   });
   if (enabled.filter(({ group }) => group === 'collector').length > 1) {
-    problems.push('Two garbage collectors are on. Remove one, or the server will not start.');
+    problems.push("Two garbage collectors are on. Remove one, or the server won't start.");
   }
   if (tokenize(flags).some((token) => /^-Xm[sx]/.test(token))) {
     problems.push('Use the Memory field instead of -Xmx or -Xms.');

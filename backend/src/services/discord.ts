@@ -31,8 +31,8 @@ export async function sendDiscordMessage(webhook: string, { title, description, 
     });
     status = res.status;
   } catch {
-    throw new Error('Could not reach Discord');
+    throw new Error("Couldn't reach Discord");
   }
-  if (status === 404 || status === 401) throw new Error('Discord does not know this webhook');
+  if (status === 404 || status === 401) throw new Error("Discord doesn't know this webhook");
   if (status >= 400) throw new Error(`Discord refused the message (${status})`);
 }

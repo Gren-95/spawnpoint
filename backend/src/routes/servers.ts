@@ -118,7 +118,7 @@ router.patch('/:id', async (req: Request, res: Response, next: NextFunction) => 
         const props = parseProperties(existing);
         props['rcon.password'] = req.body.rconPassword;
         writeFile(serverDir, 'server.properties', stringifyProperties(props));
-      } catch { /* file may not exist yet — that's fine, it'll be created on first start */ }
+      } catch { /* file may not exist yet, that's fine, it'll be created on first start */ }
     }
 
     res.json({ success: true, data: updated });
@@ -153,7 +153,7 @@ router.delete('/:id', async (req: Request, res: Response, next: NextFunction) =>
   } catch (err) { next(err); }
 });
 
-// Duplicate server (copies all files — server must be stopped)
+// Duplicate server (copies all files, server must be stopped)
 router.post('/:id/duplicate', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const server = getServer(req.params.id);
@@ -209,7 +209,7 @@ function isNewerVersion(latest: string, current: string): boolean {
   return false;
 }
 
-// MC version check — cached manifest from Mojang
+// MC version check, cached manifest from Mojang
 let versionCache: { latestRelease: string; latestSnapshot: string; fetchedAt: number } | null = null;
 
 router.get('/:id/version-check', async (req: Request, res: Response, next: NextFunction) => {

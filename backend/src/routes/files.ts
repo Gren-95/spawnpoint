@@ -85,7 +85,7 @@ router.put('/content', (req: Request, res: Response, next: NextFunction) => {
   } catch (err) { next(err); }
 });
 
-// Upload file(s) — .jar files are placed directly; .zip files are unpacked and .jar contents extracted
+// Upload file(s), .jar files are placed directly; .zip files are unpacked and .jar contents extracted
 router.post('/upload', upload.array('files'), removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {
   try {
     const destDir = (req.body.path as string) ?? '';

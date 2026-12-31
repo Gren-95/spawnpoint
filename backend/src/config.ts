@@ -2,7 +2,7 @@ import path from 'path';
 import fs from 'fs';
 import { parseOidcSettings } from './utils/parseOidcSettings';
 
-// import.meta.dir is /app/src in Docker — one level up is /app
+// import.meta.dir is /app/src in Docker, one level up is /app
 const APP_ROOT = path.resolve(import.meta.dir, '..');
 
 export const PORT = parseInt(process.env.PORT ?? '3000', 10);
@@ -60,7 +60,7 @@ function resolveHostDataDir(): string {
     return detected;
   }
 
-  // Running directly on the host (not in Docker) — DATA_DIR is already the right path
+  // Running directly on the host (not in Docker), DATA_DIR is already the right path
   return path.resolve(explicit || DATA_DIR);
 }
 
@@ -75,7 +75,7 @@ export const OIDC_SETTINGS = parseOidcSettings(process.env);
 export const LOGIN_METHOD = OIDC_SETTINGS ? 'oidc' : DASHBOARD_USER && DASHBOARD_PASSWORD ? 'password' : undefined;
 
 // CORS_ORIGIN: comma-separated list of allowed origins, or * for all.
-// If unset, CORS is disabled (same-origin only — recommended for production).
+// If unset, CORS is disabled (same-origin only, recommended for production).
 export const CORS_ORIGIN = process.env.CORS_ORIGIN ?? '';
 
 export const APP_VERSION = process.env.BUILD_VERSION ?? '';

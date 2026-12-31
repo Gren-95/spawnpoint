@@ -8,7 +8,7 @@ import { ApiError } from '../errors';
 
 const router = Router({ mergeParams: true });
 
-// GET /api/servers/:id/modpack/versions — list available versions for the tracked pack
+// GET /api/servers/:id/modpack/versions: list available versions for the tracked pack
 router.get('/versions', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const server = getServer(req.params.id);
@@ -80,7 +80,7 @@ router.get('/versions/:versionId/changelog', async (req: Request, res: Response,
   } catch (err) { next(err); }
 });
 
-// POST /api/servers/:id/modpack/update — enqueues a background update job
+// POST /api/servers/:id/modpack/update: enqueues a background update job
 router.post('/update', (req: Request, res: Response, next: NextFunction) => {
   try {
     const server = getServer(req.params.id);

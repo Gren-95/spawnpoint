@@ -47,7 +47,7 @@ export async function ensureHorizonImage(docker: Dockerode): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     docker.modem.followProgress(stream, (err: Error | null, output: { error?: string }[]) => {
       const failure = err?.message ?? output.find((step) => step.error)?.error;
-      if (failure) reject(new Error(`Could not build the Horizon image: ${failure}`));
+      if (failure) reject(new Error(`Couldn't build the Horizon image: ${failure}`));
       else resolve();
     });
   });

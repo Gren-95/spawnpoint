@@ -22,7 +22,7 @@ const KNOWN: Record<string, PropMeta> = {
   'gamemode':              { description: 'Default game mode for new players.', type: 'select', options: ['survival', 'creative', 'adventure', 'spectator'] },
   'pvp':                   { description: 'Allow players to attack each other.', type: 'boolean' },
   'online-mode':           { description: 'Check accounts with Mojang. Off lets anyone use any name.', type: 'boolean' },
-  'allow-flight':          { description: 'Do not kick flying players. Some mods need it.', type: 'boolean' },
+  'allow-flight':          { description: "Don't kick flying players. Some mods need it.", type: 'boolean' },
   'allow-nether':          { description: 'Allow the Nether.', type: 'boolean' },
   'spawn-monsters':        { description: 'Enable hostile mob spawning.', type: 'boolean' },
   'spawn-animals':         { description: 'Enable passive mob spawning.', type: 'boolean' },
@@ -40,8 +40,8 @@ const KNOWN: Record<string, PropMeta> = {
   'max-world-size':        { description: 'Largest world radius in blocks.', type: 'number', min: 1, max: 29999984 },
   'max-tick-time':         { description: 'Stops the server when one tick takes longer (ms). -1 = off.', type: 'number', min: -1 },
   'network-compression-threshold': { description: 'Compress packets above this many bytes. -1 = off, 0 = all.', type: 'number', min: -1 },
-  'op-permission-level':   { description: 'Permission level granted to operators (1–4).', type: 'number', min: 1, max: 4 },
-  'function-permission-level': { description: 'Permission level for functions (1–4).', type: 'number', min: 1, max: 4 },
+  'op-permission-level':   { description: 'Permission level granted to operators (1 to 4).', type: 'number', min: 1, max: 4 },
+  'function-permission-level': { description: 'Permission level for functions (1 to 4).', type: 'number', min: 1, max: 4 },
   'player-idle-timeout':   { description: 'Kick after this many idle minutes. 0 = never.', type: 'number', min: 0 },
   'rate-limit':            { description: 'Packets per second per player. 0 = no limit.', type: 'number', min: 0 },
   'server-port':           { description: 'TCP port the server listens on.', type: 'number', min: 1, max: 65535 },
@@ -205,7 +205,7 @@ export default function PropertiesTab({ serverId }: { serverId: string }) {
   useEffect(() => {
     api.get<Record<string, string>>(`/servers/${serverId}/files/properties`)
       .then(setProps)
-      .catch(() => setError('Could not load server.properties'))
+      .catch(() => setError("Couldn't load server.properties"))
       .finally(() => setLoading(false));
   }, [serverId]);
 

@@ -15,6 +15,6 @@ test('should return an empty text when the author wrote nothing', async () => {
   expect((await getModpackChangelog(server, 'abc123')).text).toBe('');
 });
 test('should refuse anything but a version ID without asking anyone', () => {
-  for (const id of ['../user', 'a/b', 'a?b', '']) expect(() => getModpackChangelog(server, id)).toThrow('not a version');
+  for (const id of ['../user', 'a/b', 'a?b', '']) expect(() => getModpackChangelog(server, id)).toThrow("isn't a version");
   expect(fetchSpy).not.toHaveBeenCalled();
 });

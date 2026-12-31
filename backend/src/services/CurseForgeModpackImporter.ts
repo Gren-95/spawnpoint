@@ -2,10 +2,10 @@
  * CurseForge modpack importer.
  *
  * CurseForge modpack .zip contains:
- *   manifest.json  — metadata + list of { projectID, fileID, required }
- *   overrides/     — files placed directly into the game directory
+ *   manifest.json: metadata + list of { projectID, fileID, required }
+ *   overrides/: files placed directly into the game directory
  *
- * Mods are NOT bundled — each file ID must be resolved via the CF API to get
+ * Mods are NOT bundled, each file ID must be resolved via the CF API to get
  * a download URL. Files where the author disabled third-party distribution
  * have downloadUrl === null and are skipped.
  */
@@ -207,7 +207,7 @@ export async function importCurseForgeModpack(
           url: mod.links?.websiteUrl ?? `https://www.curseforge.com/minecraft/mc-mods/${mod.slug}`,
         });
       }
-    } catch { /* best-effort — missing names degrade gracefully */ }
+    } catch { /* best-effort, missing names degrade gracefully */ }
   }
 
   // Persist to disk so the UI can surface them without re-importing

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * release.mjs — tag and push a release to trigger the Docker Hub build
+ * release.mjs: tag and push a release to trigger the Docker Hub build
  *
  * Usage:
  *   node scripts/release.mjs <version>
@@ -31,7 +31,7 @@ if (!version) {
 }
 
 if (!/^\d+\.\d+\.\d+$/.test(version)) {
-  console.error(`Invalid version "${version}" — expected semver like 1.2.3`);
+  console.error(`Invalid version "${version}". Expected semver like 1.2.3`);
   process.exit(1);
 }
 
@@ -63,7 +63,7 @@ try {
   runCapture(`git rev-parse ${tag}`);
   console.error(`Tag ${tag} already exists.`);
   process.exit(1);
-} catch { /* tag doesn't exist — good */ }
+} catch { /* tag doesn't exist, good */ }
 
 // Tag and push
 run(`git tag ${tag}`);
@@ -71,5 +71,5 @@ console.log(`✓ Tagged ${tag}`);
 
 run(`git push origin main`);
 run(`git push origin ${tag}`);
-console.log(`\n✓ Released ${tag} — Docker Hub build triggered`);
+console.log(`\n✓ Released ${tag}: Docker Hub build triggered`);
 console.log(`  Watch: node scripts/build-watch.mjs`);

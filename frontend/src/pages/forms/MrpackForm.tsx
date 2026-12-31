@@ -62,7 +62,7 @@ export function MrpackForm({ defaults, onBack, onDone }: { defaults: NewServerDe
       <BackButton onClick={onBack} />
       <h1 className="text-2xl font-bold mb-2">Import Modrinth Pack</h1>
       <p className="text-mc-muted text-sm mb-6">
-        Upload a <strong className="text-gray-300">.mrpack</strong> file. Server-compatible mods are downloaded automatically. Client-only mods are skipped.
+        Upload a <strong className="text-gray-300">.mrpack</strong> file. Client-only mods are skipped.
       </p>
 
       <form onSubmit={submit} className="space-y-5">

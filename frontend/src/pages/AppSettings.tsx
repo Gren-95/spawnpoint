@@ -64,7 +64,7 @@ export default function AppSettings() {
 
       <div className="max-w-2xl mx-auto px-6 py-8 space-y-6">
 
-        {hasFailed && <p role="alert" className="text-sm text-red-400">Could not load the settings. Reload the page.</p>}
+        {hasFailed && <p role="alert" className="text-sm text-red-400">Couldn't load the settings. Reload the page.</p>}
         {data && <ServerDefaultsSection initialDefaults={data.server_defaults} />}
         {data && <TimeZoneSection initialTimeZone={data.time_zone} />}
 

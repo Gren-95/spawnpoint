@@ -27,7 +27,7 @@ export default function Login({ method }: { method: LoginMethod }) {
       }
       window.location.href = '/';
     } catch {
-      setError('Could not reach the server');
+      setError("Couldn't reach the server");
     } finally {
       setLoading(false);
     }
