@@ -5,6 +5,8 @@ import { PageErrorBoundary } from '../components/PageErrorBoundary';
 import { api } from '../api/client';
 import { useServersStore } from '../stores/serversStore';
 import StatusBadge from '../components/StatusBadge';
+import { WorldStrip } from '../components/WorldStrip';
+import { describeServer } from '../utils/describeServer';
 import { ScrollableTabs } from '../components/ScrollableTabs';
 import CrashBanner from '../components/CrashBanner';
 
@@ -75,19 +77,20 @@ export default function ServerDetail() {
   return (
     <div className="flex flex-col h-full">
       {/* Server header */}
+      <WorldStrip serverId={server.id} status={status} isPanorama className="h-8 shrink-0 md:h-12" />
       <div className="border-b border-mc-border bg-mc-panel px-4 md:px-6 py-3 md:py-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-3 min-w-0">
+              <h1 className="font-semibold text-lg md:text-2xl text-gray-100 truncate">{server.name}</h1>
               <div className="hidden md:block shrink-0"><StatusBadge status={status} /></div>
-              <h1 className="font-bold text-base md:text-lg text-gray-100 truncate">{server.name}</h1>
             </div>
-            <div className="text-xs text-mc-muted flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
+            <div className="text-xs md:text-sm text-mc-muted flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
               <span className="md:hidden"><StatusBadge status={status} /></span>
-              <span>{server.type} · {server.mcVersion} · :{server.port}</span>
+              <span>{describeServer(server)}, port {server.port}</span>
               {status === 'running' && (
                 <span className="text-gray-300">
-                  {server.runtime.metrics.ramMb} MB · {server.runtime.metrics.cpuPercent.toFixed(1)}% CPU<span className="hidden md:inline"> · {server.runtime.metrics.playersOnline} players</span>
+                  {server.runtime.metrics.ramMb} MB, {server.runtime.metrics.cpuPercent.toFixed(1)}% CPU<span className="hidden md:inline">, {server.runtime.metrics.playersOnline} players</span>
                 </span>
               )}
             </div>
@@ -148,7 +151,7 @@ export default function ServerDetail() {
               className={({ isActive }) =>
                 `flex items-center gap-1.5 px-3 py-2 text-sm rounded-t max-md:min-h-[44px] border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'border-mc-green text-mc-green bg-mc-green/5'
+                    ? 'border-mc-green text-white'
                     : 'border-transparent text-mc-muted hover:text-gray-300'
                 }`
               }

@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../../api/client';
 import { useServersStore, type Server } from '../../stores/serversStore';
 import { useJobStore, type JobRecord } from '../../stores/jobStore';
-import { JAVA_VERSIONS } from '../forms/shared';
+import { JAVA_VERSIONS, TYPE_LABELS } from '../forms/shared';
 import { suggestJava } from '../../utils/suggestJava';
 import { parseDbTime } from '../../utils/parseDbTime';
 import { ModpackChangelog } from './ModpackChangelog';
@@ -66,21 +66,8 @@ function SettingRow({ label, hint, children }: { label: string; hint?: string; c
   );
 }
 
-const SECTION_COLORS: Record<string, string> = {
-  General: 'text-mc-green',
-  Performance: 'text-blue-400',
-  Modpack: 'text-emerald-400',
-  'Danger Zone': 'text-red-400',
-};
-
 function SectionHeader({ label }: { label: string }) {
-  const color = SECTION_COLORS[label] ?? 'text-mc-muted';
-  return (
-    <div className="flex items-center gap-3 pt-6 pb-1 first:pt-2">
-      <span className={`text-xs font-semibold tracking-widest uppercase whitespace-nowrap ${color}`}>{label}</span>
-      <div className="flex-1 h-px bg-mc-border/40" />
-    </div>
-  );
+  return <h2 className={`pt-8 pb-1 text-base font-semibold first:pt-3 ${label === 'Danger Zone' ? 'text-red-400' : 'text-gray-100'}`}>{label}</h2>;
 }
 
 // ── modpack versions ──────────────────────────────────────────────────────────
@@ -147,8 +134,8 @@ function ModpackVersions({ server }: { server: Server }) {
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-sm text-gray-300 truncate">{server.modpackSlug ?? 'Unknown pack'}</span>
           {isModrinth
-            ? <span className="text-xs px-1.5 py-0.5 rounded-full bg-emerald-900/40 border border-emerald-700/50 text-emerald-400 uppercase tracking-wide font-semibold shrink-0">Modrinth</span>
-            : <span className="text-xs px-1.5 py-0.5 rounded-full bg-orange-900/40 border border-orange-700/50 text-orange-400 uppercase tracking-wide font-semibold shrink-0">CurseForge</span>
+            ? <span className="text-xs px-1.5 py-0.5 rounded-full bg-emerald-900/40 border border-emerald-700/50 text-emerald-400 font-semibold shrink-0">Modrinth</span>
+            : <span className="text-xs px-1.5 py-0.5 rounded-full bg-orange-900/40 border border-orange-700/50 text-orange-400 font-semibold shrink-0">CurseForge</span>
           }
         </div>
         <button
@@ -173,7 +160,7 @@ function ModpackVersions({ server }: { server: Server }) {
               <div className="flex items-center gap-2 text-yellow-400 text-xs">
                 <Loader2 size={12} className="animate-spin shrink-0" />
                 <span>{updateJob.step}</span>
-                <span className="ml-auto font-mono text-mc-muted">{updateJob.progress}%</span>
+                <span className="ml-auto text-mc-muted">{updateJob.progress}%</span>
               </div>
               <div className="h-1 bg-mc-panel rounded-full overflow-hidden">
                 <div className="h-full bg-yellow-500 rounded-full transition-all duration-500" style={{ width: `${updateJob.progress}%` }} />
@@ -201,7 +188,7 @@ function ModpackVersions({ server }: { server: Server }) {
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-gray-200 truncate">{v.name}</span>
-                    {v.isCurrent && <span className="text-xs px-1.5 py-px rounded-full bg-green-900/40 border border-green-700/50 text-green-400 shrink-0 uppercase tracking-wide font-semibold">current</span>}
+                    {v.isCurrent && <span className="text-xs px-1.5 py-px rounded-full bg-green-900/40 border border-green-700/50 text-green-400 shrink-0 font-semibold">current</span>}
                     {!v.isCurrent && isNewer && <span className="text-xs px-1.5 py-px rounded-full bg-blue-900/30 border border-blue-800/40 text-blue-400 shrink-0">newer</span>}
                   </div>
                   <div className="text-mc-muted">{fmtRelDate(v.datePublished)}</div>
@@ -299,13 +286,13 @@ export default function SettingsTab({ server }: { server: Server }) {
 
       {/* Stats strip */}
       <div className="flex items-center border-b border-mc-border bg-mc-panel/30 shrink-0 overflow-x-auto scrollbar-none focus-visible:-outline-offset-2" tabIndex={0} role="group" aria-label="Server facts">
-        <StatChip label="Type" value={<span className="capitalize">{server.type}</span>} color="text-mc-green" />
-        <StatChip label="MC" value={server.mcVersion} color="text-blue-400" />
+        <StatChip label="Type" value={TYPE_LABELS[server.type]} />
+        <StatChip label="MC" value={server.mcVersion} />
         <StatChip label="Created" value={parseDbTime(server.createdAt).toLocaleDateString()} />
         {diskUsage ? (
           <>
-            <StatChip label="Server Files" value={fmtBytes(diskUsage.serverFiles)} icon={<HardDrive size={10} />} color="text-purple-400" />
-            <StatChip label="Backups" value={fmtBytes(diskUsage.backups)} icon={<HardDrive size={10} />} color="text-purple-400" />
+            <StatChip label="Server Files" value={fmtBytes(diskUsage.serverFiles)} icon={<HardDrive size={10} />} />
+            <StatChip label="Backups" value={fmtBytes(diskUsage.backups)} icon={<HardDrive size={10} />} />
           </>
         ) : (
           <StatChip label="Disk" value="Loading…" />
@@ -463,11 +450,11 @@ export default function SettingsTab({ server }: { server: Server }) {
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
-function StatChip({ label, value, icon, color = 'text-gray-300' }: { label: string; value: React.ReactNode; icon?: React.ReactNode; color?: string }) {
+function StatChip({ label, value, icon }: { label: string; value: React.ReactNode; icon?: React.ReactNode }) {
   return (
     <div className="px-4 py-2.5 border-r border-mc-border flex items-center gap-2 shrink-0">
-      <span className="text-xs uppercase tracking-widest font-semibold text-mc-muted">{label}</span>
-      <span className={`text-xs flex items-center gap-1 font-medium ${color}`}>{icon}{value}</span>
+      <span className="text-xs text-mc-muted">{label}</span>
+      <span className="flex items-center gap-1 text-xs font-medium text-gray-100">{icon}{value}</span>
     </div>
   );
 }

@@ -118,10 +118,10 @@ function ScheduleCard({ schedule, serverId, onChanged, timeZone }: {
 
         {/* Time */}
         <div className="flex items-baseline gap-1">
-          <span className="text-2xl font-mono font-bold text-gray-100 tracking-tight leading-none">
+          <span className="text-2xl font-bold text-gray-100 tracking-tight leading-none">
             {fmt24(schedule.hour, schedule.minute)}
           </span>
-          <span className="text-xs text-mc-muted font-mono">{fmtAmPm(schedule.hour)}</span>
+          <span className="text-xs text-mc-muted">{fmtAmPm(schedule.hour)}</span>
         </div>
 
         <div className="flex-1 max-md:hidden" />
@@ -244,9 +244,9 @@ function AddForm({ serverId, onAdded }: { serverId: string; onAdded: () => void 
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1.5 bg-mc-panel border border-mc-border rounded-lg px-3 py-2">
           <Select label="Hour" className={TIME_SELECT} value={hour} options={HOUR_OPTIONS} onChange={setHour} />
-          <span className="text-gray-300 text-xl font-mono font-bold">:</span>
+          <span className="text-gray-300 text-xl font-bold">:</span>
           <Select label="Minute" className={TIME_SELECT} value={minute} options={MINUTE_OPTIONS} onChange={setMinute} />
-          <span className="text-mc-muted text-xs font-mono ml-1">{fmtAmPm(hour)}</span>
+          <span className="text-mc-muted text-xs ml-1">{fmtAmPm(hour)}</span>
         </div>
 
         <div className="text-xs text-mc-muted space-y-0.5">

@@ -385,7 +385,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
             <Globe size={15} className="shrink-0" />
             <div className="text-left">
               <div className="font-medium text-xs">World save</div>
-              <div className="text-xs text-mc-muted">World data only · fast</div>
+              <div className="text-xs text-mc-muted">World only, fast</div>
             </div>
           </button>
           <button
@@ -399,7 +399,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
             <HardDrive size={15} className="shrink-0" />
             <div className="text-left">
               <div className="font-medium text-xs">Full backup</div>
-              <div className="text-xs text-mc-muted">Everything · slower</div>
+              <div className="text-xs text-mc-muted">Everything, slower</div>
             </div>
           </button>
         </div>

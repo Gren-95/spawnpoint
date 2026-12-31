@@ -38,12 +38,12 @@ export default function Login({ method }: { method: LoginMethod }) {
       <div className="w-full max-w-sm">
         <div className="flex items-center justify-center gap-3 mb-8">
           <img src="/favicon.svg" alt="" className="w-9 h-9" />
-          <h1 className="text-2xl font-bold text-mc-green tracking-tight">Spawnpoint</h1>
+          <h1 className="text-2xl font-semibold text-gray-100">Spawnpoint</h1>
         </div>
 
-        {method === 'oidc' ? <OidcSignIn /> : <form onSubmit={handleSubmit} className="bg-mc-panel border border-mc-border rounded-lg p-6 space-y-4">
+        {method === 'oidc' ? <OidcSignIn /> : <form onSubmit={handleSubmit} className="card p-6 space-y-4">
           <div className="space-y-1">
-            <label htmlFor="username" className="block text-xs text-mc-muted uppercase tracking-wider">
+            <label htmlFor="username" className="label">
               Username
             </label>
             <input
@@ -59,7 +59,7 @@ export default function Login({ method }: { method: LoginMethod }) {
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="password" className="block text-xs text-mc-muted uppercase tracking-wider">
+            <label htmlFor="password" className="label">
               Password
             </label>
             <input

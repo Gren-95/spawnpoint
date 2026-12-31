@@ -123,7 +123,7 @@ export default function NotificationsDrawer({ isOpen, toggle, onClose, onOpenSer
     >
       {/* Header */}
       <div className="flex items-center gap-2 border-b border-mc-border px-3 max-md:pr-0 md:py-2.5">
-        <span className="mr-auto text-xs font-semibold max-md:py-3.5 uppercase tracking-wider text-mc-muted">Notifications</span>
+        <span className="mr-auto text-xs font-semibold max-md:py-3.5 text-mc-muted">Notifications</span>
         {notifications.length > 0 && (
           <button
             onClick={clearNotifications}

@@ -208,7 +208,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
                         <td className="px-4 py-2.5">
                           <div className="flex items-center gap-2.5">
                             <Avatar name={name} size={24} />
-                            <span className="font-mono text-gray-200">{name}</span>
+                            <span className="text-gray-200">{name}</span>
                             <span className="w-1.5 h-1.5 rounded-full bg-mc-green shrink-0" />
                             {isOp && <span className="text-xs text-yellow-400 bg-yellow-900/30 border border-yellow-700/30 px-1.5 py-0.5 rounded-sm">OP</span>}
                           </div>
@@ -271,7 +271,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
                         <td className="px-4 py-2.5">
                           <div className="flex items-center gap-2.5">
                             <Avatar name={op.name} size={24} />
-                            <span className="font-mono text-gray-200">{op.name}</span>
+                            <span className="text-gray-200">{op.name}</span>
                           </div>
                         </td>
                         <td className="px-4 py-2.5">
@@ -333,7 +333,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
                         <td className="px-4 py-2.5">
                           <div className="flex items-center gap-2.5">
                             <Avatar name={p.name} size={24} />
-                            <span className="font-mono text-gray-200">{p.name}</span>
+                            <span className="text-gray-200">{p.name}</span>
                           </div>
                         </td>
                         <td className="px-4 py-2.5 text-right">
@@ -374,7 +374,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
                       <td className="px-4 py-2.5">
                         <div className="flex items-center gap-2.5">
                           <Avatar name={p.name} size={24} />
-                          <span className="font-mono text-gray-200">{p.name}</span>
+                          <span className="text-gray-200">{p.name}</span>
                         </div>
                       </td>
                       <td className="px-4 py-2.5 text-xs text-mc-muted">{p.reason || '—'}</td>
@@ -423,7 +423,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
                         <td className="px-4 py-2.5">
                           <div className="flex items-center gap-2.5 flex-wrap">
                             <Avatar name={p.name} size={24} />
-                            <span className="font-mono text-gray-200">{p.name}</span>
+                            <span className="text-gray-200">{p.name}</span>
                             {isOnline && <span className="text-xs text-mc-green bg-mc-green/20 border border-mc-green/20 px-1.5 py-0.5 rounded-sm">Online</span>}
                             {isOp && <span className="text-xs text-yellow-400 bg-yellow-900/30 border border-yellow-700/30 px-1.5 py-0.5 rounded-sm">OP</span>}
                             {isBanned && <span className="text-xs text-red-400/70 bg-red-900/20 border border-red-700/20 px-1.5 py-0.5 rounded-sm">Banned</span>}

@@ -293,7 +293,7 @@ export default function PropertiesTab({ serverId }: { serverId: string }) {
           {unknownEntries.length > 0 && (
             <div className="card overflow-hidden">
               <div className="px-4 py-3 border-b border-mc-border/40">
-                <span className="text-xs text-mc-muted font-medium uppercase tracking-wide">Other / Custom Properties</span>
+                <span className="text-xs text-mc-muted font-medium">Other / Custom Properties</span>
               </div>
               <div className="px-4 pb-3">
                 {unknownEntries.map(([key, value]) => (

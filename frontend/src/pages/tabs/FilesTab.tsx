@@ -448,7 +448,7 @@ export default function FilesTab({ serverId }: { serverId: string }) {
               {actionEntry.isDir ? <Folder size={18} className="mt-0.5 shrink-0 text-yellow-400" /> : <FileText size={18} className={`mt-0.5 shrink-0 ${isZip(actionEntry.name) ? 'text-orange-400' : isTextFile(actionEntry.name) ? 'text-mc-green' : 'text-mc-muted'}`} />}
               <div className="flex-1 min-w-0">
                 <div className="font-mono text-sm text-gray-100 break-all">{actionEntry.name}</div>
-                <div className="text-xs text-mc-muted mt-0.5">{actionEntry.isDir ? 'Folder' : fmtSize(actionEntry.size)} · {fmtDate(actionEntry.mtime)}</div>
+                <div className="text-xs text-mc-muted mt-0.5">{actionEntry.isDir ? 'Folder' : fmtSize(actionEntry.size)}, {fmtDate(actionEntry.mtime)}</div>
               </div>
               <button onClick={closeModal} aria-label="Close" className="-m-4 shrink-0 p-4 text-mc-muted hover:text-gray-300"><X size={14} /></button>
             </div>
