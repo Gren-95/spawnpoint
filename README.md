@@ -30,6 +30,7 @@ A self-hosted Minecraft server management dashboard. Run and manage multiple Min
 - Player list with online count
 - Import servers from Prism Launcher exports
 - Supports NeoForge, Fabric, Forge, and vanilla via [itzg/minecraft-server](https://github.com/itzg/docker-minecraft-server)
+- Pauses empty servers so they use almost no CPU until someone joins (can be turned off per server)
 
 ## Requirements
 

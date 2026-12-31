@@ -36,6 +36,7 @@ export interface Server {
   memoryMb: number;
   jvmFlags: string;
   javaVersion: string;
+  pauseWhenEmpty: boolean;
   tags: string[];
   createdAt: string;
   hostDirectory: string;

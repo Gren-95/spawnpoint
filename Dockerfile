@@ -10,7 +10,7 @@ RUN npm run build
 FROM --platform=$BUILDPLATFORM oven/bun:1 AS backend-deps
 WORKDIR /app
 COPY backend/package.json backend/bun.lock* ./
-RUN bun install --production --trust-all-packages
+RUN bun install --production
 
 # Stage 3: Final image — Bun runs TypeScript directly, no compile step needed
 FROM oven/bun:1

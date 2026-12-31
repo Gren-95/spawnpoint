@@ -27,6 +27,8 @@ export interface ServerConfig {
   backupIntervalHours: number;
   backupRetainCount: number;
   backupLastAt: string | null;
+  loaderVersion: string | null; // null lets the server image pick one
+  pauseWhenEmpty: boolean;
   modpackSource?: 'modrinth' | 'curseforge' | null;
   modpackProjectId?: string | null;
   modpackVersionId?: string | null;

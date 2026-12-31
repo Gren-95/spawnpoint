@@ -23,7 +23,7 @@ services:
       # Optional: override host path detection (only needed on Docker Desktop/macOS/Windows)
       # - HOST_DATA_DIR=/absolute/host/path/to/data
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:${DASHBOARD_PORT:-3000}/api/health"]
+      test: ["CMD", "bun", "-e", "process.exit((await fetch('http://localhost:${DASHBOARD_PORT:-3000}/api/health')).ok ? 0 : 1)"]
       interval: 30s
       timeout: 5s
       retries: 3

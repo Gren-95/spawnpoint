@@ -3,9 +3,10 @@ import path from 'path';
 import fs from 'fs';
 import { execFileSync } from 'child_process';
 import { ServerConfig, ServerRuntime, ServerMetrics, ServerStatus, WsOutbound } from '../types';
-import { MC_IMAGE, RCON_PORT_INSIDE_CONTAINER, CONSOLE_BUFFER_SIZE, SERVERS_DIR } from '../config';
+import { MC_IMAGE, CONSOLE_BUFFER_SIZE, SERVERS_DIR } from '../config';
 import { getHostDataDir } from './hostDataDir';
 import { analyzeCrash } from './CrashAnalyzer';
+import { buildServerEnv, containerMemoryBytes } from './launchOptions';
 import { getServer } from '../models/Server';
 import { startScheduler, stopScheduler, onPlayerJoin } from './MessageScheduler';
 
@@ -283,6 +284,8 @@ export async function startServer(config: ServerConfig): Promise<void> {
     console.warn(`[startServer] session.lock cleanup failed: ${e}`);
   }
 
+  fs.rmSync(pausedMarker(config.id), { force: true }); // Left behind when a paused server is killed.
+
   // Fix ownership so the minecraft user (UID 1000) inside the container can write to the
   // server directory. Files created by older containers or by root have root ownership,
   // which causes java.nio.file.AccessDeniedException on session.lock.
@@ -295,19 +298,6 @@ export async function startServer(config: ServerConfig): Promise<void> {
   } catch (e) {
     console.warn(`[startServer] chown failed: ${e}`);
   }
-
-  const env = [
-    `TYPE=${config.type.toUpperCase()}`,
-    `VERSION=${config.mcVersion}`,
-    `EULA=TRUE`,
-    `MEMORY=${config.memoryMb}M`,
-    `JVM_OPTS=${config.jvmFlags}`,
-    `RCON_PASSWORD=${config.rconPassword}`,
-    `ENABLE_RCON=true`,
-    `RCON_PORT=${RCON_PORT_INSIDE_CONTAINER}`,
-    `SERVER_PORT=25565`,
-    `JAVA_VERSION=${config.javaVersion ?? '21'}`,
-  ];
 
   // Select the Java-specific image tag to guarantee the correct JVM version.
   // itzg/minecraft-server tags: java8, java11, java17, java21, java21-graalvm, java22
@@ -325,13 +315,14 @@ export async function startServer(config: ServerConfig): Promise<void> {
   const container = await docker.createContainer({
     name,
     Image: image,
-    Env: env,
+    Env: buildServerEnv(config),
     HostConfig: {
       PortBindings: {
         '25565/tcp': [{ HostPort: `${config.port}` }],
       },
       Binds: [`${hostDir}:/data`],
       RestartPolicy: { Name: 'no' },
+      Memory: containerMemoryBytes(config.memoryMb),
     },
     ExposedPorts: { '25565/tcp': {} },
   });
@@ -346,6 +337,22 @@ export async function startServer(config: ServerConfig): Promise<void> {
   }
 }
 
+function pausedMarker(serverId: string): string {
+  return path.join(SERVERS_DIR, serverId, '.paused');
+}
+
+/** True while the image's auto-pause has the Java process frozen. */
+export function isPaused(serverId: string): boolean {
+  return fs.existsSync(pausedMarker(serverId));
+}
+
+// A frozen server cannot save or answer, so it has to wake before it can shut down cleanly.
+async function wakeServer(serverId: string, container: Dockerode.Container): Promise<void> {
+  if (!isPaused(serverId)) return;
+  const exec = await container.exec({ Cmd: ['/image/scripts/auto/resume.sh'] });
+  await exec.start({ Detach: true });
+}
+
 export async function stopServer(serverId: string): Promise<void> {
   if (inProgress.has(serverId)) throw new Error('Operation already in progress for this server');
   const rt = getRuntime(serverId);
@@ -356,6 +363,7 @@ export async function stopServer(serverId: string): Promise<void> {
 
   try {
     const container = docker.getContainer(containerName(serverId));
+    await wakeServer(serverId, container);
     await container.stop({ t: 30 });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);

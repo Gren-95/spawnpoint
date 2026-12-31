@@ -141,8 +141,8 @@ router.get('/download', async (req: Request, res: Response, next: NextFunction) 
     res.setHeader('Content-Disposition', `attachment; filename="${folderName}.zip"`);
 
     // Walk directory and pipe each file into a zip stream
-    const archiver = await import('archiver');
-    const archive = archiver.default('zip', { zlib: { level: 6 } });
+    const { ZipArchive } = await import('archiver');
+    const archive = new ZipArchive({ zlib: { level: 6 } });
     archive.on('error', (err) => { if (!res.headersSent) next(err); });
     archive.pipe(res);
     archive.directory(target, folderName);

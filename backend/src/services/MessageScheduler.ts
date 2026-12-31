@@ -2,10 +2,13 @@ import { listMessages } from '../models/Message';
 import { ServerConfig } from '../types';
 
 type SendFn = (config: ServerConfig, command: string) => Promise<void>;
+type IsPausedFn = (serverId: string) => boolean;
 let _send: SendFn = async () => {};
+let _isPaused: IsPausedFn = () => false;
 
-export function init(send: SendFn): void {
+export function init(send: SendFn, isPaused: IsPausedFn): void {
   _send = send;
+  _isPaused = isPaused;
 }
 
 const timedIntervals = new Map<string, NodeJS.Timeout[]>();
@@ -21,6 +24,7 @@ export function startScheduler(config: ServerConfig): void {
   for (const msg of msgs) {
     const ms = msg.intervalMinutes! * 60 * 1000;
     const iv = setInterval(async () => {
+      if (_isPaused(config.id)) return; // Sending a message would wake an empty server.
       try {
         for (const line of msg.content.split('\n')) {
           if (line.trim()) await _send(config, `say ${line.trim()}`);

@@ -1,8 +1,9 @@
-import archiver from 'archiver';
+import { TarArchive } from 'archiver';
 import fs from 'fs';
 import path from 'path';
 import { createWriteStream } from 'fs';
 import { parseProperties } from './FileService';
+import { splitLoaderId } from '../utils/splitLoaderId';
 
 export interface ModpackInfo {
   name?: string;
@@ -70,7 +71,7 @@ export function detectModpackInfo(serverDir: string): ModpackInfo {
     if (raw.minecraft?.version) info.mcVersion = raw.minecraft.version;
     if (raw.minecraft?.modLoaders?.[0]?.id) {
       const loaderStr: string = raw.minecraft.modLoaders[0].id;
-      const [loader, loaderVer] = loaderStr.split('-');
+      const [loader, loaderVer] = splitLoaderId(loaderStr);
       info.loader = loader;
       info.loaderVersion = loaderVer;
     }
@@ -195,7 +196,7 @@ export async function createBackupArchive(serverDir: string, outputPath: string)
 
   return new Promise((resolve, reject) => {
     const output = createWriteStream(outputPath);
-    const archive = archiver('tar', { gzip: true });
+    const archive = new TarArchive({ gzip: true });
 
     output.on('close', () => resolve(archive.pointer()));
     archive.on('error', reject);
@@ -214,7 +215,7 @@ export async function createWorldBackupArchive(serverDir: string, outputPath: st
 
   return new Promise((resolve, reject) => {
     const output = createWriteStream(outputPath);
-    const archive = archiver('tar', { gzip: true });
+    const archive = new TarArchive({ gzip: true });
 
     output.on('close', () => resolve(archive.pointer()));
     archive.on('error', reject);

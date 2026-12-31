@@ -240,6 +240,7 @@ export default function SettingsTab({ server }: { server: Server }) {
     memoryMb: server.memoryMb,
     jvmFlags: server.jvmFlags,
     javaVersion: server.javaVersion ?? '21',
+    pauseWhenEmpty: server.pauseWhenEmpty,
     tags: server.tags ?? [] as string[],
   });
   const [tagInput, setTagInput] = useState('');
@@ -353,7 +354,7 @@ export default function SettingsTab({ server }: { server: Server }) {
           {/* ── Performance ──────────────────────────────────── */}
           <SectionHeader label="Performance" />
 
-          <SettingRow label="Memory" hint="Heap size in MB. Requires restart. 4096+ MB recommended for modpacks.">
+          <SettingRow label="Memory" hint="Maximum heap size in MB. The server starts smaller and grows as needed. Requires restart. 4096+ MB recommended for modpacks.">
             <div className="flex items-center gap-2">
               <input className="input flex-1" type="number" min={512} step={512} value={form.memoryMb} onChange={e => set('memoryMb', parseInt(e.target.value))} />
               <span className="text-xs text-mc-muted flex-shrink-0">MB</span>
@@ -376,6 +377,13 @@ export default function SettingsTab({ server }: { server: Server }) {
 
           <SettingRow label="JVM Flags" hint="Advanced garbage collection and memory tuning flags.">
             <input className="input w-full font-mono text-xs" value={form.jvmFlags} onChange={e => set('jvmFlags', e.target.value)} />
+          </SettingRow>
+
+          <SettingRow label="Pause when empty" hint="Uses almost no CPU while nobody is online. Farms and machines stop until someone joins. Requires restart.">
+            <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+              <input type="checkbox" checked={form.pauseWhenEmpty} onChange={e => set('pauseWhenEmpty', e.target.checked)} />
+              Pause after 5 minutes
+            </label>
           </SettingRow>
 
           {/* ── Modpack ──────────────────────────────────────── */}
