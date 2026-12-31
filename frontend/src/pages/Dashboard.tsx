@@ -430,7 +430,7 @@ function CompactLayout({ servers, selection, now, onNavigate }: { servers: SV[];
                   )}
                 </>
               ) : (
-                <span className="text-mc-muted/60">
+                <span className="text-mc-muted">
                   {sv.runtime.stoppedAt ? `${fmtDuration(now - sv.runtime.stoppedAt)} ago` : 'stopped'}
                 </span>
               )}

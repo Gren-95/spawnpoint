@@ -386,19 +386,19 @@ export default function ModsTab({ serverId }: { serverId: string }) {
             view === 'curseforge'
               ? 'border-mc-green text-mc-green bg-mc-green/5'
               : !cfEnabled
-                ? 'border-transparent text-mc-muted/40 cursor-not-allowed'
+                ? 'border-transparent text-mc-muted cursor-not-allowed'
                 : 'border-transparent text-mc-muted hover:text-gray-300'
           }`}
         >
           <Search size={12} />
           CurseForge
-          {!cfEnabled && <Lock size={10} className="text-mc-muted/40" />}
+          {!cfEnabled && <Lock size={10} className="text-mc-muted" />}
         </button>
 
         </ScrollableTabs>
         <div className="flex shrink-0 items-center gap-1">
           <input ref={fileRef} type="file" multiple accept=".jar,.zip" className="hidden" onChange={onUpload} />
-          <button onClick={() => fileRef.current?.click()} aria-label="Upload .jar or .zip" className="btn-ghost text-xs" disabled={uploading}>
+          <button onClick={() => fileRef.current?.click()} aria-label="Upload .jar/.zip" className="btn-ghost text-xs" disabled={uploading}>
             {uploading ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
             <span className="hidden md:inline">{uploading ? 'Uploading…' : 'Upload .jar/.zip'}</span>
           </button>
@@ -533,10 +533,10 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                               Open All Download Pages
                             </button>
                             <span className="text-xs text-mc-muted">or</span>
-                            <label className="text-xs px-2 py-1 rounded-sm text-mc-muted hover:text-gray-200 border border-mc-border hover:border-mc-border/80 flex items-center gap-1 transition-colors cursor-pointer">
+                            <label className="field-group relative text-xs px-2 py-1 rounded-sm text-mc-muted hover:text-gray-200 border border-mc-border hover:border-mc-border/80 flex items-center gap-1 transition-colors cursor-pointer">
                               <Upload size={11} />
                               Browse Files
-                              <input type="file" multiple accept=".jar,.zip" className="hidden" onChange={onUpload} />
+                              <input type="file" multiple accept=".jar,.zip" className="sr-only" onChange={onUpload} />
                             </label>
                           </div>
                         </div>
@@ -548,11 +548,11 @@ export default function ModsTab({ serverId }: { serverId: string }) {
             })()}
 
             {mods.length > 0 && (
-              <div className="flex items-center gap-2 bg-mc-dark border border-mc-border rounded-lg px-3 py-2">
+              <div className="flex items-center gap-2 field-group bg-mc-dark border border-mc-field rounded-lg px-3 py-2">
                 <Search size={13} className="text-mc-muted shrink-0" />
                 <input
                   type="text"
-                  placeholder="Filter installed mods…"
+                  aria-label="Filter installed mods" placeholder="Filter installed mods…"
                   value={localSearch}
                   onChange={(e) => setLocalSearch(e.target.value)}
                   className="bg-transparent text-sm text-gray-300 placeholder-mc-muted outline-hidden flex-1"
@@ -571,7 +571,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
               <div className="flex flex-col items-center justify-center py-16 text-center">
                 <Package size={36} className="text-mc-muted opacity-30 mb-3" />
                 <p className="text-sm text-mc-muted">No mods or plugins installed</p>
-                <p className="text-xs text-mc-muted/60 mt-1">Upload a .jar or see Suggested</p>
+                <p className="text-xs text-mc-muted mt-1">Upload a .jar or see Suggested</p>
               </div>
             ) : filteredMods.length === 0 ? (
               <div className="card p-6 text-center text-mc-muted text-sm">No mods match your filter</div>
@@ -657,7 +657,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
             <form onSubmit={(e) => { e.preventDefault(); searchModrinth(mrQuery, 0); }} className="flex gap-2">
               <div className="relative flex-1">
                 <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-mc-muted pointer-events-none" />
-                <input className="input pl-9 w-full" placeholder="Search Modrinth mods…" value={mrQuery} onChange={(e) => setMrQuery(e.target.value)} />
+                <input className="input pl-9 w-full" aria-label="Search Modrinth mods" placeholder="Search Modrinth mods…" value={mrQuery} onChange={(e) => setMrQuery(e.target.value)} />
               </div>
               <button type="submit" className="btn-primary text-sm" disabled={mrLoading}>
                 {mrLoading ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />} Search
@@ -666,7 +666,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
             <div className="text-xs text-yellow-400/70 bg-yellow-900/15 border border-yellow-800/30 rounded-lg px-3 py-2">
               Players need most mods too, except server-only ones.
             </div>
-            {mrError && <div className="bg-red-900/30 border border-red-700/50 text-red-400 rounded-lg px-3 py-2 text-sm">{mrError}</div>}
+            {mrError && <div role="alert" className="bg-red-900/30 border border-red-700/50 text-red-400 rounded-lg px-3 py-2 text-sm">{mrError}</div>}
             <ModResults
               results={mrResults}
               loading={mrLoading}
@@ -697,7 +697,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
             <form onSubmit={(e) => { e.preventDefault(); searchCurseForge(cfQuery, 0); }} className="flex gap-2">
               <div className="relative flex-1">
                 <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-mc-muted pointer-events-none" />
-                <input className="input pl-9 w-full" placeholder="Search CurseForge mods…" value={cfQuery} onChange={(e) => setCfQuery(e.target.value)} />
+                <input className="input pl-9 w-full" aria-label="Search CurseForge mods" placeholder="Search CurseForge mods…" value={cfQuery} onChange={(e) => setCfQuery(e.target.value)} />
               </div>
               <button type="submit" className="btn-primary text-sm" disabled={cfLoading}>
                 {cfLoading ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />} Search
@@ -706,7 +706,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
             <div className="text-xs text-yellow-400/70 bg-yellow-900/15 border border-yellow-800/30 rounded-lg px-3 py-2">
               Players need most mods too, except server-only ones.
             </div>
-            {cfError && <div className="bg-red-900/30 border border-red-700/50 text-red-400 rounded-lg px-3 py-2 text-sm">{cfError}</div>}
+            {cfError && <div role="alert" className="bg-red-900/30 border border-red-700/50 text-red-400 rounded-lg px-3 py-2 text-sm">{cfError}</div>}
             <ModResults
               results={cfResults}
               loading={cfLoading}

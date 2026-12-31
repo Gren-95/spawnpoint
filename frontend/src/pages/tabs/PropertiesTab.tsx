@@ -60,47 +60,40 @@ const KNOWN: Record<string, PropMeta> = {
 };
 
 // Groups define display order and visual sections
-const GROUPS: { label: string; icon: React.ElementType; color: string; keys: string[] }[] = [
+const GROUPS: { label: string; icon: React.ElementType; keys: string[] }[] = [
   {
     label: 'Players',
     icon: Users,
-    color: 'border-mc-green',
     keys: ['motd', 'max-players', 'online-mode', 'white-list', 'enforce-whitelist', 'player-idle-timeout', 'op-permission-level', 'function-permission-level'],
   },
   {
     label: 'World',
     icon: Globe,
-    color: 'border-blue-500',
     keys: ['level-name', 'level-seed', 'level-type', 'allow-nether', 'max-world-size', 'generate-structures'],
   },
   {
     label: 'Gameplay',
     icon: Swords,
-    color: 'border-yellow-500',
     keys: ['difficulty', 'gamemode', 'force-gamemode', 'pvp', 'hardcore', 'allow-flight', 'spawn-monsters', 'spawn-animals', 'spawn-npcs', 'spawn-protection', 'enable-command-block'],
   },
   {
     label: 'Performance',
     icon: Cpu,
-    color: 'border-purple-500',
     keys: ['view-distance', 'simulation-distance', 'max-tick-time', 'sync-chunk-writes', 'use-native-transport'],
   },
   {
     label: 'Network',
     icon: Network,
-    color: 'border-cyan-500',
     keys: ['server-port', 'server-ip', 'network-compression-threshold', 'rate-limit'],
   },
   {
     label: 'Security',
     icon: ShieldCheck,
-    color: 'border-red-500',
     keys: ['enable-rcon', 'enforce-secure-profile', 'log-ips', 'enable-jmx-monitoring'],
   },
   {
     label: 'Resource Pack',
     icon: Image,
-    color: 'border-orange-500',
     keys: ['resource-pack', 'resource-pack-prompt', 'require-resource-pack'],
   },
 ];
@@ -131,8 +124,8 @@ function PropRow({ propKey, value, onChange }: {
     <div className="grid gap-x-6 gap-y-2 py-2.5 md:grid-cols-2 md:gap-y-1 border-b border-mc-border/30 last:border-0 items-start">
       {/* Left: key + description */}
       <div>
-        <label className="text-xs text-gray-400 font-mono block" title={propKey}>{propKey}</label>
-        {meta && <p className="text-xs text-mc-muted/70 mt-0.5 leading-snug">{meta.description}</p>}
+        <label htmlFor={meta?.type === 'boolean' || meta?.type === 'select' ? undefined : propKey} className="text-xs text-gray-300 font-mono block" title={propKey}>{propKey}</label>
+        {meta && <p className="text-xs text-mc-muted mt-0.5 leading-snug">{meta.description}</p>}
       </div>
 
       {/* Right: control */}
@@ -146,12 +139,13 @@ function PropRow({ propKey, value, onChange }: {
           />
         ) : (
           <input
-            className={`input w-full max-w-xs ${error ? 'border-red-700' : ''}`}
+            id={propKey} aria-invalid={error !== ''}
+            className={`input w-full max-w-xs ${error ? 'border-red-400' : ''}`}
             value={value}
             onChange={e => onChange(e.target.value)}
           />
         )}
-        {error && <p className="text-xs text-red-400 mt-1">{error}</p>}
+        {error && <p role="alert" className="text-xs text-red-400 mt-1">{error}</p>}
       </div>
     </div>
   );
@@ -168,7 +162,7 @@ function GroupSection({ group, props, onChange }: {
   if (presentKeys.length === 0) return null;
 
   return (
-    <div className={`card border-l-2 ${group.color} overflow-hidden`}>
+    <div className="card overflow-hidden">
       <button
         type="button"
         onClick={() => setCollapsed(c => !c)}
@@ -239,7 +233,7 @@ export default function PropertiesTab({ serverId }: { serverId: string }) {
       <div className="p-6 flex flex-col items-center gap-2 text-center">
         <Settings2 size={32} className="text-mc-muted opacity-30" />
         <p className="text-mc-muted text-sm">No server.properties found.</p>
-        <p className="text-xs text-mc-muted/60">Start the server once to generate it.</p>
+        <p className="text-xs text-mc-muted">Start the server once to generate it.</p>
       </div>
     );
   }
@@ -267,7 +261,7 @@ export default function PropertiesTab({ serverId }: { serverId: string }) {
       </div>
 
       {error && (
-        <div className="mx-4 mt-4 bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm">{error}</div>
+        <div role="alert" className="mx-4 mt-4 bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm">{error}</div>
       )}
 
       {/* Grouped properties */}
@@ -283,7 +277,7 @@ export default function PropertiesTab({ serverId }: { serverId: string }) {
           ))}
 
           {ungroupedKnown.length > 0 && (
-            <div className="card border-l-2 border-mc-border overflow-hidden">
+            <div className="card overflow-hidden">
               <div className="px-4 py-3 flex items-center gap-2">
                 <Settings2 size={13} className="text-mc-muted shrink-0" />
                 <span className="text-sm font-medium text-gray-300">Other Known</span>

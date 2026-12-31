@@ -79,7 +79,9 @@ export default function NotificationsDrawer({ isOpen, toggle, onClose, onOpenSer
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (isOpen && unseenCount > 0) markAllSeen();
+    if (!isOpen) return;
+    panelRef.current?.focus();
+    if (unseenCount > 0) markAllSeen();
   }, [isOpen]);
 
   // Close on outside click
@@ -92,14 +94,23 @@ export default function NotificationsDrawer({ isOpen, toggle, onClose, onOpenSer
       }
     }
     // Use capture so we catch events before they bubble away
+    function handleKey(e: KeyboardEvent) {
+      if (e.key !== 'Escape') return;
+      onClose();
+      toggle.current?.focus();
+    }
     document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('keydown', handleKey);
+    };
   }, [isOpen, onClose]);
 
   // Outside the sidebar, because its slide animation would make "fixed" relative to the sidebar.
   return createPortal(
     <div
-      ref={panelRef}
+      ref={panelRef} tabIndex={-1}
       role="dialog"
       aria-label="Notifications"
       className={`
@@ -128,7 +139,7 @@ export default function NotificationsDrawer({ isOpen, toggle, onClose, onOpenSer
       </div>
 
       {/* List */}
-      <div className="overflow-y-auto max-h-[60dvh] md:max-h-80">
+      <div className="overflow-y-auto overscroll-contain max-h-[60dvh] md:max-h-80">
         {notifications.length === 0 ? (
           <div className="px-3 py-8 text-center">
             <p className="text-sm text-mc-muted">No notifications</p>

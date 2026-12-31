@@ -28,7 +28,7 @@ function Avatar({ name, size = 28 }: { name: string; size?: number }) {
   if (err) {
     return (
       <div
-        className="rounded-sm flex items-center justify-center bg-mc-border text-mc-muted text-[10px] font-bold shrink-0"
+        className="rounded-sm flex items-center justify-center bg-mc-border text-mc-muted text-xs font-bold shrink-0"
         style={{ width: size, height: size }}
       >
         {name[0]?.toUpperCase()}
@@ -62,7 +62,7 @@ function BanButton({ name, disabled, onBan }: { name: string; disabled: boolean;
       <input
         autoFocus
         className="input text-xs py-1 w-36"
-        placeholder="Reason (optional)"
+        aria-label="Ban reason" placeholder="Reason (optional)"
         value={reason}
         onChange={e => setReason(e.target.value)}
         onKeyDown={e => {
@@ -189,7 +189,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <Users size={36} className="text-mc-muted opacity-30 mb-3" />
               <p className="text-sm text-mc-muted">{isRunning ? 'No players online' : 'Server is offline'}</p>
-              {isRunning && <p className="text-xs text-mc-muted/60 mt-1">They show up here when they join</p>}
+              {isRunning && <p className="text-xs text-mc-muted mt-1">They show up here when they join</p>}
             </div>
           ) : (
             <div className="card overflow-hidden">
@@ -299,7 +299,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
             <div className="flex gap-2">
               <input
                 className="input flex-1"
-                placeholder="Username to whitelist…"
+                aria-label="Username to whitelist" placeholder="Username to whitelist…"
                 value={addInput}
                 onChange={(e) => setAddInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addToWhitelist()}
@@ -501,7 +501,7 @@ function PlayerAddRow({
     <div className="flex gap-2">
       <input
         className="input flex-1"
-        placeholder={placeholder}
+        aria-label={placeholder} placeholder={placeholder}
         value={input}
         onChange={(e) => setInput(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && submit()}

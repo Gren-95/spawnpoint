@@ -86,7 +86,7 @@ function PathRow({ label, path, note }: { label: string; path: string; note?: st
         <span className="font-mono text-xs text-gray-200 flex-1 break-all">{path}</span>
         <CopyButton text={path} />
       </div>
-      {note && <p className="text-xs text-mc-muted/70 pl-1">{note}</p>}
+      {note && <p className="text-xs text-mc-muted pl-1">{note}</p>}
     </div>
   );
 }
@@ -100,7 +100,7 @@ function WorldDirsCard({ serverId, worldDirs }: { serverId: string; worldDirs: s
   const modDirs = worldDirs.filter((d) => !standard.has(d));
 
   return (
-    <div className="card border-l-2 border-blue-500 p-3 space-y-2.5">
+    <div className="card p-3 space-y-2.5">
       <div className="flex items-center gap-2">
         <Globe size={13} className="text-blue-400 shrink-0" />
         <span className="text-xs font-medium text-gray-300">World save locations</span>
@@ -127,110 +127,6 @@ function WorldDirsCard({ serverId, worldDirs }: { serverId: string; worldDirs: s
         })}
       </div>
       <p className="text-xs text-mc-muted">World backups include these folders. Full backups include everything.</p>
-    </div>
-  );
-}
-
-function SaveLocationsModal({ serverId, worldDirs, onClose }: {
-  serverId: string;
-  worldDirs: string[];
-  onClose: () => void;
-}) {
-  const server = useServersStore((s) => s.servers.find((sv) => sv.id === serverId));
-  if (!server) return null;
-
-  const hostDir = server.hostDirectory;
-  const levelName = worldDirs[0] ?? 'world';
-  const standardDirs = new Set([levelName, `${levelName}_nether`, `${levelName}_the_end`]);
-  const modDirs = worldDirs.filter((d) => !standardDirs.has(d));
-  const standardFound = worldDirs.filter((d) => standardDirs.has(d));
-  const isSplitDims = standardFound.includes(`${levelName}_nether`) || standardFound.includes(`${levelName}_the_end`);
-
-  function dimNote(dir: string): string {
-    if (dir.endsWith('_nether')) return 'The Nether.';
-    if (dir.endsWith('_the_end')) return 'The End.';
-    if (!isSplitDims && modDirs.length === 0)
-      return 'Overworld and player data. The Nether is in DIM-1/ and The End in DIM1/.';
-    return 'Overworld and player data.';
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
-      <div className="bg-mc-panel border border-mc-border rounded-xl shadow-2xl w-full max-w-lg overflow-hidden" onClick={(e) => e.stopPropagation()}>
-        {/* Header */}
-        <div className="flex items-center gap-2.5 px-5 py-4 border-b border-mc-border">
-          <Globe size={16} className="text-mc-green" />
-          <div>
-            <h2 className="text-sm font-semibold text-gray-200">World Save Locations</h2>
-            <p className="text-xs text-mc-muted mt-0.5">Detected by scanning for <code className="font-mono text-gray-400">region/</code> folders on disk.</p>
-          </div>
-          <button onClick={onClose} aria-label="Close" className="ml-auto p-1 text-mc-muted transition-colors hover:text-gray-300 max-md:-my-4 max-md:-mr-4 max-md:p-4">
-            <X size={15} />
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="p-5 space-y-4 overflow-y-auto max-h-[70vh]">
-          {worldDirs.length > 0 ? (
-            <>
-              {/* Standard dirs */}
-              {standardFound.length > 0 && (
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Standard worlds</p>
-                  {standardFound.map((dir) => (
-                    <div key={dir} className="border border-mc-border rounded-lg overflow-hidden">
-                      <div className="flex items-center gap-2 px-3 py-2 bg-mc-dark border-b border-mc-border">
-                        <Globe size={12} className="text-mc-green shrink-0" />
-                        <span className="text-xs font-semibold text-gray-300">{dir}/</span>
-                      </div>
-                      <div className="px-3 py-2.5 space-y-2">
-                        <p className="text-xs text-mc-muted">{dimNote(dir)}</p>
-                        <PathRow label="Host path" path={`${hostDir}/${dir}`} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Mod-added dimension dirs */}
-              {modDirs.length > 0 && (
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Mod dimensions</p>
-                  {modDirs.map((dir) => (
-                    <div key={dir} className="border border-yellow-700/40 rounded-lg overflow-hidden">
-                      <div className="flex items-center gap-2 px-3 py-2 bg-yellow-900/10 border-b border-yellow-700/30">
-                        <Package size={12} className="text-yellow-400 shrink-0" />
-                        <span className="text-xs font-semibold text-gray-300">{dir}/</span>
-                        <span className="ml-auto text-xs text-yellow-500/70">mod dimension</span>
-                      </div>
-                      <div className="px-3 py-2.5 space-y-2">
-                        <p className="text-xs text-mc-muted">Added by a mod.</p>
-                        <PathRow label="Host path" path={`${hostDir}/${dir}`} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Note about world backup vs full backup */}
-              <div className="bg-mc-dark border border-mc-border/50 rounded-lg px-3 py-2.5 text-xs text-mc-muted space-y-1.5">
-                <p className="text-gray-300 font-medium">World backup vs Full backup</p>
-                <p><span className="text-gray-300">World</span> saves the folders above. <span className="text-gray-300">Full</span> saves everything, including mod data kept elsewhere.</p>
-              </div>
-            </>
-          ) : (
-            <div className="py-6 text-center space-y-2">
-              <Globe size={28} className="text-mc-muted opacity-30 mx-auto" />
-              <p className="text-sm text-mc-muted">No world folders found yet.</p>
-              <p className="text-xs text-mc-muted/60">Start the server once to create the world.</p>
-              <div className="mt-4 border border-mc-border rounded-lg px-3 py-2.5 text-left">
-                <p className="text-xs text-mc-muted mb-2">It will appear at:</p>
-                <PathRow label="Expected location" path={`${hostDir}/world`} />
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
     </div>
   );
 }
@@ -400,7 +296,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
       )}
 
       {error && (
-        <div className="bg-red-900/30 border border-red-700/50 text-red-400 rounded-lg px-3 py-2 text-sm">{error}</div>
+        <div role="alert" className="bg-red-900/30 border border-red-700/50 text-red-400 rounded-lg px-3 py-2 text-sm">{error}</div>
       )}
       {successToast && (
         <div className="flex items-center gap-2 bg-mc-green/10 border border-mc-green/30 rounded-lg px-3 py-2 text-sm text-mc-green">
@@ -413,7 +309,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
       {worldDirs.length > 0 && <WorldDirsCard serverId={serverId} worldDirs={worldDirs} />}
 
       {/* Auto-backup schedule */}
-      <div className="card border-l-2 border-yellow-500 p-4 space-y-3">
+      <div className="card p-4 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Clock size={14} className="text-yellow-400" />
@@ -458,7 +354,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
       </div>
 
       {/* Create backup */}
-      <div className="card border-l-2 border-mc-green p-4 space-y-3">
+      <div className="card p-4 space-y-3">
         <div className="flex items-center gap-2">
           <Plus size={14} className="text-mc-green" />
           <span className="text-sm font-medium text-gray-300">Create backup</span>
@@ -466,6 +362,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
 
         <input
           className="input w-full"
+          aria-label="Backup label"
           value={label}
           onChange={(e) => {
             const v = e.target.value.replace(/ /g, '_');
@@ -488,7 +385,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
             <Globe size={15} className="shrink-0" />
             <div className="text-left">
               <div className="font-medium text-xs">World save</div>
-              <div className="text-xs opacity-60">World data only · fast</div>
+              <div className="text-xs text-mc-muted">World data only · fast</div>
             </div>
           </button>
           <button
@@ -502,7 +399,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
             <HardDrive size={15} className="shrink-0" />
             <div className="text-left">
               <div className="font-medium text-xs">Full backup</div>
-              <div className="text-xs opacity-60">Everything · slower</div>
+              <div className="text-xs text-mc-muted">Everything · slower</div>
             </div>
           </button>
         </div>
@@ -544,7 +441,7 @@ export default function BackupsTab({ serverId }: { serverId: string }) {
           <Archive size={36} className="text-mc-muted opacity-30" />
           <div>
             <p className="text-sm text-mc-muted">No backups yet</p>
-            <p className="text-xs text-mc-muted/60 mt-1">Make one above</p>
+            <p className="text-xs text-mc-muted mt-1">Make one above</p>
           </div>
         </div>
       ) : (

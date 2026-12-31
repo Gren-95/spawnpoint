@@ -41,7 +41,7 @@ export function NumberInput({ label, value, onChange, ...limits }: NumberInputPr
   }
 
   return (
-    <div className="flex w-full overflow-hidden rounded-sm border border-mc-border bg-mc-dark transition-colors focus-within:border-mc-green">
+    <div className="field-group flex w-full overflow-hidden rounded-sm border border-mc-field bg-mc-dark transition-colors focus-within:border-mc-green">
       <button type="button" tabIndex={-1} aria-label={`Lower ${label}`} disabled={value <= limits.min} onClick={() => step(-1)} className={STEP_BUTTON}>
         <Minus size={13} />
       </button>
@@ -49,7 +49,7 @@ export function NumberInput({ label, value, onChange, ...limits }: NumberInputPr
         role="spinbutton" aria-label={label} aria-valuenow={value} aria-valuemin={limits.min} aria-valuemax={limits.max}
         inputMode="numeric" value={text}
         onChange={(event) => type(event.target.value)} onBlur={settle} onKeyDown={onKeyDown}
-        className="w-full min-w-0 bg-transparent py-1.5 text-center text-sm text-gray-100 outline-hidden"
+        className="w-full min-w-0 bg-transparent py-1.5 text-center text-sm text-gray-100"
       />
       <button type="button" tabIndex={-1} aria-label={`Raise ${label}`} disabled={limits.max !== undefined && value >= limits.max} onClick={() => step(1)} className={STEP_BUTTON}>
         <Plus size={13} />

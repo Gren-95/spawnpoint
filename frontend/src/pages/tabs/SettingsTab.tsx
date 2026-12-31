@@ -77,7 +77,7 @@ function SectionHeader({ label }: { label: string }) {
   const color = SECTION_COLORS[label] ?? 'text-mc-muted';
   return (
     <div className="flex items-center gap-3 pt-6 pb-1 first:pt-2">
-      <span className={`text-[10px] font-semibold tracking-widest uppercase whitespace-nowrap ${color}`}>{label}</span>
+      <span className={`text-xs font-semibold tracking-widest uppercase whitespace-nowrap ${color}`}>{label}</span>
       <div className="flex-1 h-px bg-mc-border/40" />
     </div>
   );
@@ -147,8 +147,8 @@ function ModpackVersions({ server }: { server: Server }) {
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-sm text-gray-300 truncate">{server.modpackSlug ?? 'Unknown pack'}</span>
           {isModrinth
-            ? <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-900/40 border border-emerald-700/50 text-emerald-400 uppercase tracking-wide font-semibold shrink-0">Modrinth</span>
-            : <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-orange-900/40 border border-orange-700/50 text-orange-400 uppercase tracking-wide font-semibold shrink-0">CurseForge</span>
+            ? <span className="text-xs px-1.5 py-0.5 rounded-full bg-emerald-900/40 border border-emerald-700/50 text-emerald-400 uppercase tracking-wide font-semibold shrink-0">Modrinth</span>
+            : <span className="text-xs px-1.5 py-0.5 rounded-full bg-orange-900/40 border border-orange-700/50 text-orange-400 uppercase tracking-wide font-semibold shrink-0">CurseForge</span>
           }
         </div>
         <button
@@ -187,8 +187,8 @@ function ModpackVersions({ server }: { server: Server }) {
         </div>
       )}
 
-      {updateError && <div className="bg-red-900/20 border border-red-800/50 text-red-400 rounded-md px-3 py-2 text-xs">{updateError}</div>}
-      {fetchError && <div className="bg-red-900/20 border border-red-800/50 text-red-400 rounded-md px-3 py-2 text-xs">{fetchError}</div>}
+      {updateError && <div role="alert" className="bg-red-900/20 border border-red-800/50 text-red-400 rounded-md px-3 py-2 text-xs">{updateError}</div>}
+      {fetchError && <div role="alert" className="bg-red-900/20 border border-red-800/50 text-red-400 rounded-md px-3 py-2 text-xs">{fetchError}</div>}
 
       {open && data && data.versions.length > 0 && (
         <div className="overflow-y-auto max-h-96 rounded-md border border-mc-border bg-mc-dark divide-y divide-mc-border/60">
@@ -201,8 +201,8 @@ function ModpackVersions({ server }: { server: Server }) {
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-gray-200 truncate">{v.name}</span>
-                    {v.isCurrent && <span className="text-[10px] px-1.5 py-px rounded-full bg-green-900/40 border border-green-700/50 text-green-400 shrink-0 uppercase tracking-wide font-semibold">current</span>}
-                    {!v.isCurrent && isNewer && <span className="text-[10px] px-1.5 py-px rounded-full bg-blue-900/30 border border-blue-800/40 text-blue-400 shrink-0">newer</span>}
+                    {v.isCurrent && <span className="text-xs px-1.5 py-px rounded-full bg-green-900/40 border border-green-700/50 text-green-400 shrink-0 uppercase tracking-wide font-semibold">current</span>}
+                    {!v.isCurrent && isNewer && <span className="text-xs px-1.5 py-px rounded-full bg-blue-900/30 border border-blue-800/40 text-blue-400 shrink-0">newer</span>}
                   </div>
                   <div className="text-mc-muted">{fmtRelDate(v.datePublished)}</div>
                 </div>
@@ -298,7 +298,7 @@ export default function SettingsTab({ server }: { server: Server }) {
     <div className="flex flex-col h-full">
 
       {/* Stats strip */}
-      <div className="flex items-center border-b border-mc-border bg-mc-panel/30 shrink-0 overflow-x-auto scrollbar-none">
+      <div className="flex items-center border-b border-mc-border bg-mc-panel/30 shrink-0 overflow-x-auto scrollbar-none focus-visible:-outline-offset-2" tabIndex={0} role="group" aria-label="Server facts">
         <StatChip label="Type" value={<span className="capitalize">{server.type}</span>} color="text-mc-green" />
         <StatChip label="MC" value={server.mcVersion} color="text-blue-400" />
         <StatChip label="Created" value={parseDbTime(server.createdAt).toLocaleDateString()} />
@@ -320,7 +320,7 @@ export default function SettingsTab({ server }: { server: Server }) {
           <SectionHeader label="General" />
 
           <SettingRow label="Name" hint="Shown on the dashboard.">
-            <input className="input w-full" value={form.name} onChange={e => set('name', e.target.value)} required />
+            <input className="input w-full" aria-label="Name" value={form.name} onChange={e => set('name', e.target.value)} required />
           </SettingRow>
 
           <SettingRow label="Port" hint="Requires restart.">
@@ -352,7 +352,7 @@ export default function SettingsTab({ server }: { server: Server }) {
               <div className="flex gap-2">
                 <input
                   className="input flex-1 text-sm"
-                  placeholder="Add tag…"
+                  aria-label="New tag" placeholder="Add tag…"
                   value={tagInput}
                   onChange={e => setTagInput(e.target.value)}
                   onKeyDown={e => { if ((e.key === 'Enter' || e.key === ',') && tagInput.trim()) { e.preventDefault(); addTag(); } }}
@@ -466,7 +466,7 @@ export default function SettingsTab({ server }: { server: Server }) {
 function StatChip({ label, value, icon, color = 'text-gray-300' }: { label: string; value: React.ReactNode; icon?: React.ReactNode; color?: string }) {
   return (
     <div className="px-4 py-2.5 border-r border-mc-border flex items-center gap-2 shrink-0">
-      <span className="text-[10px] uppercase tracking-widest font-semibold text-mc-muted">{label}</span>
+      <span className="text-xs uppercase tracking-widest font-semibold text-mc-muted">{label}</span>
       <span className={`text-xs flex items-center gap-1 font-medium ${color}`}>{icon}{value}</span>
     </div>
   );

@@ -53,7 +53,7 @@ export default function AppSettings() {
   }
 
   return (
-    <div className="min-h-screen bg-mc-dark">
+    <div className="min-h-full bg-mc-dark">
       {/* Header */}
       <div className="border-b border-mc-border px-6 py-4">
         <div className="flex items-center gap-2">
@@ -130,7 +130,7 @@ export default function AppSettings() {
                     aria-label="CurseForge API key"
                     onKeyDown={e => e.key === 'Enter' && saveKey()}
                     placeholder="Paste your API key…"
-                    className="w-full bg-mc-dark border border-mc-border rounded-sm px-3 py-2 text-sm font-mono text-gray-200 placeholder-mc-muted outline-hidden focus:border-mc-green/50 pr-10 transition-colors"
+                    className="w-full bg-mc-dark border border-mc-field rounded-sm px-3 py-2 text-sm font-mono text-gray-200 placeholder-mc-muted focus:border-mc-green pr-10 transition-colors"
                   />
                   <button
                     type="button"

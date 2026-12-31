@@ -197,7 +197,7 @@ export function ModrinthPackForm({ defaults, onBack, onDone }: { defaults: NewSe
 
         <form onSubmit={install} className="space-y-5">
           <div>
-            <label className="label">Version</label>
+            <span className="label">Version</span>
             {versionsLoading ? (
               <div className="flex items-center gap-2 text-mc-muted text-sm"><Loader2 size={14} className="animate-spin" /> Loading versions…</div>
             ) : (
@@ -213,22 +213,22 @@ export function ModrinthPackForm({ defaults, onBack, onDone }: { defaults: NewSe
           </div>
 
           <div>
-            <label className="label">Server Name</label>
-            <input className="input" value={name} onChange={e => setName(e.target.value)} required />
+            <label htmlFor="server-name" className="label">Server Name</label>
+            <input id="server-name" className="input" value={name} onChange={e => setName(e.target.value)} required />
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
             <div>
-              <label className="label">Port</label>
+              <span className="label">Port</span>
               <NumberInput label="port" min={1} max={65535} value={port} onChange={port => setPort(port)} />
             </div>
             <div>
-              <label className="label">Memory (MB)</label>
+              <span className="label">Memory (MB)</span>
               <NumberInput label="memory" min={512} step={512} value={memoryMb} onChange={memory => setMemoryMb(memory)} />
               {memoryHint && <p className="text-xs text-mc-muted mt-1">{memoryHint}</p>}
             </div>
             <div>
-              <label className="label">Java Version</label>
+              <span className="label">Java Version</span>
               <Select label="Java version" value={javaVersion} options={JAVA_VERSIONS} onChange={version => setJavaVersion(version)} />
             </div>
           </div>
@@ -260,7 +260,7 @@ export function ModrinthPackForm({ defaults, onBack, onDone }: { defaults: NewSe
           )}
 
           {installError && (
-            <div className="bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm">{installError}</div>
+            <div role="alert" className="bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm">{installError}</div>
           )}
 
           <button type="submit" className="btn-primary w-full" disabled={!!activeJob || versionsLoading || !selectedVersionId}>
@@ -286,7 +286,7 @@ export function ModrinthPackForm({ defaults, onBack, onDone }: { defaults: NewSe
           <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-mc-muted pointer-events-none" />
           <input
             className="input pl-8 w-full"
-            placeholder="Search modpacks…"
+            aria-label="Search modpacks" placeholder="Search modpacks…"
             value={query}
             onChange={e => setQuery(e.target.value)}
           />
@@ -298,7 +298,7 @@ export function ModrinthPackForm({ defaults, onBack, onDone }: { defaults: NewSe
       </form>
 
       {searchError && (
-        <div className="bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm mb-3">{searchError}</div>
+        <div role="alert" className="bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm mb-3">{searchError}</div>
       )}
 
       <div className="flex-1 overflow-y-auto space-y-2 min-h-0">
@@ -340,7 +340,7 @@ export function ModrinthPackForm({ defaults, onBack, onDone }: { defaults: NewSe
 
             {totalPages > 1 && (
               <div className="flex items-center justify-center gap-2 pt-2">
-                <button
+                <button aria-label="Previous page"
                   className="btn-ghost p-1.5"
                   disabled={page === 0 || searching}
                   onClick={() => search(query, page - 1)}
@@ -348,7 +348,7 @@ export function ModrinthPackForm({ defaults, onBack, onDone }: { defaults: NewSe
                   <ChevronLeft size={14} />
                 </button>
                 <span className="text-xs text-mc-muted">Page {page + 1} of {totalPages}</span>
-                <button
+                <button aria-label="Next page"
                   className="btn-ghost p-1.5"
                   disabled={page >= totalPages - 1 || searching}
                   onClick={() => search(query, page + 1)}

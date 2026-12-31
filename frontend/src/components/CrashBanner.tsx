@@ -67,7 +67,7 @@ export default function CrashBanner({ serverId, issues, onFixed }: Props) {
           </div>
 
           {fixError && (
-            <div className="text-red-400 text-xs bg-red-900/20 border border-red-800 rounded-sm px-2 py-1">{fixError}</div>
+            <div role="alert" className="text-red-400 text-xs bg-red-900/20 border border-red-800 rounded-sm px-2 py-1">{fixError}</div>
           )}
 
           {fixable && (
