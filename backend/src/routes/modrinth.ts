@@ -6,21 +6,9 @@ import { getServer } from '../models/Server';
 import { SERVERS_DIR } from '../config';
 import { ApiError } from '../errors';
 import { getModsDir } from '../utils/getModsDir';
+import { SERVER_LOADER_MAP, sortByLoader } from '../utils/modrinthLoaders';
 
 const router = Router({ mergeParams: true });
-
-// Loader/project-type mapping by server type
-const SERVER_LOADER_MAP: Record<string, { loaders: string[]; projectType: string }> = {
-  fabric:      { loaders: ['fabric'],      projectType: 'mod' },
-  quilt:       { loaders: ['quilt'],       projectType: 'mod' },
-  forge:       { loaders: ['forge'],       projectType: 'mod' },
-  neoforge:    { loaders: ['neoforge'],    projectType: 'mod' },
-  paper:       { loaders: ['paper'],       projectType: 'plugin' },
-  spigot:      { loaders: ['spigot'],      projectType: 'plugin' },
-  purpur:      { loaders: ['purpur'],      projectType: 'plugin' },
-  bungeecord:  { loaders: ['bungeecord'],  projectType: 'plugin' },
-  velocity:    { loaders: ['velocity'],    projectType: 'plugin' },
-};
 
 // Search Modrinth
 router.get('/search', async (req: Request, res: Response, next: NextFunction) => {
@@ -76,9 +64,9 @@ router.get('/versions/:projectId', async (req: Request, res: Response, next: Nex
       { headers: { 'User-Agent': 'Spawnpoint/1.0 (self-hosted MC manager)' } }
     );
     if (!resp.ok) throw new Error(`Modrinth API error: ${resp.status}`);
-    const versions = await resp.json();
+    const versions = await resp.json() as { loaders: string[] }[];
 
-    res.json({ success: true, data: versions });
+    res.json({ success: true, data: sortByLoader(versions, info.loaders) });
   } catch (err) { next(err); }
 });
 
@@ -162,18 +150,18 @@ router.post('/resolve-missing', async (req: Request, res: Response, next: NextFu
       game_versions: JSON.stringify([server.mcVersion]),
       loaders: JSON.stringify(info.loaders),
     });
-    let versions: { files: { url: string; filename: string; primary: boolean }[] }[] = [];
+    let versions: { loaders: string[]; files: { url: string; filename: string; primary: boolean }[] }[] = [];
     for (const hit of searchData.hits) {
       const vResp = await fetch(`https://api.modrinth.com/v2/project/${hit.project_id}/version?${vParams}`, {
         headers: { 'User-Agent': UA },
       });
       if (!vResp.ok) continue;
       const v = await vResp.json() as typeof versions;
-      if (v.length > 0) { versions = v; break; }
+      if (v.length > 0) { versions = sortByLoader(v, info.loaders); break; }
     }
     if (!versions.length) return next(new ApiError('No compatible version found on Modrinth', 404));
 
-    // Pick primary file from the latest compatible version
+    // Pick primary file from the best compatible version
     const bestVersion = versions[0];
     const file = bestVersion.files.find((f) => f.primary) ?? bestVersion.files[0];
     if (!file) return next(new ApiError('No downloadable file in Modrinth version', 404));
