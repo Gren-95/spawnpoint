@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Settings, Key, CheckCircle2, AlertCircle, Eye, EyeOff, ExternalLink, Trash2 } from 'lucide-react';
+import { Key, CheckCircle2, AlertCircle, Eye, EyeOff, ExternalLink, Trash2 } from 'lucide-react';
 import { api } from '../api/client';
 import { fetchSettings, type DashboardSettings } from '../api/settings';
 import { BackupRulesSection } from './settings/BackupRulesSection';
@@ -54,15 +54,9 @@ export default function AppSettings() {
 
   return (
     <div className="min-h-full bg-mc-dark">
-      {/* Header */}
-      <div className="border-b border-mc-border px-6 py-4">
-        <div className="flex items-center gap-2">
-          <Settings size={16} className="text-mc-green" />
-          <h1 className="text-base font-semibold text-gray-100">Settings</h1>
-        </div>
-      </div>
+      <h1 className="px-4 pt-4 text-2xl font-semibold text-gray-100 md:px-6 md:pt-6 md:text-3xl">Settings</h1>
 
-      <div className="max-w-2xl mx-auto px-6 py-8 space-y-6">
+      <div className="max-w-2xl px-4 py-6 md:px-6 space-y-6">
 
         {hasFailed && <p role="alert" className="text-sm text-red-400">Couldn't load the settings. Reload the page.</p>}
         {data && <ServerDefaultsSection initialDefaults={data.server_defaults} />}

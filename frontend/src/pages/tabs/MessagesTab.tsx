@@ -74,7 +74,7 @@ function AddForm({ type, serverId, onAdded }: {
     <div className="card p-3.5 mt-2 space-y-3 border-mc-green/20">
       <textarea
         aria-label="Message"
-        className="input w-full font-mono text-xs resize-none"
+        className="input w-full text-xs resize-none"
         rows={3}
         placeholder={type === 'join' ? 'Welcome to the server!\nPlease read the rules.' : 'Remember to vote at vote.example.com!'}
         value={content}
@@ -147,7 +147,7 @@ function MessageCard({ msg, serverId, onUpdated, onDeleted }: {
           {editing ? (
             <textarea
               aria-label="Message"
-              className="input w-full font-mono text-xs resize-none"
+              className="input w-full text-xs resize-none"
               rows={3}
               value={content}
               onChange={(e) => setContent(e.target.value)}

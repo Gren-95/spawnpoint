@@ -60,7 +60,7 @@ export default function Layout() {
             <Menu size={20} aria-hidden />
           </button>
           <img src="/favicon.svg" alt="" className="w-5 h-5" />
-          <span className="font-bold text-mc-green ml-1 text-sm tracking-tight">Spawnpoint</span>
+          <span className="font-semibold text-gray-100 ml-1 text-sm">Spawnpoint</span>
         </div>
         <div ref={content} tabIndex={-1} className="min-h-0 flex-1 overflow-auto outline-none"><PageErrorBoundary path={pathname}><Outlet /></PageErrorBoundary></div>
       </main>

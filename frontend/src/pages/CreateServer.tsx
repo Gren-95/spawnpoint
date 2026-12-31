@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Server, Upload, Archive, ChevronRight, Package, Search, Lock } from 'lucide-react';
+import { Upload, Archive, ChevronRight, Package, Search, Lock } from 'lucide-react';
 import { api } from '../api/client';
 import { useServersStore } from '../stores/serversStore';
 import type { Server as ServerType } from '../stores/serversStore';
 import WithServerDefaults from '../components/WithServerDefaults';
+import { WorldStrip } from '../components/WorldStrip';
 import { SourceCard } from './create/SourceCard';
 import { NewForm } from './forms/NewForm';
 import { PrismForm } from './forms/PrismForm';
@@ -56,44 +57,26 @@ export default function CreateServer() {
     <div className="max-w-2xl p-4 md:p-6">
       {/* Header */}
       <div className="mb-4 md:mb-8">
-        <div className="mb-1 hidden text-xs font-mono uppercase tracking-widest text-mc-muted md:block">spawnpoint</div>
-        <h1 className="text-2xl font-bold md:text-3xl tracking-tight">Add Server</h1>
-        <p className="text-mc-muted text-sm mt-1 font-mono">Create one, pick a modpack or import.</p>
+        <h1 className="text-2xl font-semibold md:text-3xl">Add Server</h1>
+        <p className="text-mc-muted text-sm mt-1">Create one, pick a modpack or import.</p>
       </div>
 
-      {/* Hero: New Server */}
-      <button
-        onClick={() => setMode('new')}
-        className="w-full card p-4 md:p-5 text-left group relative overflow-hidden mb-6 hover:border-mc-green/50 transition-all duration-200"
-        style={{ background: 'linear-gradient(135deg, #242424 0%, #1d261d 100%)' }}
-      >
-        <div className="absolute inset-0 opacity-[0.04]" style={{
-          backgroundImage: 'linear-gradient(#5da832 1px, transparent 1px), linear-gradient(90deg, #5da832 1px, transparent 1px)',
-          backgroundSize: '20px 20px',
-        }} />
-        <div className="relative flex items-center gap-4">
-          <div className="p-3 rounded-lg border border-mc-green/30 bg-mc-green/10 text-mc-green group-hover:bg-mc-green/20 group-hover:border-mc-green/50 transition-all duration-200 shrink-0">
-            <Server size={26} />
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="font-bold text-base text-gray-100 group-hover:text-mc-green transition-colors duration-200">New Server</span>
-              <span className="text-xs text-mc-green border border-mc-green/30 rounded-sm px-1.5 py-px font-mono leading-none">recommended</span>
-            </div>
-            <div className="text-sm text-gray-400">Choose the type, version and memory.</div>
-          </div>
-          <ChevronRight size={18} className="text-mc-muted group-hover:text-mc-green group-hover:translate-x-0.5 transition-all duration-200 shrink-0" />
-        </div>
+      <button onClick={() => setMode('new')} className="card group mb-8 w-full overflow-hidden text-left transition-colors duration-200 hover:border-mc-field">
+        <WorldStrip serverId="hello" status="running" className="h-24 md:h-32" />
+        <span className="flex items-center gap-4 p-4 md:p-5">
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg font-semibold text-gray-100">New server</span>
+            <span className="mt-0.5 block text-sm text-mc-muted">Choose the type, version and memory.</span>
+          </span>
+          <ChevronRight size={18} aria-hidden className="shrink-0 text-mc-muted" />
+        </span>
       </button>
 
       {/* Browse & Install */}
       <div className="mb-5">
-        <div className="flex items-center gap-3 mb-3">
-          <span className="text-xs font-mono tracking-widest uppercase text-mc-muted whitespace-nowrap">Browse &amp; Install</span>
-          <div className="flex-1 h-px bg-mc-border" />
-        </div>
+        <h2 className="mb-3 text-base font-semibold text-gray-100">Browse modpacks</h2>
         <div className="grid gap-2 md:grid-cols-2 md:gap-3">
-          <SourceCard title="Modrinth" description="Browse modpacks." Icon={Search} tone="emerald" onClick={() => setMode('modrinth-pack')} />
+          <SourceCard title="Modrinth" description="Fabric, Forge, NeoForge and Quilt packs." Icon={Search} tone="emerald" onClick={() => setMode('modrinth-pack')} />
           <SourceCard
             title="CurseForge" tone="orange" Icon={cfEnabled ? Search : Lock} isLocked={!cfEnabled} onClick={() => setMode('cf-pack')}
             description={cfEnabled ? 'ATM, FTB, RLCraft and more.' : 'Needs an API key. Add it in Settings.'}
@@ -103,10 +86,7 @@ export default function CreateServer() {
 
       {/* Import */}
       <div className="mb-6">
-        <div className="flex items-center gap-3 mb-3">
-          <span className="text-xs font-mono tracking-widest uppercase text-mc-muted">Import</span>
-          <div className="flex-1 h-px bg-mc-border" />
-        </div>
+        <h2 className="mb-3 text-base font-semibold text-gray-100">Import</h2>
         <div className="grid gap-2 md:grid-cols-2 md:gap-3">
           <SourceCard title="Prism Launcher" description="Upload a Prism export (.zip)." Icon={Upload} tone="blue" onClick={() => setMode('prism')} />
           <SourceCard title=".mrpack file" description="Upload a modpack file." Icon={Package} tone="blue" onClick={() => setMode('mrpack')} />

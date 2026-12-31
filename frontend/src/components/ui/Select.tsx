@@ -99,7 +99,7 @@ export function Select<T extends string | number>({
       </button>
 
       {isOpen && createPortal(
-        <div ref={panel} style={position} className="fixed z-100 flex flex-col overflow-hidden rounded-sm border border-mc-border bg-mc-panel font-mono shadow-xl shadow-black/50">
+        <div ref={panel} style={position} className="fixed z-100 flex flex-col overflow-hidden rounded-sm border border-mc-border bg-mc-panel shadow-xl shadow-black/50">
           <div className="field-group flex shrink-0 items-center gap-2 border-b border-mc-border px-3">
             <Search size={13} className="shrink-0 text-mc-muted" />
             <input

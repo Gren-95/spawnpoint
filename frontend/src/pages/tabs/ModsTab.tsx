@@ -463,10 +463,10 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                           <span className="text-sm text-gray-300 flex-1 min-w-0 truncate">{mod.name}</span>
                           <div className="flex items-center gap-1.5 shrink-0">
                             {status === 'done' ? (
-                              <span className="text-xs text-mc-green font-mono">Installed</span>
+                              <span className="text-xs text-mc-green">Installed</span>
                             ) : status === 'notfound' ? (
                               <>
-                                <span className="text-xs text-mc-muted font-mono">Not on Modrinth:</span>
+                                <span className="text-xs text-mc-muted">Not on Modrinth:</span>
                                 <a
                                   href={`https://www.curseforge.com/minecraft/mc-mods/${mod.slug}/files/${mod.fileId}`}
                                   target="_blank"
@@ -479,7 +479,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                               </>
                             ) : status === 'error' ? (
                               <>
-                                <span className="text-xs text-red-400 font-mono">Failed</span>
+                                <span className="text-xs text-red-400">Failed</span>
                                 <button
                                   onClick={() => autoInstall(mod)}
                                   className="text-xs px-2 py-1 rounded-sm text-mc-muted hover:text-gray-200 border border-mc-border flex items-center gap-1 transition-colors"
@@ -596,7 +596,7 @@ export default function ModsTab({ serverId }: { serverId: string }) {
                             <span className="font-mono text-xs text-gray-200 md:max-w-64 md:truncate">{mod.name}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-2.5 text-right text-mc-muted text-xs font-mono hidden sm:table-cell">
+                        <td className="px-4 py-2.5 text-right text-mc-muted text-xs hidden sm:table-cell">
                           {parseVersion(mod.name) || <span className="opacity-40">—</span>}
                         </td>
                         <td className="px-4 py-2.5 text-right text-mc-muted text-xs hidden md:table-cell" title={new Date(mod.mtime).toLocaleString()}>

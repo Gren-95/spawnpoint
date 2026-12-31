@@ -5,6 +5,7 @@ import { GithubIcon } from '../GithubIcon';
 import { useServersStore } from '../../stores/serversStore';
 import { useJobStore } from '../../stores/jobStore';
 import StatusBadge from '../StatusBadge';
+import { TYPE_LABELS } from '../../pages/forms/shared';
 import NotificationsDrawer from '../NotificationsDrawer';
 
 const SEARCH_THRESHOLD = 3;
@@ -67,7 +68,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
         <div>
           <div className="flex items-center gap-2">
             <img src="/favicon.svg" alt="" className="w-5 h-5 shrink-0" />
-            <span className="font-bold text-mc-green tracking-tight leading-none">Spawnpoint</span>
+            <span className="font-semibold text-gray-100 leading-none">Spawnpoint</span>
           </div>
         </div>
         {onClose && (
@@ -88,7 +89,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
           className={({ isActive }) =>
             `flex items-center gap-2.5 px-3 py-2 rounded text-sm transition-all duration-150 border ${
               isActive
-                ? 'bg-mc-green/15 text-mc-green border-mc-green/30'
+                ? 'bg-mc-raised text-white border-transparent'
                 : 'text-gray-400 hover:text-gray-100 hover:bg-white/5 border-transparent'
             }`
           }
@@ -99,12 +100,11 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
 
         {/* Servers section */}
         <div className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-2 px-1">
-            <span className="text-xs font-mono tracking-widest uppercase text-mc-muted">Servers</span>
-            <div className="flex-1 h-px bg-mc-border" />
+          <div className="flex items-center justify-between gap-2 px-3">
+            <span className="text-xs text-mc-muted">Servers</span>
             {servers.length > 0 && (
-              <span className="text-xs font-mono text-mc-muted">
-                {running > 0 ? <span className="text-mc-green">{running}</span> : '0'}/{servers.length}
+              <span className="text-xs text-mc-muted">
+                {running} of {servers.length} running
               </span>
             )}
           </div>
@@ -131,25 +131,25 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
                 className={({ isActive }) =>
                   `flex items-center gap-2 px-3 py-2 rounded text-sm transition-all duration-150 group border ${
                     isActive
-                      ? 'bg-mc-green/15 text-mc-green border-mc-green/30'
+                      ? 'bg-mc-raised text-white border-transparent'
                       : 'text-gray-400 hover:text-gray-100 hover:bg-white/5 border-transparent'
                   }`
                 }
               >
                 <StatusBadge status={sv.runtime.status} dot />
-                <span className="truncate flex-1 min-w-0 text-xs" title={sv.name}>{sv.name}</span>
-                <span className="text-xs font-mono text-mc-muted shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-                  {sv.type}
+                <span className="truncate flex-1 min-w-0" title={sv.name}>{sv.name}</span>
+                <span className="text-xs text-mc-muted shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                  {TYPE_LABELS[sv.type]}
                 </span>
               </NavLink>
             ))}
 
             {search && filteredServers.length === 0 && (
-              <p className="px-3 py-2 text-xs text-mc-muted font-mono">no match</p>
+              <p className="px-3 py-2 text-xs text-mc-muted">No match</p>
             )}
 
             {servers.length === 0 && (
-              <p className="px-3 py-2 text-xs text-mc-muted font-mono">no servers yet</p>
+              <p className="px-3 py-2 text-xs text-mc-muted">No servers yet</p>
             )}
           </div>
         </div>
@@ -159,7 +159,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
       <div className="border-t border-mc-border p-2 space-y-1">
         <button
           onClick={() => nav('/servers/new')}
-          className="w-full flex items-center gap-2 px-3 py-2 rounded-sm text-sm text-mc-green hover:bg-mc-green/10 border border-mc-green/25 hover:border-mc-green/50 transition-all duration-150"
+          className="w-full flex items-center gap-2 px-3 py-2 rounded-sm text-sm text-mc-green hover:bg-mc-green/10 transition-all duration-150"
         >
           <Plus size={14} className="shrink-0" />
           <span className="font-medium">Add Server</span>
@@ -241,7 +241,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
             </a>
           </div>
           {version && (
-            <p className="text-xs font-mono text-mc-muted py-1 text-center">{version}</p>
+            <p className="text-xs text-mc-muted py-1 text-center">{version}</p>
           )}
         </div>
       </div>

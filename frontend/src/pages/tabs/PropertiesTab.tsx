@@ -134,13 +134,13 @@ function PropRow({ propKey, value, onChange }: {
           <Switch label={propKey} checked={value === 'true'} onChange={checked => onChange(String(checked))} />
         ) : meta?.type === 'select' ? (
           <Select
-            label={propKey} className="input text-xs py-1.5 max-w-xs" value={value} onChange={onChange}
+            label={propKey} className="input text-xs py-1.5" value={value} onChange={onChange}
             options={meta.options!.map(option => ({ value: option, label: option }))}
           />
         ) : (
           <input
             id={propKey} aria-invalid={error !== ''}
-            className={`input w-full max-w-xs ${error ? 'border-red-400' : ''}`}
+            className={`input w-full ${error ? 'border-red-400' : ''}`}
             value={value}
             onChange={e => onChange(e.target.value)}
           />
@@ -246,27 +246,29 @@ export default function PropertiesTab({ serverId }: { serverId: string }) {
   return (
     <div className="flex flex-col h-full">
       {/* Toolbar */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-mc-border bg-mc-panel/30 shrink-0">
-        <div className="flex items-center gap-2">
-          <Settings2 size={14} className="text-mc-muted" />
-          <span className="text-sm text-mc-muted font-mono">server.properties</span>
+      <div className="px-4 py-3 border-b border-mc-border bg-mc-panel/30 shrink-0 md:px-6">
+        <div className="flex max-w-2xl items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Settings2 size={14} className="text-mc-muted" />
+            <span className="text-sm text-mc-muted font-mono">server.properties</span>
+          </div>
+          <button
+            onClick={save}
+            className={`btn-primary text-sm gap-1.5 ${saved ? 'bg-mc-green/80' : ''}`}
+            disabled={saving || hasErrors}
+          >
+            {saved ? <><Check size={14} /> Saved!</> : <><Save size={14} /> {saving ? 'Saving…' : 'Save changes'}</>}
+          </button>
         </div>
-        <button
-          onClick={save}
-          className={`btn-primary text-sm gap-1.5 ${saved ? 'bg-mc-green/80' : ''}`}
-          disabled={saving || hasErrors}
-        >
-          {saved ? <><Check size={14} /> Saved!</> : <><Save size={14} /> {saving ? 'Saving…' : 'Save changes'}</>}
-        </button>
       </div>
 
       {error && (
-        <div role="alert" className="mx-4 mt-4 bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm">{error}</div>
+        <div role="alert" className="mx-4 mt-4 max-w-2xl md:mx-6 bg-red-900/30 border border-red-700 text-red-400 rounded-sm px-3 py-2 text-sm">{error}</div>
       )}
 
       {/* Grouped properties */}
-      <div className="flex-1 overflow-y-auto p-4">
-        <div className="space-y-3">
+      <div className="flex-1 overflow-y-auto p-4 md:px-6">
+        <div className="max-w-2xl space-y-3">
           {GROUPS.map(group => (
             <GroupSection
               key={group.label}
@@ -293,7 +295,7 @@ export default function PropertiesTab({ serverId }: { serverId: string }) {
           {unknownEntries.length > 0 && (
             <div className="card overflow-hidden">
               <div className="px-4 py-3 border-b border-mc-border/40">
-                <span className="text-xs text-mc-muted font-medium uppercase tracking-wide">Other / Custom Properties</span>
+                <span className="text-xs text-mc-muted font-medium">Other / Custom Properties</span>
               </div>
               <div className="px-4 pb-3">
                 {unknownEntries.map(([key, value]) => (
