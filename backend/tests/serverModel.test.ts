@@ -5,7 +5,7 @@ import path from 'path';
 
 const dataDir = process.env.DATA_DIR!; // A throwaway folder, see setup.ts.
 
-test('should upgrade an existing database and store the new launch settings', async () => {
+test('should upgrade an existing database, store launch settings and remove backups with their files', async () => {
   const old = new Database(path.join(dataDir, 'mc.db'), { create: true });
   old.exec(fs.readFileSync(path.join(import.meta.dir, '../src/db/schema.sql'), 'utf8'));
   old.exec("INSERT INTO servers (id, name, type, mc_version, rcon_password, host_directory) VALUES ('old', 'Old', 'forge', '1.20.1', 'x', '/x')");
@@ -23,6 +23,16 @@ test('should upgrade an existing database and store the new launch settings', as
 
     updateServer('copy', { loaderVersion: null, pauseWhenEmpty: true });
     expect(getServer('copy')).toMatchObject({ loaderVersion: null, pauseWhenEmpty: true });
+
+    const { createBackup, listBackups } = await import('../src/models/Backup');
+    const { removeBackup } = await import('../src/services/removeBackup');
+    const addBackup = (id: string) => createBackup({ id, serverId: 'copy', label: id, filePath: path.join(dataDir, id), sizeBytes: 1, type: 'full' });
+    const [removed, alreadyGone] = [addBackup('removed'), addBackup('already-gone')];
+    addBackup('kept');
+    ['removed', 'kept'].forEach((id) => fs.writeFileSync(path.join(dataDir, id), 'x'));
+    [removed, alreadyGone].forEach(removeBackup);
+    expect(listBackups('copy').map(({ id }) => id)).toEqual(['kept']);
+    expect([fs.existsSync(path.join(dataDir, 'removed')), fs.existsSync(path.join(dataDir, 'kept'))]).toEqual([false, true]);
   } finally {
     getDb().close();
     fs.rmSync(dataDir, { recursive: true });

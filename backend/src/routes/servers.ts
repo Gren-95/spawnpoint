@@ -13,6 +13,8 @@ import { getDefaultFlags, getDefaultOptions, getNextFreePort, getServerDefaults 
 import { getHostDataDir } from '../services/hostDataDir';
 import { safePath, dirSizeSync, readFile, writeFile, parseProperties, stringifyProperties } from '../services/FileService';
 import { HORIZON_MC_VERSION } from '../services/horizon';
+import { listBackups } from '../models/Backup';
+import { removeBackup } from '../services/removeBackup';
 import { ApiError } from '../errors';
 
 const router = Router();
@@ -128,6 +130,11 @@ router.delete('/:id', async (req: Request, res: Response, next: NextFunction) =>
     if (req.query.wipe === 'true') {
       const serverLocalDir = path.join(SERVERS_DIR, server.id);
       if (fs.existsSync(serverLocalDir)) fs.rmSync(serverLocalDir, { recursive: true });
+    }
+
+    if (req.query.backups === 'true') {
+      listBackups(server.id).forEach(removeBackup);
+      fs.rmSync(path.join(BACKUPS_DIR, server.id), { recursive: true, force: true });
     }
 
     deleteServer(server.id);

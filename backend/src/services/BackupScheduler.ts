@@ -1,8 +1,7 @@
 import path from 'path';
-import fs from 'fs';
 import { nanoid } from 'nanoid';
 import { listServers, updateServer } from '../models/Server';
-import { listAllBackups, listBackups, createBackup, deleteBackup } from '../models/Backup';
+import { listAllBackups, listBackups, createBackup } from '../models/Backup';
 import { getBackupRules } from '../models/BackupRules';
 import { getTimeZone } from '../models/DashboardSettings';
 import { SERVERS_DIR, BACKUPS_DIR } from '../config';
@@ -15,6 +14,7 @@ import { createBackupArchive } from './BackupService';
 import { DISCORD_COLORS } from './discord';
 import { setBackingUp } from './DockerManager';
 import { notify } from './notify';
+import { removeBackup } from './removeBackup';
 
 const CHECK_INTERVAL_MS = 5 * 60 * 1000;
 const BYTES_PER_GB = 1024 ** 3;
@@ -78,13 +78,12 @@ async function runAutoBackup(server: ServerConfig): Promise<void> {
   createBackup({ id, serverId: server.id, label: `Auto ${stamp}`, filePath, sizeBytes, type: 'full' });
   updateServer(server.id, { backupLastAt: startedAt.toISOString() });
 
-  listBackups(server.id).filter(isAutoBackup).slice(server.backupRetainCount).forEach(removeBackup);
+  listBackups(server.id).filter(isAutoBackup).slice(server.backupRetainCount).forEach(removeOldBackup);
   const { maxTotalGb } = getBackupRules();
-  if (maxTotalGb) chooseBackupsToDelete(listAllBackups(), maxTotalGb * BYTES_PER_GB).forEach(removeBackup);
+  if (maxTotalGb) chooseBackupsToDelete(listAllBackups(), maxTotalGb * BYTES_PER_GB).forEach(removeOldBackup);
 }
 
-function removeBackup(backup: BackupRecord): void {
-  if (fs.existsSync(backup.filePath)) fs.unlinkSync(backup.filePath);
-  deleteBackup(backup.id);
+function removeOldBackup(backup: BackupRecord): void {
+  removeBackup(backup);
   console.log(`[BackupScheduler] Removed old backup "${backup.label}"`);
 }

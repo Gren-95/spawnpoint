@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Save, Copy, X, Plus, Package, ChevronDown, ChevronUp, Loader2, CheckCircle2, AlertCircle, HardDrive, Trash2 } from 'lucide-react';
+import { Save, Copy, X, Plus, Package, ChevronDown, ChevronUp, Loader2, CheckCircle2, AlertCircle, HardDrive } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../api/client';
 import { useServersStore, type Server } from '../../stores/serversStore';
 import { useJobStore, type JobRecord } from '../../stores/jobStore';
 import { JAVA_VERSIONS } from '../forms/shared';
+import { DeleteServer } from './DeleteServer';
 import { JvmFlagGuide } from '../forms/JvmFlagGuide';
 import { NumberInput } from '../../components/ui/NumberInput';
 import { Select } from '../../components/ui/Select';
@@ -244,8 +245,6 @@ export default function SettingsTab({ server }: { server: Server }) {
   const [saved, setSaved] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
   const [error, setError] = useState('');
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const [diskUsage, setDiskUsage] = useState<DiskUsage | null>(null);
   const [, setVersionCheck] = useState<VersionCheck | null>(null);
 
@@ -404,46 +403,7 @@ export default function SettingsTab({ server }: { server: Server }) {
           <SectionHeader label="Danger Zone" />
 
           <div className="py-3">
-            {!confirmDelete ? (
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-sm text-gray-300">Delete this server</p>
-                  <p className="text-xs text-mc-muted mt-0.5">Permanently removes all files, worlds, and configuration.</p>
-                </div>
-                <button type="button" onClick={() => setConfirmDelete(true)} className="btn-danger text-sm flex-shrink-0">
-                  <Trash2 size={13} /> Delete
-                </button>
-              </div>
-            ) : (
-              <div className="rounded-md border border-red-800/50 bg-red-950/20 p-4 space-y-3">
-                <p className="text-sm text-red-300">
-                  Delete <span className="font-semibold">{server.name}</span>? This cannot be undone.
-                </p>
-                <div className="flex gap-2">
-                  <button type="button" className="btn-ghost text-sm" onClick={() => setConfirmDelete(false)} disabled={deleting}>Cancel</button>
-                  <button
-                    type="button"
-                    className="btn-danger text-sm"
-                    disabled={deleting}
-                    onClick={async () => {
-                      setDeleting(true);
-                      try {
-                        await api.delete(`/servers/${server.id}?wipe=true`);
-                        const updated = await api.get<Server[]>('/servers');
-                        setServers(updated);
-                        navigate('/');
-                      } catch (err: unknown) {
-                        setError(err instanceof Error ? err.message : 'Delete failed');
-                        setDeleting(false);
-                        setConfirmDelete(false);
-                      }
-                    }}
-                  >
-                    {deleting ? <><Loader2 size={13} className="animate-spin" /> Deleting…</> : 'Yes, delete'}
-                  </button>
-                </div>
-              </div>
-            )}
+            <DeleteServer server={server} />
           </div>
 
         </form>

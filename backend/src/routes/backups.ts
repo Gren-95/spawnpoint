@@ -4,12 +4,13 @@ import path from 'path';
 import fs from 'fs';
 import multer from 'multer';
 import { getServer } from '../models/Server';
-import { listBackups, getBackup, createBackup, deleteBackup } from '../models/Backup';
+import { listBackups, getBackup, createBackup } from '../models/Backup';
 import { createBackupArchive, createWorldBackupArchive, restoreBackupArchive, detectWorldDirs, detectModpackInfo } from '../services/BackupService';
 import { stopServer, startServer, getServerRuntime, sendCommand } from '../services/DockerManager';
 import { SERVERS_DIR, BACKUPS_DIR } from '../config';
 import { getTimeZone } from '../models/DashboardSettings';
 import { getWallClock } from '../utils/getWallClock';
+import { removeBackup } from '../services/removeBackup';
 import { ApiError } from '../errors';
 
 const upload = multer({ dest: '/tmp/mc-backups/' });
@@ -133,8 +134,7 @@ router.delete('/:backupId', (req: Request, res: Response, next: NextFunction) =>
     if (!backup || backup.serverId !== req.params.id) {
       return next(new ApiError('Backup not found', 404));
     }
-    if (fs.existsSync(backup.filePath)) fs.unlinkSync(backup.filePath);
-    deleteBackup(backup.id);
+    removeBackup(backup);
     res.json({ success: true });
   } catch (err) { next(err); }
 });
