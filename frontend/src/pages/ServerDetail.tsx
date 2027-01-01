@@ -1,6 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { useLocation, useParams, Routes, Route, NavLink } from 'react-router-dom';
-import { Play, Square, RotateCw, Zap, Terminal, FolderOpen, Settings, SlidersHorizontal, Archive, Package, Users } from 'lucide-react';
+import { Play, Square, RotateCw, Zap, Activity, Terminal, FolderOpen, Settings, SlidersHorizontal, Archive, Package, Users } from 'lucide-react';
 import { PageErrorBoundary } from '../components/PageErrorBoundary';
 import { api } from '../api/client';
 import { useServersStore } from '../stores/serversStore';
@@ -10,6 +10,7 @@ import { describeServer } from '../utils/describeServer';
 import { ScrollableTabs } from '../components/ScrollableTabs';
 import CrashBanner from '../components/CrashBanner';
 
+const StatusTab     = lazy(() => import('./tabs/StatusTab'));
 const ConsoleTab    = lazy(() => import('./tabs/ConsoleTab'));
 const FilesTab      = lazy(() => import('./tabs/FilesTab'));
 const PropertiesTab = lazy(() => import('./tabs/PropertiesTab'));
@@ -19,7 +20,8 @@ const SettingsTab   = lazy(() => import('./tabs/SettingsTab'));
 const PlayersTab    = lazy(() => import('./tabs/PlayersTab'));
 
 const TABS = [
-  { path: '', label: 'Console', icon: Terminal },
+  { path: '', label: 'Status', icon: Activity },
+  { path: 'console', label: 'Console', icon: Terminal },
   { path: 'players', label: 'Players', icon: Users },
   { path: 'files', label: 'Files', icon: FolderOpen },
   { path: 'properties', label: 'Properties', icon: SlidersHorizontal },
@@ -183,7 +185,8 @@ export default function ServerDetail() {
         <PageErrorBoundary path={pathname}>
         <Suspense fallback={<div className="p-6 text-mc-muted text-sm">Loading…</div>}>
           <Routes key={id}>
-            <Route index element={<ConsoleTab serverId={id!} />} />
+            <Route index element={<StatusTab server={server} />} />
+            <Route path="console" element={<ConsoleTab serverId={id!} />} />
             <Route path="players" element={<PlayersTab serverId={id!} serverStatus={status} />} />
             <Route path="files" element={<FilesTab serverId={id!} />} />
             <Route path="properties" element={<PropertiesTab serverId={id!} />} />

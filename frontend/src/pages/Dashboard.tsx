@@ -11,18 +11,10 @@ import { BulkActions } from './dashboard/BulkActions';
 import { ServerButton, type Selection } from './dashboard/ServerButton';
 import StatusBadge from '../components/StatusBadge';
 import { WorldStrip } from '../components/WorldStrip';
+import { formatDuration } from '../utils/formatDuration';
 import { describeServer } from '../utils/describeServer';
 
 type Layout = 'grid' | 'list' | 'compact';
-
-function fmtDuration(ms: number): string {
-  const m = Math.max(0, Math.floor(ms / 60000)); // The clock here only ticks twice a minute.
-  const h = Math.floor(m / 60);
-  const d = Math.floor(h / 24);
-  if (d > 0) return `${d}d ${h % 24}h`;
-  if (h > 0) return `${h}h ${m % 60}m`;
-  return `${m}m`;
-}
 
 const TAG_PALETTE = ['#4ade80','#60a5fa','#f472b6','#fb923c','#a78bfa','#34d399','#facc15','#f87171'];
 function tagColor(tag: string): string {
@@ -238,10 +230,10 @@ function GridLayout({ servers, selection, now, onNavigate }: { servers: SV[]; se
               <div className="flex flex-col items-end gap-1.5 shrink-0">
                 <StatusBadge status={sv.runtime.status} />
                 {isRunning && sv.runtime.startedAt && (
-                  <span className="text-xs text-mc-muted">for {fmtDuration(now - sv.runtime.startedAt)}</span>
+                  <span className="text-xs text-mc-muted">for {formatDuration(now - sv.runtime.startedAt)}</span>
                 )}
                 {!isRunning && sv.runtime.stoppedAt && (
-                  <span className="text-xs text-mc-muted">{fmtDuration(now - sv.runtime.stoppedAt)} ago</span>
+                  <span className="text-xs text-mc-muted">{formatDuration(now - sv.runtime.stoppedAt)} ago</span>
                 )}
               </div>
             </div>
@@ -313,7 +305,7 @@ function ListLayout({ servers, selection, now, onNavigate }: { servers: SV[]; se
 
             {/* Uptime */}
             <div className="hidden w-20 text-right lg:block text-xs text-mc-muted">
-              {isRunning && sv.runtime.startedAt ? fmtDuration(now - sv.runtime.startedAt) : '—'}
+              {isRunning && sv.runtime.startedAt ? formatDuration(now - sv.runtime.startedAt) : '—'}
             </div>
 
             {/* CPU */}
@@ -383,12 +375,12 @@ function CompactLayout({ servers, selection, now, onNavigate }: { servers: SV[];
                     {sv.runtime.metrics.playersOnline}/{sv.runtime.metrics.playersMax}
                   </span>
                   {sv.runtime.startedAt && (
-                    <span>{fmtDuration(now - sv.runtime.startedAt)}</span>
+                    <span>{formatDuration(now - sv.runtime.startedAt)}</span>
                   )}
                 </>
               ) : (
                 <span className="text-mc-muted">
-                  {sv.runtime.stoppedAt ? `${fmtDuration(now - sv.runtime.stoppedAt)} ago` : 'stopped'}
+                  {sv.runtime.stoppedAt ? `${formatDuration(now - sv.runtime.stoppedAt)} ago` : 'stopped'}
                 </span>
               )}
             </div>

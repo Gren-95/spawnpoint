@@ -1,5 +1,5 @@
 const TAB_NAMES: Record<string, string> = {
-  players: 'Players', files: 'Files', properties: 'Properties', mods: 'Mods/Plugins', backups: 'Backups', settings: 'Settings',
+  console: 'Console', players: 'Players', files: 'Files', properties: 'Properties', mods: 'Mods/Plugins', backups: 'Backups', settings: 'Settings',
 };
 
 interface NamedServer {
@@ -13,7 +13,7 @@ function getPageName(pathname: string, servers: NamedServer[]): string {
   if (section !== 'servers') return 'Dashboard';
   if (['new', 'import', 'import-backup'].includes(id)) return 'Add Server';
   const name = servers.find((server) => server.id === id)?.name ?? 'Server';
-  return `${name}: ${TAB_NAMES[tab] ?? 'Console'}`;
+  return `${name}: ${TAB_NAMES[tab] ?? 'Status'}`;
 }
 
 export function getPageTitle(pathname: string, servers: NamedServer[], liveCount: number): string {

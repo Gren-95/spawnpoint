@@ -11,7 +11,8 @@ describe('getPageTitle', () => {
   });
 
   test('should name the server and its tab', () => {
-    expect(getPageTitle('/servers/a1', servers, 0)).toBe('Alpha: Console | Spawnpoint');
+    expect(getPageTitle('/servers/a1', servers, 0)).toBe('Alpha: Status | Spawnpoint');
+    expect(getPageTitle('/servers/a1/console', servers, 0)).toBe('Alpha: Console | Spawnpoint');
     expect(getPageTitle('/servers/a1/backups', servers, 0)).toBe('Alpha: Backups | Spawnpoint');
   });
 

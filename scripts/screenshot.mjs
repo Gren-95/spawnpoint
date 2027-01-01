@@ -12,7 +12,7 @@
  * Prerequisites (one-time, from scripts/ directory):
  *   cd scripts && npm install && npx playwright install chromium
  *
- * Output: screenshots/{dashboard,console,files,new-server,mods}.png
+ * Output: screenshots/{dashboard,status,console,files,new-server,mods}.png
  */
 
 import { chromium } from 'playwright';
@@ -48,7 +48,8 @@ async function shot(url, file, tab) {
 }
 
 await shot('/',                             'dashboard.png');
-await shot(`/servers/${SERVER}`,            'console.png');
+await shot(`/servers/${SERVER}`,            'status.png');
+await shot(`/servers/${SERVER}/console`,    'console.png');
 await shot(`/servers/${SERVER}/files`,      'files.png');
 await shot(`/servers/${SERVER}/mods`,       'mods.png', 'Suggested');
 await shot('/servers/new',                  'new-server.png');
