@@ -1,3 +1,4 @@
+import { forgetStats, recordStats } from './statsHistory';
 import Dockerode from 'dockerode';
 import path from 'path';
 import fs from 'fs';
@@ -207,6 +208,7 @@ function startMetrics(serverId: string, container: Dockerode.Container): void {
       const rt = getRuntime(serverId);
       rt.metrics.cpuPercent = Math.round(cpuPercent * 10) / 10;
       rt.metrics.ramMb = Math.round(ramMb);
+      recordStats(serverId, rt.metrics);
 
       broadcast(serverId, {
         type: 'metrics_tick',
@@ -238,6 +240,7 @@ export async function syncContainerStates(servers: ServerConfig[]): Promise<void
       if (info.State.Running) {
         getRuntime(server.id).containerId = info.Id;
         setStatus(server.id, 'running');
+        getRuntime(server.id).startedAt = Date.parse(info.State.StartedAt); // It ran before Spawnpoint did.
         await attachLogs(server.id, container, new Date().toISOString());
         startMetrics(server.id, container);
         const config = getServer(server.id);
@@ -486,6 +489,7 @@ export async function removeContainer(serverId: string): Promise<void> {
     if ((err as { statusCode?: number }).statusCode !== 404) throw err;
   }
   runtimes.delete(serverId);
+  forgetStats(serverId);
   lastLogTimes.delete(serverId);
 }
 

@@ -130,6 +130,19 @@ export function initWs(): void {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) reconnectNow(); });
 }
 
+/** Keeps the stats of a server up to date while a page shows them. */
+export function useMetrics(serverId: string): void {
+  useEffect(() => {
+    const subscribe = () => sendWs({ type: 'subscribe_metrics', serverId });
+    const stopResubscribing = onWsConnect(subscribe);
+    subscribe();
+    return () => {
+      stopResubscribing();
+      sendWs({ type: 'unsubscribe_metrics', serverId });
+    };
+  }, [serverId]);
+}
+
 interface ConsoleHandlers {
   onLine: (line: string, ts: number) => void;
   onHistory: (lines: string[]) => void; // After every connect, also the first one.

@@ -14,6 +14,7 @@ import { getDefaultFlags, getDefaultOptions, getNextFreePort, getServerDefaults 
 import { getHostDataDir } from '../services/hostDataDir';
 import { safePath, readFile, writeFile, parseProperties, stringifyProperties } from '../services/FileService';
 import { HORIZON_MC_VERSION } from '../services/horizon';
+import { getStatsHistory } from '../services/statsHistory';
 import { listBackups } from '../models/Backup';
 import { removeBackup } from '../services/removeBackup';
 import { assertNoRunningConflict, assertPortsFree } from '../services/portUse';
@@ -180,6 +181,13 @@ router.post('/:id/duplicate', async (req: Request, res: Response, next: NextFunc
 
     res.status(201).json({ success: true, data: hideSecrets(copy) });
   } catch (err) { next(err); }
+});
+
+// The last hour, for the charts
+router.get('/:id/stats', (req: Request, res: Response, next: NextFunction) => {
+  const server = getServer(req.params.id);
+  if (!server) return next(new ApiError('Server not found', 404));
+  res.json({ success: true, data: getStatsHistory(server.id) });
 });
 
 // Disk usage
