@@ -83,7 +83,15 @@ function BanButton({ name, disabled, onBan }: { name: string; disabled: boolean;
   );
 }
 
-export default function PlayersTab({ serverId, serverStatus }: { serverId: string; serverStatus: string }) {
+const BEDROCK_SECTIONS = ['online', 'whitelist']; // Bedrock has no bans, and doesn't save the names of operators.
+
+interface PlayersTabProps {
+  serverId: string;
+  serverStatus: string;
+  isBedrock: boolean;
+}
+
+export default function PlayersTab({ serverId, serverStatus, isBedrock }: PlayersTabProps) {
   const [data, setData] = useState<PlayersData | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -130,13 +138,14 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
   if (loading) return <div className="p-6 text-mc-muted text-sm">Loading…</div>;
   if (!data) return <div className="p-6 text-red-400 text-sm">Failed to load player data.</div>;
 
+  const listName = isBedrock ? 'Allowlist' : 'Whitelist';
   const sections = [
     { key: 'online' as const, label: 'Online', count: data.online.length, icon: Users, color: 'text-mc-green' },
     { key: 'ops' as const, label: 'Operators', count: data.ops.length, icon: Crown, color: 'text-yellow-400' },
-    { key: 'whitelist' as const, label: 'Whitelist', count: data.whitelist.length, icon: UserPlus, color: 'text-blue-400' },
+    { key: 'whitelist' as const, label: listName, count: data.whitelist.length, icon: UserPlus, color: 'text-blue-400' },
     { key: 'banned' as const, label: 'Banned', count: data.banned.length, icon: Ban, color: 'text-red-400' },
     { key: 'known' as const, label: 'Known', count: data.usercache.length, icon: History, color: 'text-mc-muted' },
-  ];
+  ].filter(({ key }) => !isBedrock || BEDROCK_SECTIONS.includes(key));
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
@@ -215,20 +224,21 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
                         </td>
                         <td className="px-4 py-2.5 text-right">
                           <div className="flex justify-end gap-1 flex-wrap">
-                            {isOp ? (
-                              <ActionButton icon={ShieldOff} label="Deop" danger
-                                disabled={!isRunning || busy === `deop:${name}`}
-                                onClick={() => doAction('deop', name)} />
-                            ) : (
+                            {(isBedrock || !isOp) && (
                               <ActionButton icon={Shield} label="Op"
                                 disabled={!isRunning || busy === `op:${name}`}
                                 onClick={() => doAction('op', name)} />
                             )}
+                            {(isBedrock || isOp) && (
+                              <ActionButton icon={ShieldOff} label="Deop" danger
+                                disabled={!isRunning || busy === `deop:${name}`}
+                                onClick={() => doAction('deop', name)} />
+                            )}
                             <ActionButton icon={LogOut} label="Kick" danger
                               disabled={!isRunning || busy === `kick:${name}`}
                               onClick={() => doAction('kick', name)} />
-                            <BanButton name={name} disabled={!isRunning || !!busy}
-                              onBan={(reason) => doAction('ban', name, reason ? { reason } : {})} />
+                            {!isBedrock && <BanButton name={name} disabled={!isRunning || !!busy}
+                              onBan={(reason) => doAction('ban', name, reason ? { reason } : {})} />}
                           </div>
                         </td>
                       </tr>
@@ -299,7 +309,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
             <div className="flex gap-2">
               <input
                 className="input flex-1"
-                aria-label="Username to whitelist" placeholder="Username to whitelist…"
+                aria-label={`Username for the ${listName.toLowerCase()}`} placeholder={`Username for the ${listName.toLowerCase()}…`}
                 value={addInput}
                 onChange={(e) => setAddInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addToWhitelist()}
@@ -316,7 +326,7 @@ export default function PlayersTab({ serverId, serverStatus }: { serverId: strin
             {data.whitelist.length === 0 ? (
               <div className="card p-8 text-center text-mc-muted text-sm">
                 <UserPlus size={28} className="mx-auto mb-2 opacity-30" />
-                Whitelist is empty or disabled in server.properties
+                {listName} is empty or disabled in server.properties
               </div>
             ) : (
               <div className="card overflow-hidden">

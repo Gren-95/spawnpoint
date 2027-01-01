@@ -45,7 +45,7 @@ test('should save a time zone and refuse a made-up one', async () => {
 test('should use saved defaults for new servers, each on the next free port', async () => {
   expect((await call('PUT', '/settings/server_defaults', { value: DEFAULTS })).status).toBe(200);
   expect(await addServer()).toMatchObject({ ...DEFAULTS, port: 25565 });
-  expect((await call('GET', '/settings/new-server')).data).toEqual({ ...DEFAULTS, port: 25566 });
+  expect((await call('GET', '/settings/new-server')).data).toEqual({ ...DEFAULTS, port: 25566, bedrockPort: 19132 });
   expect(await addServer({ memoryMb: 1024 })).toMatchObject({ memoryMb: 1024, port: 25566 });
 });
 
@@ -173,4 +173,20 @@ test('should back up and restore in the background, and say why it failed', asyn
   const restore = await call('POST', `/servers/${id}/backups/${backup.id}/restore`, { background: true });
   expect(await finished(restore.data.id)).toMatchObject({ status: 'done', progress: 100 });
   expect(fs.readFileSync(path.join(world, 'level.dat'), 'utf8')).toBe('before');
+});
+
+test('should create Bedrock servers on their own ports', async () => {
+  const bedrock = { type: 'bedrock', mcVersion: 'latest' };
+  expect((await call('GET', '/settings/new-server')).data.bedrockPort).toBe(19132);
+  expect((await addServer(bedrock)).port).toBe(19132);
+  expect((await addServer(bedrock)).port).toBe(19133);
+  expect((await call('POST', '/servers', { name: 'Old', type: 'bedrock', mcVersion: '1.21.4' })).status).toBe(400);
+});
+
+test('should save the address for Bedrock players, and find it again when emptied', async () => {
+  expect((await call('PUT', '/settings/bedrock_address', { value: '203.0.113.5' })).status).toBe(200);
+  for (const value of ['example.com', '1.2.3', 5, null]) expect((await call('PUT', '/settings/bedrock_address', { value })).status).toBe(400);
+  expect((await call('GET', '/settings')).data.bedrock_address).toBe('203.0.113.5');
+  await call('PUT', '/settings/bedrock_address', { value: '' });
+  expect((await call('GET', '/settings')).data.bedrock_address).toBeNull();
 });

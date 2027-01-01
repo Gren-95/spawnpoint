@@ -41,3 +41,16 @@ test('should not be fooled by chat', () => {
   }
   expect(readConsoleLine('There are 1 of a max of 20 players online: Steve')).toEqual({ type: 'players', online: 1, max: 20 });
 });
+
+test('should understand the log of Bedrock', () => {
+  const read = (message: string, level = 'INFO') => readConsoleLine(`[2027-01-01 09:29:47:660 ${level}] ${message}`);
+  expect(read('Server started.')).toEqual({ type: 'ready' });
+  expect(read('Server stop requested.')).toEqual({ type: 'stopping' });
+  expect(read('Player connected: Two Words, xuid: 2535400000000001')).toBeUndefined(); // Can't get messages yet.
+  expect(read('Player Spawned: Two Words xuid: 2535400000000001, pfid: ab12')).toEqual({ type: 'joined', player: 'Two Words' });
+  expect(read('Player Spawned: Two Words xuid: , pfid: ')).toEqual({ type: 'joined', player: 'Two Words' });
+  expect(read('Player disconnected: Two Words, xuid: , pfid:')).toEqual({ type: 'left', player: 'Two Words' });
+  expect(read('There are 1/10 players online:')).toEqual({ type: 'players', online: 1, max: 10 });
+  expect(read('You whisper to Steve: Server stop requested.')).toBeUndefined();
+  expect(readConsoleLine('[21:37:14] [Server thread/INFO]: <Steve> [2027-01-01 09:29:47:660 INFO] Server stop requested.')).toBeUndefined();
+});

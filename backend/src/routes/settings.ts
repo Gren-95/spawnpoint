@@ -1,8 +1,9 @@
+import { isIP } from 'net';
 import { Router, Response, NextFunction } from 'express';
 import type { Request } from '../types/Request';
 import { getSetting, setSetting, deleteSetting } from '../models/Setting';
 import {
-  getNextFreePort, getServerDefaults, getTimeZone, isServerDefaults, setServerDefaults, setTimeZone,
+  getBedrockAddress, getNextFreePort, getServerDefaults, getTimeZone, isServerDefaults, setBedrockAddress, setServerDefaults, setTimeZone,
 } from '../models/DashboardSettings';
 import {
   getDiscordEvents, getDiscordWebhook, isDiscordEvents, removeDiscordWebhook, setDiscordEvents, setDiscordWebhook,
@@ -30,6 +31,7 @@ router.get('/', (_req: Request, res: Response) => {
       curseforge_api_key_set: !!getSetting('curseforge_api_key'),
       curseforge_enabled: cfEnabled(),
       time_zone: getTimeZone(),
+      bedrock_address: getBedrockAddress(),
       server_defaults: getServerDefaults(),
       backup_rules: getBackupRules(),
       backup_total_bytes: getTotalBackupBytes(),
@@ -41,13 +43,20 @@ router.get('/', (_req: Request, res: Response) => {
 });
 
 router.get('/new-server', (_req: Request, res: Response) => {
-  res.json({ success: true, data: { ...getServerDefaults(), port: getNextFreePort() } });
+  res.json({ success: true, data: { ...getServerDefaults(), port: getNextFreePort(), bedrockPort: getNextFreePort('bedrock') } });
 });
 
 router.put('/time_zone', (req: Request, res: Response, next: NextFunction) => {
   const { value } = req.body;
   if (!isTimeZone(value)) return next(new ApiError('Unknown time zone', 400));
   setTimeZone(value);
+  res.json({ success: true });
+});
+
+router.put('/bedrock_address', (req: Request, res: Response, next: NextFunction) => {
+  const { value } = req.body;
+  if (value !== '' && (typeof value !== 'string' || !isIP(value))) return next(new ApiError("That isn't an IP address, such as 192.168.1.10", 400));
+  setBedrockAddress(value);
   res.json({ success: true });
 });
 

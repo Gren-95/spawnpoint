@@ -13,6 +13,7 @@ export interface ServerDefaults {
 
 export interface NewServerDefaults extends ServerDefaults {
   port: number; // The next one no other server uses.
+  bedrockPort: number;
 }
 
 export interface BackupRules {
@@ -31,6 +32,7 @@ export interface DashboardSettings {
   curseforge_api_key_set: boolean;
   curseforge_enabled: boolean;
   time_zone: string;
+  bedrock_address: string | null; // Null finds it by itself.
   server_defaults: ServerDefaults;
   backup_rules: BackupRules;
   backup_total_bytes: number;
@@ -42,6 +44,7 @@ export interface DashboardSettings {
 export const fetchSettings = () => api.get<DashboardSettings>('/settings');
 export const fetchNewServerDefaults = () => api.get<NewServerDefaults>('/settings/new-server');
 export const saveTimeZone = (value: string) => api.put('/settings/time_zone', { value });
+export const saveBedrockAddress = (value: string) => api.put('/settings/bedrock_address', { value });
 export const saveServerDefaults = (value: ServerDefaults) => api.put('/settings/server_defaults', { value });
 export const saveBackupRules = (value: BackupRules) => api.put('/settings/backup_rules', { value });
 export const saveDiscordWebhook = (value: string) => api.put('/settings/discord_webhook', { value });

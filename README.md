@@ -10,7 +10,7 @@ Spawnpoint is a web dashboard for running Minecraft servers at home. Each server
 
 ## What it does
 
-**Servers.** Run Vanilla, Paper, Spigot, Purpur, Fabric, Forge, NeoForge, Quilt, BungeeCord and Velocity servers, using the [itzg/minecraft-server](https://github.com/itzg/docker-minecraft-server) image. [Horizon](#horizon), a server written in Rust, also works.
+**Servers.** Run Vanilla, Paper, Spigot, Purpur, Fabric, Forge, NeoForge, Quilt, BungeeCord and Velocity servers, using the [itzg/minecraft-server](https://github.com/itzg/docker-minecraft-server) image. [Horizon](#horizon), a server written in Rust, also works, and so do [Bedrock](#bedrock) servers for phones and consoles.
 
 **Mods.** Install mods, plugins and whole modpacks from Modrinth and CurseForge. CurseForge needs a free API key, which you add in Settings. If you already play a pack in Prism Launcher, export it and upload the zip.
 
@@ -102,6 +102,16 @@ It gives you a link and a code to sign in with the Microsoft account that owns M
 After that, create a server with the type Horizon. Its settings are in `server.toml` in the Files tab.
 
 If you'd rather not sign in, start Minecraft 26.4.1 once in Prism Launcher, clone this repository and run `node scripts/horizon-prepare.mjs`.
+
+## Bedrock
+
+Create a server with the type Bedrock. Players on your network can join with your computer's IP address and the port of the server.
+
+For play over the internet, fill in your public IP address under Bedrock in Settings, and forward the port in your router for both TCP and UDP. A Bedrock server gives all players the same address, so with a public one, players at home need a router that supports NAT loopback.
+
+On Docker Desktop, fill in your computer's own IP address, because Spawnpoint can't find it there.
+
+Java and Bedrock players can't join each other's servers. Add-ons go in through the Files tab.
 
 ## Development
 

@@ -13,6 +13,7 @@ import { answer, findServer, serverId } from './answer';
 
 const ANSWER_WITHIN_MS = 15_000; // Assistants give up after about a minute. The first start downloads for longer.
 const LINES_AFTER_COMMAND = 15;
+const BEDROCK_ANSWER_MS = 500; // Its answers come through the log, a moment later.
 const MAX_COMMAND_LENGTH = 1000;
 const MAX_LABEL_LENGTH = 60;
 
@@ -44,6 +45,7 @@ async function runCommand(id: string, command: string) {
   const server = findServer(id);
   log('run_command', server);
   const hasReached = await sendCommand(server, command);
+  if (server.type === 'bedrock') await Bun.sleep(BEDROCK_ANSWER_MS);
   return { sent: hasReached, newestConsoleLines: getConsoleBuf(id).slice(-LINES_AFTER_COMMAND) };
 }
 

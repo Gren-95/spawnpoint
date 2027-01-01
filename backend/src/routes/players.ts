@@ -4,6 +4,7 @@ import type { Request } from '../types/Request';
 import { getServer } from '../models/Server';
 import { getServerRuntime, sendCommand } from '../services/DockerManager';
 import { readPlayerFiles } from '../services/playerFiles';
+import { buildPlayerCommand, PLAYER_ACTIONS, type PlayerAction } from '../utils/playerCommands';
 
 const router = Router({ mergeParams: true });
 
@@ -12,52 +13,21 @@ router.get('/', (req: Request, res: Response, next: NextFunction) => {
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
 
-    res.json({ success: true, data: { online: getServerRuntime(server.id).playersOnline, ...readPlayerFiles(server.id) } });
+    res.json({ success: true, data: { online: getServerRuntime(server.id).playersOnline, ...readPlayerFiles(server) } });
   } catch (err) { next(err); }
 });
 
-// Generic RCON action, requires server to be running
-async function rconAction(
-  req: Request, res: Response, next: NextFunction,
-  buildCommand: (body: Record<string, string>) => string
-) {
+// The server has to be running
+const runAction = (action: PlayerAction) => async (req: Request, res: Response, next: NextFunction) => {
   try {
     const server = getServer(req.params.id);
     if (!server) return next(new ApiError('Server not found', 404));
-    const rt = getServerRuntime(server.id);
-    if (rt.status !== 'running') {
-      return next(new ApiError("Server isn't running", 409));
-    }
-    const cmd = buildCommand(req.body as Record<string, string>);
-    await sendCommand(server, cmd);
+    if (getServerRuntime(server.id).status !== 'running') return next(new ApiError("Server isn't running", 409));
+    await sendCommand(server, buildPlayerCommand(server.type, action, req.body));
     res.json({ success: true });
   } catch (err) { next(err); }
-}
+};
 
-router.post('/op', (req, res, next) =>
-  rconAction(req, res, next, ({ username }) => `op ${username}`)
-);
-
-router.post('/deop', (req, res, next) =>
-  rconAction(req, res, next, ({ username }) => `deop ${username}`)
-);
-
-router.post('/kick', (req, res, next) =>
-  rconAction(req, res, next, ({ username, reason }) =>
-    reason ? `kick ${username} ${reason}` : `kick ${username}`)
-);
-
-router.post('/ban', (req, res, next) =>
-  rconAction(req, res, next, ({ username, reason }) =>
-    reason ? `ban ${username} ${reason}` : `ban ${username}`)
-);
-
-router.post('/pardon', (req, res, next) =>
-  rconAction(req, res, next, ({ username }) => `pardon ${username}`)
-);
-
-router.post('/whitelist', (req, res, next) =>
-  rconAction(req, res, next, ({ username, action }) => `whitelist ${action} ${username}`)
-);
+for (const action of PLAYER_ACTIONS) router.post(`/${action}`, runAction(action));
 
 export default router;

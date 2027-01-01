@@ -14,11 +14,12 @@ import { getDefaultFlags, getDefaultOptions, getNextFreePort, getServerDefaults 
 import { getHostDataDir } from '../services/hostDataDir';
 import { safePath, readFile, writeFile, parseProperties, stringifyProperties } from '../services/FileService';
 import { HORIZON_MC_VERSION } from '../services/horizon';
+import { isBedrockVersion } from '../services/bedrock';
 import { getStatsHistory } from '../services/statsHistory';
 import { listBackups } from '../models/Backup';
 import { removeBackup } from '../services/removeBackup';
 import { assertNoRunningConflict, assertPortsFree } from '../services/portUse';
-import { isSamePort, parseExtraPorts } from '../utils/serverPorts';
+import { getGamePorts, isSamePort, parseExtraPorts } from '../utils/serverPorts';
 import { checkServerInput } from '../utils/checkServerInput';
 import { hideSecrets } from '../utils/hideSecrets';
 import { withSavedWorld } from '../services/worldSaving';
@@ -57,6 +58,9 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
     if (type === 'horizon' && mcVersion !== HORIZON_MC_VERSION) {
       return next(new ApiError(`Horizon only runs Minecraft ${HORIZON_MC_VERSION}`, 400));
     }
+    if (type === 'bedrock' && !isBedrockVersion(mcVersion)) {
+      return next(new ApiError('Use "latest" or a full Bedrock version, such as 1.26.71.1', 400));
+    }
 
     const id = nanoid(10);
     const hostDirectory = path.join(await getHostDataDir(), 'servers', id);
@@ -71,7 +75,7 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
       mcVersion,
       loaderVersion: null,
       ...getDefaultOptions(),
-      port: port ?? getNextFreePort(),
+      port: port ?? getNextFreePort(type as typeof SERVER_TYPES[number]),
       memoryMb: memoryMb ?? defaults.memoryMb,
       jvmFlags: jvmFlags ?? getDefaultFlags(chosenJava),
       javaVersion: chosenJava,
@@ -94,9 +98,9 @@ router.patch('/:id', async (req: Request, res: Response, next: NextFunction) => 
 
     checkServerInput(req.body);
 
-    const extraPorts = req.body.extraPorts === undefined ? server.extraPorts : parseExtraPorts(req.body.extraPorts);
+    const extraPorts = req.body.extraPorts === undefined ? server.extraPorts : parseExtraPorts(req.body.extraPorts, server.type);
     const gamePort = req.body.port ?? server.port;
-    if (extraPorts.some(({ port, protocol }) => port === gamePort && protocol === 'tcp')) {
+    if (getGamePorts({ type: server.type, port: gamePort }).some((game) => extraPorts.some((extra) => isSamePort(extra, game)))) {
       return next(new ApiError(`Port ${gamePort} is already the port players join on`, 400));
     }
     await assertPortsFree(extraPorts.filter((port) => !server.extraPorts.some((open) => isSamePort(open, port))), server.id);
@@ -158,13 +162,12 @@ router.post('/:id/duplicate', async (req: Request, res: Response, next: NextFunc
 
     const { nanoid } = await import('nanoid');
     const newId = nanoid(10);
-    const srcDir = path.join(SERVERS_DIR, server.id);
     const destDir = path.join(SERVERS_DIR, newId);
     const hostDirectory = path.join(await getHostDataDir(), 'servers', newId);
 
     await withServerLock(server.id, 'copy', async () => {
       try {
-        await withSavedWorld(server, () => fs.promises.cp(srcDir, destDir, { recursive: true }));
+        await withSavedWorld(server, (srcDir) => fs.promises.cp(srcDir, destDir, { recursive: true }));
       } catch (err) {
         fs.rmSync(destDir, { recursive: true, force: true });
         throw err;

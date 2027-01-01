@@ -39,11 +39,11 @@ function describeBackups(id: string) {
   };
 }
 
-function describePlayers(id: string) {
-  const { ops, whitelist, banned } = readPlayerFiles(id);
+function describePlayers({ id, type }: ServerConfig) {
+  const { ops, whitelist, banned } = readPlayerFiles({ id, type });
   return {
     online: getServerRuntime(id).playersOnline,
-    operators: ops.map(({ name }) => name),
+    operators: type === 'bedrock' ? 'Unknown, Bedrock only saves their IDs' : ops.map(({ name }) => name),
     whitelist: whitelist.map(({ name }) => name),
     banned: banned.map(({ name, reason }) => ({ name, reason })),
   };
@@ -72,7 +72,7 @@ export function addReadTools(mcp: McpServer): void {
     title: 'List players', annotations: READ_ONLY,
     description: 'Who is online, and the operators, whitelist and bans.',
     inputSchema: z.object({ serverId }),
-  }, (input) => answer('list_players', () => describePlayers(findServer(input.serverId).id)));
+  }, (input) => answer('list_players', () => describePlayers(findServer(input.serverId))));
 
   mcp.registerTool('list_backups', {
     title: 'List backups', annotations: READ_ONLY,

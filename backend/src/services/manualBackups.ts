@@ -28,7 +28,7 @@ export function makeBackup(server: ServerConfig, { label, type, announceMessage 
     const safeName = server.name.replace(/[^a-zA-Z0-9_-]/g, '_');
     const filePath = path.join(BACKUPS_DIR, `${safeName}_${type}_${timestamp}_${id}.tar.gz`);
     const archive = type === 'world' ? createWorldBackupArchive : createBackupArchive;
-    const sizeBytes = await withSavedWorld(server, () => archive(path.join(SERVERS_DIR, server.id), filePath, (percent) => progress(percent, 'Packing files…')));
+    const sizeBytes = await withSavedWorld(server, (dir) => archive(dir, filePath, (percent) => progress(percent, 'Packing files…')));
     return createBackup({ id, serverId: server.id, label, filePath, sizeBytes, type });
   });
 }

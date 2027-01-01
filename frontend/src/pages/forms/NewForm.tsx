@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { NewServerDefaults } from '../../api/settings';
 import { api } from '../../api/client';
 import type { Server as ServerType } from '../../stores/serversStore';
-import { JAVA_VERSIONS, SERVER_TYPES, TYPE_LABELS, TYPE_DESCRIPTIONS, POPULAR_VERSIONS, HORIZON_MC_VERSION, BackButton } from './shared';
+import { JAVA_VERSIONS, SERVER_TYPES, TYPE_LABELS, TYPE_DESCRIPTIONS, POPULAR_VERSIONS, HORIZON_MC_VERSION, BEDROCK_LATEST, usesJava, BackButton } from './shared';
 import { JvmFlagGuide } from './JvmFlagGuide';
 import { NumberInput } from '../../components/ui/NumberInput';
 import { Select } from '../../components/ui/Select';
@@ -10,10 +10,12 @@ import type { SelectOption } from '../../components/ui/filterOptions';
 
 const TYPE_OPTIONS = SERVER_TYPES.map((type): SelectOption<string> => ({ value: type, label: TYPE_LABELS[type], hint: TYPE_DESCRIPTIONS[type] }));
 const VERSION_OPTIONS = POPULAR_VERSIONS.map((version) => ({ value: version, label: version }));
+const BEDROCK_VERSION_OPTIONS = [{ value: BEDROCK_LATEST, label: 'Latest', hint: 'Updates when the server starts, like the game does.' }];
+const FIRST_JAVA_VERSION = '1.21.4';
 
 export function NewForm({ defaults, onBack, onDone }: { defaults: NewServerDefaults; onBack: () => void; onDone: (id: string) => void }) {
   const [form, setForm] = useState({
-    name: '', type: 'paper', mcVersion: '1.21.4',
+    name: '', type: 'paper', mcVersion: FIRST_JAVA_VERSION,
     port: defaults.port, memoryMb: defaults.memoryMb,
     jvmFlags: defaults.jvmFlags,
     javaVersion: defaults.javaVersion,
@@ -23,9 +25,13 @@ export function NewForm({ defaults, onBack, onDone }: { defaults: NewServerDefau
   const set = (k: string, v: unknown) => setForm(f => ({ ...f, [k]: v }));
 
   const isHorizon = form.type === 'horizon';
+  const isBedrock = form.type === 'bedrock';
+  const isJava = usesJava(form.type);
 
   function changeType(type: string) {
-    if (type === 'horizon') setForm(f => ({ ...f, type, mcVersion: HORIZON_MC_VERSION }));
+    if (type === 'horizon') setForm(f => ({ ...f, type, port: defaults.port, mcVersion: HORIZON_MC_VERSION }));
+    else if (type === 'bedrock') setForm(f => ({ ...f, type, port: defaults.bedrockPort, mcVersion: BEDROCK_LATEST }));
+    else if (isBedrock) setForm(f => ({ ...f, type, port: defaults.port, mcVersion: FIRST_JAVA_VERSION }));
     else set('type', type);
   }
 
@@ -61,7 +67,7 @@ export function NewForm({ defaults, onBack, onDone }: { defaults: NewServerDefau
           <div>
             <span className="label">Minecraft Version</span>
             <Select
-              label="Minecraft version" value={form.mcVersion} options={VERSION_OPTIONS} disabled={isHorizon}
+              label="Minecraft version" value={form.mcVersion} options={isBedrock ? BEDROCK_VERSION_OPTIONS : VERSION_OPTIONS} disabled={isHorizon}
               onChange={version => set('mcVersion', version)} toCustomValue={version => version}
             />
           </div>
@@ -84,13 +90,13 @@ export function NewForm({ defaults, onBack, onDone }: { defaults: NewServerDefau
             <span className="label">Memory (MB)</span>
             <NumberInput label="memory" min={512} step={512} value={form.memoryMb} onChange={memory => set('memoryMb', memory)} />
           </div>
-          {!isHorizon && <div>
+          {isJava && <div>
             <span className="label">Java Version</span>
             <Select label="Java version" value={form.javaVersion} options={JAVA_VERSIONS} onChange={version => set('javaVersion', version)} />
           </div>}
         </div>
 
-        {!isHorizon && <div>
+        {isJava && <div>
           <label htmlFor="jvm-flags" className="label">JVM Flags</label>
           <input id="jvm-flags" className="input" value={form.jvmFlags} onChange={e => set('jvmFlags', e.target.value)} />
           <JvmFlagGuide flags={form.jvmFlags} javaVersion={form.javaVersion} onChange={flags => set('jvmFlags', flags)} />
