@@ -24,6 +24,10 @@ Spawnpoint is a web dashboard for running Minecraft servers at home. Each server
 
 **Upkeep.** Spawnpoint can make backups at night, start and stop servers on a schedule, and restart a server that crashed. Empty servers are paused after 5 minutes to save CPU. Connect a Discord channel to hear about crashes and failed backups.
 
+Each server has a Status tab with its CPU, memory and players over the last hour.
+
+![The status tab](https://raw.githubusercontent.com/Gren-95/spawnpoint/main/screenshots/status.png)
+
 ## Install
 
 Use the Docker image. You need Docker with Compose. Create a `docker-compose.yml`:
