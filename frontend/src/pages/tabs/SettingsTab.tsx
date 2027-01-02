@@ -9,6 +9,7 @@ import { suggestJava } from '../../utils/suggestJava';
 import { parseDbTime } from '../../utils/parseDbTime';
 import { ModpackChangelog } from './ModpackChangelog';
 import { DeleteServer } from './DeleteServer';
+import { CrossplaySwitch } from './CrossplaySwitch';
 import { ExtraPorts } from './ExtraPorts';
 import { JvmFlagGuide } from '../forms/JvmFlagGuide';
 import { NumberInput } from '../../components/ui/NumberInput';
@@ -317,6 +318,12 @@ export default function SettingsTab({ server }: { server: Server }) {
           <SettingRow label="Extra ports" hint="For web maps, voice chat and similar mods. Open to your whole network. Requires restart.">
             <ExtraPorts ports={form.extraPorts} onChange={ports => set('extraPorts', ports)} />
           </SettingRow>
+
+          {server.type !== 'bedrock' && (
+            <SettingRow label="Bedrock players" hint="Lets phones, consoles and Minecraft for Windows join. They don't need Java Edition.">
+              <CrossplaySwitch server={server} onPortsChange={ports => set('extraPorts', ports)} />
+            </SettingRow>
+          )}
 
           <SettingRow label="Tags" hint="For filtering on the dashboard.">
             <div className="space-y-2">

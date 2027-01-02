@@ -30,6 +30,7 @@ import playersRouter from './routes/players';
 import importBackupRouter from './routes/importBackup';
 import messagesRouter from './routes/messages';
 import schedulesRouter from './routes/schedules';
+import crossplayRouter from './routes/crossplay';
 import modrinthRouter from './routes/modrinth';
 import curseforgeServerRouter, { globalRouter as curseforgeGlobalRouter } from './routes/curseforge';
 import imageProxyRouter from './routes/imageProxy';
@@ -91,7 +92,8 @@ async function main(): Promise<void> {
   app.use('/api/backups', importBackupRouter);
   app.use('/api/servers/:id/messages', messagesRouter);
   app.use('/api/servers/:id/schedules', schedulesRouter);
-  app.use('/api/servers/:id/modrinth', modrinthRouter);
+  app.use('/api/servers/:id/crossplay', crossplayRouter);
+app.use('/api/servers/:id/modrinth', modrinthRouter);
   app.use('/api/servers/:id/curseforge', curseforgeServerRouter);
   app.use('/api/curseforge', curseforgeGlobalRouter);
   app.use('/api/servers/:id/modpack', modpackUpdateRouter);

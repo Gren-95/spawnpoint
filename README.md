@@ -115,7 +115,15 @@ On Docker Desktop, fill in your computer's own IP address, because Spawnpoint ca
 
 If players at home get the error Terracotta (InitialConnection-149) and the computer running Spawnpoint uses Tailscale, turn Tailscale off and try again. If that helps, another device is probably sharing your home network over Tailscale, which sends the server's replies the wrong way. Turn Tailscale back on and run `sudo tailscale set --accept-routes=false` on the Spawnpoint computer. It then can't use any networks shared over Tailscale, but devices running Tailscale themselves still work.
 
-Java and Bedrock players can't join each other's servers. Add-ons go in through the Files tab.
+Java players can't join a Bedrock server. Add-ons go in through the Files tab.
+
+### Bedrock players on a Java server
+
+Turn on Bedrock players in the server's Settings tab, and restart it if it is running. The Status tab then shows the address and port to enter. Your friends don't need Java Edition, and their names start with a dot.
+
+This works on Paper, Purpur and Spigot from 1.20.5, and on Fabric and NeoForge when they run the newest Minecraft version [Geyser](https://geysermc.org) supports. It installs Geyser and Floodgate, keeps them up to date at each start, and turns off signed chat. The notes above about the internet, Docker Desktop and Tailscale count here too.
+
+Keep `key.pem` in the Floodgate folder secret. With it, someone could join as another player.
 
 ## Development
 

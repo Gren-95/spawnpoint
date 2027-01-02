@@ -1,12 +1,13 @@
 import { ApiError } from '../errors';
 
-type Work = 'backup' | 'restore' | 'update' | 'copy';
+type Work = 'backup' | 'restore' | 'update' | 'copy' | 'crossplay';
 
 const DESCRIPTIONS: Record<Work, string> = {
   backup: 'A backup of this server is being made',
   restore: 'A backup of this server is being restored',
   update: 'The modpack of this server is being updated',
   copy: 'This server is being copied',
+  crossplay: 'Joining from Bedrock is being turned on or off',
 };
 const working = new Map<string, Work>();
 
