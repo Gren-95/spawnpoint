@@ -111,3 +111,13 @@ test('should not stop the server for a damaged backup', async () => {
   await expect(restore).rejects.toThrow('damaged');
   expect(hasStopped).toBe(false);
 });
+
+test('should leave the setup cache out of a full backup', async () => {
+  write('.setup-cache-java21.jsa', 'cache');
+  const archive = path.join(root, 'cache.tar.gz');
+  await createBackupArchive(serverDir, archive);
+
+  await restoreBackupArchive(archive, serverDir, 'full');
+  expect(fs.existsSync(path.join(serverDir, '.setup-cache-java21.jsa'))).toBe(false);
+  expect(fs.existsSync(path.join(serverDir, 'world/level.dat'))).toBe(true);
+});

@@ -36,6 +36,15 @@ test('should start with the standard defaults and the container time zone', asyn
   });
 });
 
+test('should start servers faster until that is turned off', async () => {
+  expect((await call('GET', '/settings')).data.faster_start).toBe(true);
+  expect((await call('PUT', '/settings/faster_start', { value: 'no' })).status).toBe(400);
+  expect((await call('PUT', '/settings/faster_start', { value: false })).status).toBe(200);
+  expect((await call('GET', '/settings')).data.faster_start).toBe(false);
+  await call('PUT', '/settings/faster_start', { value: true });
+  expect((await call('GET', '/settings')).data.faster_start).toBe(true);
+});
+
 test('should save a time zone and refuse a made-up one', async () => {
   expect((await call('PUT', '/settings/time_zone', { value: 'Europe/Tallinn' })).status).toBe(200);
   expect((await call('PUT', '/settings/time_zone', { value: 'Mars/Base' })).status).toBe(400);

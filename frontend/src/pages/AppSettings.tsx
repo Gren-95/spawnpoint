@@ -5,6 +5,7 @@ import { fetchSettings, type DashboardSettings } from '../api/settings';
 import { BackupRulesSection } from './settings/BackupRulesSection';
 import { BedrockSection } from './settings/BedrockSection';
 import { DiscordSection } from './settings/DiscordSection';
+import { FasterStartSection } from './settings/FasterStartSection';
 import { McpSection } from './settings/McpSection';
 import { ServerDefaultsSection } from './settings/ServerDefaultsSection';
 import { TimeZoneSection } from './settings/TimeZoneSection';
@@ -62,6 +63,7 @@ export default function AppSettings() {
 
         {hasFailed && <p role="alert" className="text-sm text-red-400">Couldn't load the settings. Reload the page.</p>}
         {data && <ServerDefaultsSection initialDefaults={data.server_defaults} />}
+        {data && <FasterStartSection isInitiallyOn={data.faster_start} />}
         {data && <TimeZoneSection initialTimeZone={data.time_zone} />}
         {data && <BedrockSection initialAddress={data.bedrock_address} />}
 

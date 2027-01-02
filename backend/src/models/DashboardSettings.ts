@@ -18,6 +18,7 @@ export interface ServerDefaults {
 const TIME_ZONE_KEY = 'time_zone';
 const SERVER_DEFAULTS_KEY = 'server_defaults';
 const BEDROCK_ADDRESS_KEY = 'bedrock_address';
+const FASTER_START_KEY = 'faster_start';
 
 const INITIAL_DEFAULTS: ServerDefaults = {
   memoryMb: 2048, javaVersion: '21', jvmFlags: DEFAULT_JVM_FLAGS, pauseWhenEmpty: true, restartOnCrash: true,
@@ -46,6 +47,11 @@ export function setBedrockAddress(address: string): void {
   if (address) setSetting(BEDROCK_ADDRESS_KEY, address);
   else deleteSetting(BEDROCK_ADDRESS_KEY);
 }
+
+/** On until someone turns it off. */
+export const isFasterStart = () => getSetting(FASTER_START_KEY) !== 'false';
+
+export const setFasterStart = (isOn: boolean) => setSetting(FASTER_START_KEY, String(isOn));
 
 export function getServerDefaults(): ServerDefaults {
   const saved = getSetting(SERVER_DEFAULTS_KEY);

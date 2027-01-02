@@ -23,7 +23,7 @@ CPU is the share of one processor core. Panel memory and CPU leave out Minecraft
 
 - **Memory:** Spawnpoint and Crafty are close. MCSManager uses about twice as much as Spawnpoint, and Pterodactyl about four times as much.
 - **CPU:** Spawnpoint and Crafty are too close to call. Every panel uses very little.
-- **Starting a server:** Spawnpoint is 2 to 3 seconds slower. Before Minecraft launches, it checks for a newer server image (about 0.7 s), and the setup script in that image runs (about 2.6 s).
+- **Starting a server:** Spawnpoint is 2 to 3 seconds slower. Before Minecraft launches, it checks for a newer server image (about 0.7 s), and the setup script in that image runs (about 2.6 s). A later version has faster starts on by default, which took about 2 seconds off in a separate test (9.8 s to 7.7 s). The table shows the time before that change.
 - **Lag:** the panel makes no difference here. An empty server needed 0.1 to 0.2 ms per tick under all four, out of the 50 ms it has.
 - **Downloads:** Spawnpoint and Pterodactyl also download an image with Java when you create a server. Crafty and MCSManager already include Java.
 

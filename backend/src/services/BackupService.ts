@@ -8,6 +8,7 @@ import { ApiError } from '../errors';
 import { getFolderBytes } from '../utils/getFolderBytes';
 import { PARTIAL_SUFFIX } from '../utils/removePartialFiles';
 import { runTar } from '../utils/runTar';
+import { isSetupCacheFile } from '../utils/setupCache';
 
 export interface ModpackInfo {
   name?: string;
@@ -219,7 +220,7 @@ async function writeArchive(outputPath: string, sources: { from: string; to: str
       // A running server can grow while it is packed.
       if (totalBytes) archive.on('progress', ({ fs: { processedBytes } }) => onPercent?.(Math.min((processedBytes / totalBytes) * 100, 100)));
       archive.pipe(output);
-      for (const { from, to } of sources) archive.directory(from, to);
+      for (const { from, to } of sources) archive.directory(from, to, (entry) => (isSetupCacheFile(entry.name) ? false : entry));
       archive.finalize();
     });
     fs.renameSync(partialPath, outputPath);
