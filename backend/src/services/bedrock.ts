@@ -35,9 +35,9 @@ export function parseLocalAddress(udpTable: string): string | undefined {
 }
 
 /** This computer's address on the network. Only a container on the host's own network can see it. */
-async function findLanAddress(docker: Dockerode): Promise<string> {
+async function findLanAddress(docker: Dockerode, image: string): Promise<string> {
   const probe = await docker.createContainer({
-    Image: BEDROCK_IMAGE, Entrypoint: ['bash', '-c', PROBE_COMMAND], Tty: true, HostConfig: { NetworkMode: 'host' },
+    Image: image, Entrypoint: ['bash', '-c', PROBE_COMMAND], Tty: true, HostConfig: { NetworkMode: 'host' },
   });
   try {
     await probe.start();
@@ -50,4 +50,5 @@ async function findLanAddress(docker: Dockerode): Promise<string> {
   }
 }
 
-export const getPlayerAddress = async (docker: Dockerode) => getBedrockAddress() ?? findLanAddress(docker);
+/** The image only has to be there already and have bash. */
+export const getPlayerAddress = async (docker: Dockerode, image: string) => getBedrockAddress() ?? findLanAddress(docker, image);

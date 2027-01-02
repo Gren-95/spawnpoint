@@ -10,6 +10,7 @@ import { getHostDataDir } from './hostDataDir';
 import { analyzeCrash } from './CrashAnalyzer';
 import { assertGameFiles, buildHorizonEnv, ensureHorizonImage, gameFilesBind, HORIZON_IMAGE } from './horizon';
 import { BEDROCK_IMAGE, BEDROCK_USER, buildBedrockEnv, getPlayerAddress } from './bedrock';
+import { prepareCrossplay } from './crossplay';
 import { buildServerEnv, containerMemoryBytes } from './launchOptions';
 import { prepareImage } from './serverImage';
 import { getServer } from '../models/Server';
@@ -126,6 +127,7 @@ function handleConsoleEvent(serverId: string, event: ConsoleEvent, isHistory: bo
     if (event.type === 'joined') rt.playersOnline.push(event.player);
     rt.metrics.playersOnline = rt.playersOnline.length;
   }
+  if (event.type === 'crossplayFailed') rt.crossplayProblem = event.reason;
   if (isHistory) return;
 
   if (event.type === 'stopping') setStatus(serverId, 'stopping');
@@ -299,6 +301,7 @@ async function prepareMinecraft(config: ServerConfig): Promise<Launch> {
   const canStartFaster = isFasterStart();
   if (!canStartFaster) removeSetupCache(path.join(SERVERS_DIR, config.id));
   await prepareImage(docker, image, { shouldWait: !canStartFaster });
+  getRuntime(config.id).crossplayProblem = await prepareCrossplay(config, () => getPlayerAddress(docker, image));
 
   return { image, env: buildServerEnv(config, canStartFaster), binds: [], memoryBytes: containerMemoryBytes(config.memoryMb) };
 }
@@ -316,7 +319,7 @@ async function prepareHorizon(config: ServerConfig, hostDataDir: string): Promis
 async function prepareBedrock(config: ServerConfig): Promise<Launch> {
   await prepareImage(docker, BEDROCK_IMAGE, { shouldWait: !isFasterStart() });
   const isFirstStart = !fs.existsSync(path.join(SERVERS_DIR, config.id, 'server.properties'));
-  const env = buildBedrockEnv(config, await getPlayerAddress(docker), isFirstStart);
+  const env = buildBedrockEnv(config, await getPlayerAddress(docker, BEDROCK_IMAGE), isFirstStart);
   return { image: BEDROCK_IMAGE, env, binds: [], memoryBytes: config.memoryMb * 1024 * 1024 };
 }
 
@@ -401,6 +404,8 @@ async function createContainer(config: ServerConfig): Promise<Dockerode.Containe
 
   fs.rmSync(pausedMarker(config.id), { force: true }); // Left behind when a paused server is killed.
 
+  const launch = await prepareLaunch(config, hostDataDir); // Can write files, so it goes before the next step.
+
   // Fix ownership so the minecraft user (UID 1000) inside the container can write to the
   // server directory. Files created by older containers or by root have root ownership,
   // which causes java.nio.file.AccessDeniedException on session.lock.
@@ -414,7 +419,6 @@ async function createContainer(config: ServerConfig): Promise<Dockerode.Containe
     console.warn(`[startServer] chown failed: ${e}`);
   }
 
-  const launch = await prepareLaunch(config, hostDataDir);
   const portBindings = buildPortBindings(config);
   return docker.createContainer({
     name,

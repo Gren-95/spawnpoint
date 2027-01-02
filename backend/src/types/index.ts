@@ -71,6 +71,7 @@ export interface ServerRuntime {
   startedAt?: number;
   stoppedAt?: number;
   backingUp?: boolean;
+  crossplayProblem?: string; // Why Bedrock players can't join this Java server.
 }
 
 export type BackupType = 'full' | 'world';
