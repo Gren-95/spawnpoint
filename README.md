@@ -28,7 +28,7 @@ Each server has a Status tab with its CPU, memory and players over the last hour
 
 ![The status tab](https://raw.githubusercontent.com/Gren-95/spawnpoint/main/screenshots/status.png)
 
-**Light.** Spawnpoint itself uses about 50 MB of memory. The [benchmark](https://github.com/Gren-95/spawnpoint/blob/main/BENCHMARK.md) compares it with Crafty, MCSManager and Pterodactyl.
+**Light.** Spawnpoint itself uses about 50 MB of memory. The [benchmark](https://github.com/Gren-95/spawnpoint/blob/main/benchmark/BENCHMARK.md) compares it with Crafty, MCSManager and Pterodactyl.
 
 ## Install
 
