@@ -1,7 +1,7 @@
 export const SERVER_TYPES = [
   'vanilla', 'paper', 'spigot', 'purpur',
   'forge', 'fabric', 'quilt', 'neoforge',
-  'bungeecord', 'velocity', 'horizon',
+  'bungeecord', 'velocity', 'horizon', 'bedrock',
 ] as const;
 
 export type ServerType = typeof SERVER_TYPES[number];

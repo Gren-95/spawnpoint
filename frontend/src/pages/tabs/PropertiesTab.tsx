@@ -34,6 +34,12 @@ const KNOWN: Record<string, PropMeta> = {
   'hardcore':              { description: 'Players are banned when they die.', type: 'boolean' },
   'white-list':            { description: 'Only listed players can join.', type: 'boolean' },
   'enforce-whitelist':     { description: 'Kick unlisted players when the whitelist is on.', type: 'boolean' },
+  'server-name':           { description: 'Shown in the server list. No semicolons.', type: 'text' },
+  'allow-list':            { description: 'Only players on the allowlist can join.', type: 'boolean' },
+  'allow-cheats':          { description: 'Allow operators to use cheat commands.', type: 'boolean' },
+  'default-player-permission-level': { description: 'What new players may do.', type: 'select', options: ['visitor', 'member', 'operator'] },
+  'texturepack-required':  { description: 'Players must use the texture pack of the world.', type: 'boolean' },
+  'tick-distance':         { description: 'Chunks around players where things move. Lower is faster.', type: 'number', min: 4, max: 12 },
   'motd':                  { description: 'Shown in the server list.', type: 'text' },
   'level-name':            { description: 'Name of the world folder.', type: 'text' },
   'level-seed':            { description: 'Empty = random.', type: 'text' },
@@ -64,7 +70,7 @@ const GROUPS: { label: string; icon: React.ElementType; keys: string[] }[] = [
   {
     label: 'Players',
     icon: Users,
-    keys: ['motd', 'max-players', 'online-mode', 'white-list', 'enforce-whitelist', 'player-idle-timeout', 'op-permission-level', 'function-permission-level'],
+    keys: ['motd', 'server-name', 'max-players', 'online-mode', 'white-list', 'allow-list', 'default-player-permission-level', 'enforce-whitelist', 'player-idle-timeout', 'op-permission-level', 'function-permission-level'],
   },
   {
     label: 'World',
@@ -74,12 +80,12 @@ const GROUPS: { label: string; icon: React.ElementType; keys: string[] }[] = [
   {
     label: 'Gameplay',
     icon: Swords,
-    keys: ['difficulty', 'gamemode', 'force-gamemode', 'pvp', 'hardcore', 'allow-flight', 'spawn-monsters', 'spawn-animals', 'spawn-npcs', 'spawn-protection', 'enable-command-block'],
+    keys: ['difficulty', 'allow-cheats', 'gamemode', 'force-gamemode', 'pvp', 'hardcore', 'allow-flight', 'spawn-monsters', 'spawn-animals', 'spawn-npcs', 'spawn-protection', 'enable-command-block'],
   },
   {
     label: 'Performance',
     icon: Cpu,
-    keys: ['view-distance', 'simulation-distance', 'max-tick-time', 'sync-chunk-writes', 'use-native-transport'],
+    keys: ['view-distance', 'simulation-distance', 'tick-distance', 'max-tick-time', 'sync-chunk-writes', 'use-native-transport'],
   },
   {
     label: 'Network',
@@ -94,7 +100,7 @@ const GROUPS: { label: string; icon: React.ElementType; keys: string[] }[] = [
   {
     label: 'Resource Pack',
     icon: Image,
-    keys: ['resource-pack', 'resource-pack-prompt', 'require-resource-pack'],
+    keys: ['texturepack-required', 'resource-pack', 'resource-pack-prompt', 'require-resource-pack'],
   },
 ];
 

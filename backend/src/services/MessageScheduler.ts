@@ -1,5 +1,6 @@
 import { listMessages } from '../models/Message';
 import { ServerConfig } from '../types';
+import { formatPlayerName } from '../utils/playerCommands';
 
 type SendFn = (config: ServerConfig, command: string) => Promise<unknown>;
 type IsPausedFn = (serverId: string) => boolean;
@@ -48,7 +49,7 @@ export async function onPlayerJoin(config: ServerConfig, playerName: string): Pr
   for (const msg of msgs) {
     for (const line of msg.content.split('\n')) {
       if (line.trim()) {
-        try { await _send(config, `tell ${playerName} ${line.trim()}`); } catch { /* ignore */ }
+        try { await _send(config, `tell ${formatPlayerName(config.type, playerName)} ${line.trim()}`); } catch { /* ignore */ }
       }
     }
   }

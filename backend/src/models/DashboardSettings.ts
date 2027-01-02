@@ -1,8 +1,8 @@
 import { DEFAULT_JVM_FLAGS } from '../config';
-import { JAVA_VERSIONS, type JavaVersion } from '../types';
-import { getSetting, setSetting } from './Setting';
+import { JAVA_VERSIONS, type JavaVersion, type ServerType } from '../types';
+import { deleteSetting, getSetting, setSetting } from './Setting';
 import { listServers } from './Server';
-import { getOpenPorts } from '../utils/serverPorts';
+import { getGamePorts, getOpenPorts, isSamePort } from '../utils/serverPorts';
 
 export interface ServerDefaults {
   memoryMb: number;
@@ -17,6 +17,7 @@ export interface ServerDefaults {
 
 const TIME_ZONE_KEY = 'time_zone';
 const SERVER_DEFAULTS_KEY = 'server_defaults';
+const BEDROCK_ADDRESS_KEY = 'bedrock_address';
 
 const INITIAL_DEFAULTS: ServerDefaults = {
   memoryMb: 2048, javaVersion: '21', jvmFlags: DEFAULT_JVM_FLAGS, pauseWhenEmpty: true, restartOnCrash: true,
@@ -26,7 +27,8 @@ const MAX_INTERVAL_HOURS = 30 * 24;
 const MAX_RETAIN_COUNT = 100;
 const MIN_MEMORY_MB = 512;
 const MAX_FLAGS_LENGTH = 2000;
-const FIRST_PORT = 25565;
+const FIRST_JAVA_PORT = 25565;
+const FIRST_BEDROCK_PORT = 19132;
 
 /** The container's own zone until someone picks one. */
 export function getTimeZone(): string {
@@ -35,6 +37,14 @@ export function getTimeZone(): string {
 
 export function setTimeZone(timeZone: string): void {
   setSetting(TIME_ZONE_KEY, timeZone);
+}
+
+/** Where Bedrock players connect to. Null means this computer's address on the network. */
+export const getBedrockAddress = () => getSetting(BEDROCK_ADDRESS_KEY);
+
+export function setBedrockAddress(address: string): void {
+  if (address) setSetting(BEDROCK_ADDRESS_KEY, address);
+  else deleteSetting(BEDROCK_ADDRESS_KEY);
 }
 
 export function getServerDefaults(): ServerDefaults {
@@ -73,9 +83,9 @@ export function getDefaultFlags(javaVersion: string): string {
   return javaVersion === defaults.javaVersion ? defaults.jvmFlags : DEFAULT_JVM_FLAGS;
 }
 
-export function getNextFreePort(): number {
-  const taken = new Set(listServers().flatMap(getOpenPorts).filter(({ protocol }) => protocol === 'tcp').map(({ port }) => port));
-  let port = FIRST_PORT;
-  while (taken.has(port)) port++;
+export function getNextFreePort(type: ServerType = 'vanilla'): number {
+  const taken = listServers().flatMap(getOpenPorts);
+  let port = type === 'bedrock' ? FIRST_BEDROCK_PORT : FIRST_JAVA_PORT;
+  while (getGamePorts({ type, port }).some((needed) => taken.some((open) => isSamePort(open, needed)))) port++;
   return port;
 }

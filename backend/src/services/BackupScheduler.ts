@@ -76,7 +76,7 @@ async function runAutoBackup(server: ServerConfig): Promise<void> {
   const safeName = server.name.replace(/[^a-zA-Z0-9_-]/g, '_');
   const filePath = path.join(BACKUPS_DIR, server.id, `${safeName}_auto_${stamp.replace(' ', '_').replace(':', '-')}_${id}.tar.gz`);
 
-  const sizeBytes = await withSavedWorld(server, () => createBackupArchive(path.join(SERVERS_DIR, server.id), filePath));
+  const sizeBytes = await withSavedWorld(server, (dir) => createBackupArchive(dir, filePath));
   createBackup({ id, serverId: server.id, label: `Auto ${stamp}`, filePath, sizeBytes, type: 'full' });
   updateServer(server.id, { backupLastAt: startedAt.toISOString() });
 

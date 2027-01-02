@@ -30,8 +30,8 @@ const TABS = [
   { path: 'settings', label: 'Settings', icon: Settings },
 ];
 
-// Horizon keeps its settings in server.toml and has its own mod format.
-const JAVA_ONLY_TABS = new Set(['properties', 'mods']);
+// Horizon keeps its settings in server.toml. Neither can use mods made for Java.
+const HIDDEN_TABS: Record<string, string[]> = { horizon: ['properties', 'mods'], bedrock: ['mods'] };
 
 export default function ServerDetail() {
   const { pathname } = useLocation();
@@ -53,7 +53,7 @@ export default function ServerDetail() {
   }
 
   const status = server.runtime.status;
-  const tabs = server.type === 'horizon' ? TABS.filter(({ path }) => !JAVA_ONLY_TABS.has(path)) : TABS;
+  const tabs = TABS.filter(({ path }) => !HIDDEN_TABS[server.type]?.includes(path));
 
   // Check if another server is already active on the same port
   const portConflict = servers.find(
@@ -187,7 +187,7 @@ export default function ServerDetail() {
           <Routes key={id}>
             <Route index element={<StatusTab server={server} />} />
             <Route path="console" element={<ConsoleTab serverId={id!} />} />
-            <Route path="players" element={<PlayersTab serverId={id!} serverStatus={status} />} />
+            <Route path="players" element={<PlayersTab serverId={id!} serverStatus={status} isBedrock={server.type === 'bedrock'} />} />
             <Route path="files" element={<FilesTab serverId={id!} />} />
             <Route path="properties" element={<PropertiesTab serverId={id!} />} />
             <Route path="mods" element={<ModsTab serverId={id!} />} />

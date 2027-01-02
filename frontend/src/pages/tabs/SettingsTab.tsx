@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../../api/client';
 import { useServersStore, type Server } from '../../stores/serversStore';
 import { useJobStore, type JobRecord } from '../../stores/jobStore';
-import { JAVA_VERSIONS, TYPE_LABELS } from '../forms/shared';
+import { JAVA_VERSIONS, TYPE_LABELS, usesJava } from '../forms/shared';
 import { suggestJava } from '../../utils/suggestJava';
 import { parseDbTime } from '../../utils/parseDbTime';
 import { ModpackChangelog } from './ModpackChangelog';
@@ -276,7 +276,7 @@ export default function SettingsTab({ server }: { server: Server }) {
     setTagInput('');
   }
 
-  const isHorizon = server.type === 'horizon';
+  const isJava = usesJava(server.type);
   const javaSuggested = suggestJava(server.mcVersion);
   const selectedBase = form.javaVersion.replace('-graal', '');
   const javaWarning = javaSuggested && selectedBase !== javaSuggested;
@@ -352,16 +352,16 @@ export default function SettingsTab({ server }: { server: Server }) {
           {/* ── Performance ──────────────────────────────────── */}
           <SectionHeader label="Performance" />
 
-          <SettingRow label="Memory" hint={isHorizon
-            ? 'The most it may use. Requires restart.'
-            : 'The most it may use. Modpacks need 4096 or more. Requires restart.'}>
+          <SettingRow label="Memory" hint={isJava
+            ? 'The most it may use. Modpacks need 4096 or more. Requires restart.'
+            : 'The most it may use. Requires restart.'}>
             <div className="flex items-center gap-2">
               <NumberInput label="memory" min={512} step={512} value={form.memoryMb} onChange={memory => set('memoryMb', memory)} />
               <span className="text-xs text-mc-muted shrink-0">MB</span>
             </div>
           </SettingRow>
 
-          {!isHorizon && <>
+          {isJava && <>
           <SettingRow label="Java Version" hint={javaWarning ? undefined : 'Requires restart.'}>
             <div className="space-y-1.5">
               <Select label="Java version" value={form.javaVersion} options={JAVA_VERSIONS} onChange={version => set('javaVersion', version)} />
@@ -380,12 +380,12 @@ export default function SettingsTab({ server }: { server: Server }) {
           <JvmFlagGuide flags={form.jvmFlags} javaVersion={form.javaVersion} onChange={flags => set('jvmFlags', flags)} />
           </>}
 
-          <SettingRow label="Pause when empty" hint="Saves CPU. Farms stop until someone joins. Requires restart.">
+          {server.type !== 'bedrock' && <SettingRow label="Pause when empty" hint="Saves CPU. Farms stop until someone joins. Requires restart.">
             <div className="flex items-center gap-3 text-sm text-gray-300">
               <Switch label="Pause when empty" checked={form.pauseWhenEmpty} onChange={checked => set('pauseWhenEmpty', checked)} />
               Pause after 5 minutes
             </div>
-          </SettingRow>
+          </SettingRow>}
 
           <SettingRow label="Restart after a crash" hint="Gives up after 3 crashes in a row.">
             <Switch label="Restart after a crash" checked={form.restartOnCrash} onChange={checked => set('restartOnCrash', checked)} />

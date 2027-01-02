@@ -3,6 +3,7 @@ import { Key, CheckCircle2, AlertCircle, Eye, EyeOff, ExternalLink, Trash2 } fro
 import { api } from '../api/client';
 import { fetchSettings, type DashboardSettings } from '../api/settings';
 import { BackupRulesSection } from './settings/BackupRulesSection';
+import { BedrockSection } from './settings/BedrockSection';
 import { DiscordSection } from './settings/DiscordSection';
 import { McpSection } from './settings/McpSection';
 import { ServerDefaultsSection } from './settings/ServerDefaultsSection';
@@ -62,6 +63,7 @@ export default function AppSettings() {
         {hasFailed && <p role="alert" className="text-sm text-red-400">Couldn't load the settings. Reload the page.</p>}
         {data && <ServerDefaultsSection initialDefaults={data.server_defaults} />}
         {data && <TimeZoneSection initialTimeZone={data.time_zone} />}
+        {data && <BedrockSection initialAddress={data.bedrock_address} />}
 
         {data && <BackupRulesSection initialRules={data.backup_rules} totalBytes={data.backup_total_bytes} />}
         {data && <DiscordSection isInitiallyConnected={data.discord_webhook_set} initialEvents={data.discord_events} />}

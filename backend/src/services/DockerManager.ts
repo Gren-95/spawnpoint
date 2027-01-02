@@ -9,6 +9,7 @@ import { MC_IMAGE, CONSOLE_BUFFER_SIZE, SERVERS_DIR } from '../config';
 import { getHostDataDir } from './hostDataDir';
 import { analyzeCrash } from './CrashAnalyzer';
 import { assertGameFiles, buildHorizonEnv, ensureHorizonImage, gameFilesBind, HORIZON_IMAGE } from './horizon';
+import { BEDROCK_IMAGE, BEDROCK_USER, buildBedrockEnv, getPlayerAddress } from './bedrock';
 import { buildServerEnv, containerMemoryBytes } from './launchOptions';
 import { getServer } from '../models/Server';
 import { startScheduler, stopScheduler, onPlayerJoin } from './MessageScheduler';
@@ -27,6 +28,7 @@ const runtimes = new Map<string, ServerRuntime>();
 const metricsIntervals = new Map<string, NodeJS.Timeout>();
 const logStreams = new Map<string, NodeJS.ReadableStream>();
 const lastLogTimes = new Map<string, string>();
+const lineListeners = new Map<string, Set<(line: string) => void>>();
 const inProgress = new Set<string>(); // servers with a lifecycle operation in flight
 
 type BroadcastFn = (serverId: string, msg: WsOutbound) => void;
@@ -88,8 +90,26 @@ function pushLine(serverId: string, line: string, isHistory = false): void {
   const tpsMatch = line.match(/TPS from last 1m, 5m, 15m: ([\d.]+)/);
   if (tpsMatch) rt.metrics.tps = parseFloat(tpsMatch[1]);
 
+  lineListeners.get(serverId)?.forEach((listener) => listener(line));
+
   const event = readConsoleLine(line);
   if (event) handleConsoleEvent(serverId, event, isHistory);
+}
+
+/** False when no such line shows up in time. */
+export function waitForConsoleLine(serverId: string, pattern: RegExp, timeoutMs: number): Promise<boolean> {
+  const listeners = lineListeners.get(serverId) ?? new Set();
+  lineListeners.set(serverId, listeners);
+  return new Promise((resolve) => {
+    const finish = (isFound: boolean) => {
+      clearTimeout(timer);
+      listeners.delete(check);
+      resolve(isFound);
+    };
+    const check = (line: string) => { if (pattern.test(line)) finish(true); };
+    const timer = setTimeout(() => finish(false), timeoutMs);
+    listeners.add(check);
+  });
 }
 
 /** Old lines tell who is online, but must not change the status or greet players again. */
@@ -302,6 +322,18 @@ async function prepareHorizon(config: ServerConfig, hostDataDir: string): Promis
   };
 }
 
+async function prepareBedrock(config: ServerConfig): Promise<Launch> {
+  await pullImage(BEDROCK_IMAGE);
+  const isFirstStart = !fs.existsSync(path.join(SERVERS_DIR, config.id, 'server.properties'));
+  const env = buildBedrockEnv(config, await getPlayerAddress(docker), isFirstStart);
+  return { image: BEDROCK_IMAGE, env, binds: [], memoryBytes: config.memoryMb * 1024 * 1024 };
+}
+
+function prepareLaunch(config: ServerConfig, hostDataDir: string): Promise<Launch> {
+  if (config.type === 'horizon') return prepareHorizon(config, hostDataDir);
+  return config.type === 'bedrock' ? prepareBedrock(config) : prepareMinecraft(config);
+}
+
 export async function startServer(config: ServerConfig): Promise<void> {
   assertCanStart(config.id);
   if (inProgress.has(config.id)) throw new ApiError('Operation already in progress for this server', 409);
@@ -391,9 +423,7 @@ async function createContainer(config: ServerConfig): Promise<Dockerode.Containe
     console.warn(`[startServer] chown failed: ${e}`);
   }
 
-  const launch = config.type === 'horizon'
-    ? await prepareHorizon(config, hostDataDir)
-    : await prepareMinecraft(config);
+  const launch = await prepareLaunch(config, hostDataDir);
   const portBindings = buildPortBindings(config);
   return docker.createContainer({
     name,
@@ -493,6 +523,12 @@ export async function removeContainer(serverId: string): Promise<void> {
   lastLogTimes.delete(serverId);
 }
 
+function buildCommandExec({ type, rconPassword }: ServerConfig, command: string): Dockerode.ExecCreateOptions {
+  if (type === 'horizon') return { Cmd: ['horizon-server', 'cmd', command] };
+  if (type === 'bedrock') return { Cmd: ['send-command', command], User: BEDROCK_USER };
+  return { Cmd: ['rcon-cli', '--password', rconPassword, command] };
+}
+
 /** Tells whether the command reached the server. */
 export async function sendCommand(config: ServerConfig, command: string): Promise<boolean> {
   const rt = getRuntime(config.id);
@@ -500,9 +536,7 @@ export async function sendCommand(config: ServerConfig, command: string): Promis
 
   const container = docker.getContainer(containerName(config.id));
   const exec = await container.exec({
-    Cmd: config.type === 'horizon'
-      ? ['horizon-server', 'cmd', command]
-      : ['rcon-cli', '--password', config.rconPassword, command],
+    ...buildCommandExec(config, command),
     AttachStdout: true,
     AttachStderr: true,
     Tty: true, // plain stream, no 8-byte mux headers

@@ -9,17 +9,21 @@ export const JAVA_VERSIONS = [
   { value: '25',       label: 'Java 25 (latest)' },
 ];
 
-export const SERVER_TYPES = ['vanilla', 'paper', 'spigot', 'purpur', 'fabric', 'forge', 'neoforge', 'quilt', 'bungeecord', 'velocity', 'horizon'] as const;
+export const SERVER_TYPES = ['vanilla', 'paper', 'spigot', 'purpur', 'fabric', 'forge', 'neoforge', 'quilt', 'bungeecord', 'velocity', 'horizon', 'bedrock'] as const;
+
+/** The others have no Java version, no JVM flags and no mods Spawnpoint can install. */
+export const usesJava = (type: string) => type !== 'horizon' && type !== 'bedrock';
 
 /** Where a modpack starts before its mods have been counted. */
 export const MODPACK_MEMORY_MB = 4096;
 
 export const HORIZON_MC_VERSION = '26.4.1';
+export const BEDROCK_LATEST = 'latest';
 
 export const TYPE_LABELS: Record<string, string> = {
   vanilla: 'Vanilla', paper: 'Paper', spigot: 'Spigot', purpur: 'Purpur',
   fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge', quilt: 'Quilt',
-  bungeecord: 'BungeeCord', velocity: 'Velocity', horizon: 'Horizon',
+  bungeecord: 'BungeeCord', velocity: 'Velocity', horizon: 'Horizon', bedrock: 'Bedrock',
 };
 
 export const TYPE_DESCRIPTIONS: Record<typeof SERVER_TYPES[number], string> = {
@@ -34,6 +38,7 @@ export const TYPE_DESCRIPTIONS: Record<typeof SERVER_TYPES[number], string> = {
   bungeecord: 'A proxy that links several servers. Has no world.',
   velocity: 'A faster proxy than BungeeCord. Has no world.',
   horizon: 'Vanilla in Rust. Uses far less memory. Only 26.4.1, no mods.',
+  bedrock: "For phones, consoles and Minecraft for Windows. Java players can't join.",
 };
 
 export const POPULAR_VERSIONS = ['1.21.4', '1.21.3', '1.21.1', '1.20.6', '1.20.4', '1.20.1', '1.19.4', '1.18.2', '1.16.5', '1.12.2', '1.8.9'];

@@ -23,6 +23,7 @@ const LOADER_TO_TYPE: Record<string, string> = {
   fabric: 'fabric',
   quilt: 'quilt',
   paper: 'paper',
+  bedrock: 'bedrock',
 };
 
 router.post('/import-as-server', upload.single('backup'), attachUploads, removeUploadsAfter(async (req: Request, res: Response, next: NextFunction) => {

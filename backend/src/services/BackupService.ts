@@ -26,6 +26,8 @@ function readTomlField(content: string, key: string): string | undefined {
 export function detectModpackInfo(serverDir: string): ModpackInfo {
   const info: ModpackInfo = {};
 
+  if (fs.existsSync(path.join(serverDir, 'bedrock_server_how_to.html'))) return { loader: 'bedrock', mcVersion: 'latest' };
+
   // BCC (BetterCompatibilityChecker), used by ATM, AllTheMods, etc.
   try {
     const bcc = fs.readFileSync(path.join(serverDir, 'config', 'bcc-common.toml'), 'utf8');
