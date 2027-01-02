@@ -1,5 +1,6 @@
 import { RCON_PORT_INSIDE_CONTAINER } from '../config';
 import { ServerConfig, ServerType } from '../types';
+import { getSetupCacheFile } from '../utils/setupCache';
 
 const INITIAL_HEAP_MB = 1024;
 const HEAP_OVERHEAD_FACTOR = 1.25; // Metaspace, threads and code cache live outside the heap.
@@ -10,6 +11,7 @@ const PAUSE_AFTER_EMPTY_SECONDS = 300;
 const PAUSE_AFTER_START_SECONDS = 600;
 
 const FIRST_JAVA_WITH_PERIODIC_GC = 12;
+const JAVA_WITH_SETUP_CACHE: ReadonlySet<string> = new Set(['21', '25']); // Older versions refuse to start with these options.
 const PROXY_TYPES: ReadonlySet<ServerType> = new Set(['bungeecord', 'velocity']);
 
 const LOADER_VERSION_ENV: Partial<Record<ServerType, string>> = {
@@ -58,7 +60,20 @@ function tuningFlags(javaVersion: string): string[] {
   return flags;
 }
 
-export function buildServerEnv(config: ServerConfig): string[] {
+/** The image runs a small Java program several times before Minecraft. This more than halves the time each run takes. */
+function setupHelperEnv(javaVersion: string): string[] {
+  if (!JAVA_WITH_SETUP_CACHE.has(javaVersion)) return [];
+  const options = [
+    '-XX:TieredStopAtLevel=1',
+    '-XX:+UseSerialGC',
+    '-XX:+AutoCreateSharedArchive',
+    `-XX:SharedArchiveFile=/data/${getSetupCacheFile(javaVersion)}`,
+    '-Xlog:disable', // Remarks about the cache would show up in the console.
+  ];
+  return [`MC_IMAGE_HELPER_OPTS=${options.join(' ')}`];
+}
+
+export function buildServerEnv(config: ServerConfig, isFasterStart: boolean): string[] {
   const loaderVersionEnv = LOADER_VERSION_ENV[config.type];
   return [
     `TYPE=${config.type.toUpperCase()}`,
@@ -75,6 +90,7 @@ export function buildServerEnv(config: ServerConfig): string[] {
     `JAVA_VERSION=${config.javaVersion}`,
     ...(loaderVersionEnv && config.loaderVersion ? [`${loaderVersionEnv}=${config.loaderVersion}`] : []),
     ...pauseEnv(config),
+    ...(isFasterStart ? setupHelperEnv(config.javaVersion) : []),
   ];
 }
 

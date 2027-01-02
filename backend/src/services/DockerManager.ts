@@ -11,9 +11,12 @@ import { analyzeCrash } from './CrashAnalyzer';
 import { assertGameFiles, buildHorizonEnv, ensureHorizonImage, gameFilesBind, HORIZON_IMAGE } from './horizon';
 import { BEDROCK_IMAGE, BEDROCK_USER, buildBedrockEnv, getPlayerAddress } from './bedrock';
 import { buildServerEnv, containerMemoryBytes } from './launchOptions';
+import { prepareImage } from './serverImage';
 import { getServer } from '../models/Server';
+import { isFasterStart } from '../models/DashboardSettings';
 import { startScheduler, stopScheduler, onPlayerJoin } from './MessageScheduler';
 import { assertCanStart } from '../utils/serverLock';
+import { removeSetupCache } from '../utils/setupCache';
 import { createLogReader } from '../utils/createLogReader';
 import { readConsoleLine, type ConsoleEvent } from '../utils/readConsoleLine';
 import { buildPortBindings, explainPortError } from '../utils/serverPorts';
@@ -287,29 +290,17 @@ interface Launch {
   memoryBytes: number;
 }
 
-/** Gets the newest version. Without internet, the one already here will do. */
-async function pullImage(image: string): Promise<void> {
-  try {
-    const stream = await docker.pull(image);
-    await new Promise<void>((resolve, reject) => {
-      docker.modem.followProgress(stream, (err: Error | null) => (err ? reject(err) : resolve()));
-    });
-  } catch (err) {
-    const local = await docker.listImages({ filters: { reference: [image] } });
-    if (local.length === 0) throw err;
-    console.warn(`[startServer] Couldn't update ${image}, using the one on this computer:`, (err as Error).message);
-  }
-}
-
 async function prepareMinecraft(config: ServerConfig): Promise<Launch> {
   // Select the Java-specific image tag to guarantee the correct JVM version.
   // itzg/minecraft-server tags: java8, java11, java17, java21, java21-graalvm, java25
   const javaTag = config.javaVersion === '21-graal' ? 'java21-graalvm' : `java${config.javaVersion}`;
   const image = `${MC_IMAGE}:${javaTag}`;
 
-  await pullImage(image);
+  const canStartFaster = isFasterStart();
+  if (!canStartFaster) removeSetupCache(path.join(SERVERS_DIR, config.id));
+  await prepareImage(docker, image, { shouldWait: !canStartFaster });
 
-  return { image, env: buildServerEnv(config), binds: [], memoryBytes: containerMemoryBytes(config.memoryMb) };
+  return { image, env: buildServerEnv(config, canStartFaster), binds: [], memoryBytes: containerMemoryBytes(config.memoryMb) };
 }
 
 async function prepareHorizon(config: ServerConfig, hostDataDir: string): Promise<Launch> {
@@ -323,7 +314,7 @@ async function prepareHorizon(config: ServerConfig, hostDataDir: string): Promis
 }
 
 async function prepareBedrock(config: ServerConfig): Promise<Launch> {
-  await pullImage(BEDROCK_IMAGE);
+  await prepareImage(docker, BEDROCK_IMAGE, { shouldWait: !isFasterStart() });
   const isFirstStart = !fs.existsSync(path.join(SERVERS_DIR, config.id, 'server.properties'));
   const env = buildBedrockEnv(config, await getPlayerAddress(docker), isFirstStart);
   return { image: BEDROCK_IMAGE, env, binds: [], memoryBytes: config.memoryMb * 1024 * 1024 };

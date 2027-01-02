@@ -3,7 +3,8 @@ import { Router, Response, NextFunction } from 'express';
 import type { Request } from '../types/Request';
 import { getSetting, setSetting, deleteSetting } from '../models/Setting';
 import {
-  getBedrockAddress, getNextFreePort, getServerDefaults, getTimeZone, isServerDefaults, setBedrockAddress, setServerDefaults, setTimeZone,
+  getBedrockAddress, getNextFreePort, getServerDefaults, getTimeZone, isFasterStart, isServerDefaults, setBedrockAddress, setFasterStart,
+  setServerDefaults, setTimeZone,
 } from '../models/DashboardSettings';
 import {
   getDiscordEvents, getDiscordWebhook, isDiscordEvents, removeDiscordWebhook, setDiscordEvents, setDiscordWebhook,
@@ -32,6 +33,7 @@ router.get('/', (_req: Request, res: Response) => {
       curseforge_enabled: cfEnabled(),
       time_zone: getTimeZone(),
       bedrock_address: getBedrockAddress(),
+      faster_start: isFasterStart(),
       server_defaults: getServerDefaults(),
       backup_rules: getBackupRules(),
       backup_total_bytes: getTotalBackupBytes(),
@@ -57,6 +59,13 @@ router.put('/bedrock_address', (req: Request, res: Response, next: NextFunction)
   const { value } = req.body;
   if (value !== '' && (typeof value !== 'string' || !isIP(value))) return next(new ApiError("That isn't an IP address, such as 192.168.1.10", 400));
   setBedrockAddress(value);
+  res.json({ success: true });
+});
+
+router.put('/faster_start', (req: Request, res: Response, next: NextFunction) => {
+  const { value } = req.body;
+  if (typeof value !== 'boolean') return next(new ApiError('Faster starts can only be on or off', 400));
+  setFasterStart(value);
   res.json({ success: true });
 });
 

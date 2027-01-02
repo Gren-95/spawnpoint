@@ -11,8 +11,8 @@ const BASE: ServerConfig = {
   createdAt: '', updatedAt: '',
 };
 
-function envOf(changes: Partial<ServerConfig> = {}): Record<string, string> {
-  return Object.fromEntries(buildServerEnv({ ...BASE, ...changes }).map((entry) => {
+function envOf(changes: Partial<ServerConfig> = {}, isFasterStart = true): Record<string, string> {
+  return Object.fromEntries(buildServerEnv({ ...BASE, ...changes }, isFasterStart).map((entry) => {
     const split = entry.indexOf('=');
     return [entry.slice(0, split), entry.slice(split + 1)];
   }));
@@ -44,6 +44,20 @@ describe('JVM flags', () => {
 
   test.each(['17', '21-graal'])('should use periodic collection on Java %s', (javaVersion) => {
     expect(envOf({ javaVersion }).JVM_XX_OPTS).toContain('G1PeriodicGCInterval');
+  });
+});
+
+describe('setup helper', () => {
+  test.each(['21', '25'])('should reuse its loaded classes between starts on Java %s', (javaVersion) => {
+    expect(envOf({ javaVersion }).MC_IMAGE_HELPER_OPTS).toContain(`-XX:SharedArchiveFile=/data/.setup-cache-java${javaVersion}.jsa`);
+  });
+
+  test.each(['8', '11', '17', '21-graal'])('should keep its own options on Java %s, where the cache is not supported or tested', (javaVersion) => {
+    expect(envOf({ javaVersion })).not.toHaveProperty('MC_IMAGE_HELPER_OPTS');
+  });
+
+  test('should keep its own options when faster starts are off', () => {
+    expect(envOf({}, false)).not.toHaveProperty('MC_IMAGE_HELPER_OPTS');
   });
 });
 
